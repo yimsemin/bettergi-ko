@@ -205,6 +205,11 @@ public partial class CommonSettingsPageViewModel : ViewModel
         new[] { "zh-Hans", "zh-Hant", "en", "ja", "ru", "it"  }
             .ToFrozenDictionary(c => c, c => CultureInfoNameToKVPConverter.GetDisplayName(c));
 
+    // 한국어판: 한국어는 UI에서만 지원하며 게임 언어 인식은 지원하지 않는다.
+    public FrozenDictionary<string, string> UiLanguageDict { get; } =
+        new[] { "ko", "zh-Hans", "zh-Hant", "en", "ja", "ru", "it" }
+            .ToFrozenDictionary(c => c, c => CultureInfoNameToKVPConverter.GetDisplayName(c));
+
     public string SelectedCountry
     {
         get => _selectedCountry;

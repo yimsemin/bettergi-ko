@@ -1,0 +1,61 @@
+﻿# 한국어판 실행 파일 묶음(dist/*.zip)을 만든다.
+# 원본 공식 배포본(스크립트 저장소 화면 등이 들어 있음) 위에 한국어판 빌드를 덮어쓴다.
+# 처음 실행하면 공식 배포본(약 470MB)을 dist 폴더에 내려받는다.
+$ErrorActionPreference = 'Stop'
+Set-Location (Resolve-Path "$PSScriptRoot\..\..")
+
+function Invoke-Checked([string]$what, [scriptblock]$command) {
+    & $command
+    if ($LASTEXITCODE -ne 0) { throw "$what 실패 (종료 코드 $LASTEXITCODE)" }
+}
+
+$version = git describe --tags --abbrev=0
+if ($LASTEXITCODE -ne 0) { throw '기준 릴리스 태그를 찾지 못했습니다.' }
+
+New-Item -ItemType Directory -Force dist | Out-Null
+Set-Content dist\.gitignore '*' -Encoding ascii
+
+$archive = "dist\BetterGI_v$version.7z"
+if (-not (Test-Path $archive)) {
+    Invoke-Checked '공식 배포본 내려받기' { gh release download $version -R babalae/better-genshin-impact --pattern "BetterGI_v$version.7z" --dir dist }
+}
+
+$work = 'dist\work'
+if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+New-Item -ItemType Directory $work | Out-Null
+Invoke-Checked '압축 풀기' { dotnet run "$PSScriptRoot\extract-7z.cs" -- (Resolve-Path $archive).Path (Resolve-Path $work).Path }
+$exe = Get-ChildItem $work -Recurse -Filter BetterGI.exe | Select-Object -First 1
+if (-not $exe) { throw '공식 배포본에서 BetterGI.exe를 찾지 못했습니다.' }
+$app = $exe.DirectoryName
+
+# 이전에 실행해 생긴 개인 설정이 섞이지 않도록 매번 빈 폴더에 빌드한다.
+$publish = Join-Path $PWD 'dist\publish'
+if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
+Invoke-Checked '빌드' { dotnet publish BetterGenshinImpact/BetterGenshinImpact.csproj -c Release -p:PublishProfile=FolderProfile "-p:Version=$version" "-p:PublishDir=$publish\" -nologo -v:q -clp:ErrorsOnly }
+# 원본 배포 과정과 같이 개발용 파일은 뺀다.
+Get-ChildItem $publish -Recurse -Include *.pdb, *.lib, *ffmpeg*.dll | Remove-Item -Force
+Copy-Item "$publish\*" $app -Recurse -Force
+# 번역 파일은 빌드 결과에 빠질 수 있어 직접 넣는다.
+New-Item -ItemType Directory -Force "$app\User\I18n" | Out-Null
+Copy-Item BetterGenshinImpact\User\I18n\*.json "$app\User\I18n" -Force
+Remove-Item $publish -Recurse -Force
+
+# 설정 파일은 zip에 넣지 않는다. 이미 쓰는 폴더에 덮어써도 개인 설정이 유지되게 하기 위해서다.
+# 대신 한국어 화면과 업데이트 알림 끄기만 설정하는 cmd를 넣는다.
+$config = Join-Path $app 'User\config.json'
+if (Test-Path $config) { Remove-Item $config -Force }
+Copy-Item "$PSScriptRoot\ko-setup.ps1" $app -Force
+$setup = @(
+    '@echo off'
+    'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ko-setup.ps1"'
+    'echo.'
+    'pause'
+)
+[IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '한국어로_설정.cmd'), [string[]]$setup, [Text.Encoding]::ASCII)
+
+$zip = "dist\BetterGI-ko_v$version.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $app).Path, (Join-Path $PWD $zip), 'Optimal', $false, [Text.Encoding]::UTF8)
+Remove-Item $work -Recurse -Force
+"완성: $((Resolve-Path $zip).Path)"

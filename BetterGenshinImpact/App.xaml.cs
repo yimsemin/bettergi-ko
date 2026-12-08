@@ -554,6 +554,7 @@ public partial class App : Application
         // Wine 平台适配
         WinePlatformAddon.ApplyApplicationConfig();
         base.OnStartup(e);
+        KoreanTextPatcher.Start(); // 한국어판: XAML에 직접 적힌 중국어 문구 번역
 
         try
         {
