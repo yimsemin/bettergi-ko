@@ -44,7 +44,7 @@ def main():
     parser.add_argument("--ref")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    ref = args.ref or git("describe", "--tags", "--abbrev=0").decode().strip()
+    ref = args.ref or git("describe", "--tags", "--abbrev=0", "--exclude", "*-ko.*").decode().strip()
 
     wanted = {ROOT / "AGENTS.md": agents_content(ref)}
     skills = sorted(ROOT.glob(".agents/skills/ko-*/SKILL.md"))

@@ -33,7 +33,7 @@ git switch ko
 git merge --ff-only sync/<태그>
 ```
 
-5. [zip](build.md#zip-만들기)을 새로 만들고, 게임에서 [확인 항목](game-test.md#처음-실행에서-확인할-것)을 통과하면 푸시한다.
+5. [zip](build.md#zip-만들기)을 새로 만들고, 게임에서 [확인 항목](guide.md#처음-실행에서-확인할-것)을 통과하면 푸시한다.
 
 되돌리려면 `git switch ko` 후 `git branch -D sync/<태그>`를 실행한다.
 
@@ -64,7 +64,7 @@ new("ko", "한국어"), // 한국어판: 한국어 UI
 실제 차이는 마지막으로 병합한 태그와 비교해 확인한다.
 
 ```powershell
-git diff --stat --diff-filter=M (git describe --tags --abbrev=0) ko
+git diff --stat --diff-filter=M (git describe --tags --abbrev=0 --exclude '*-ko.*') ko
 ```
 
 업데이트 알림 끄기처럼 설정값으로 되는 것은 코드가 아니라 [배포 파일](build.md#배포-파일의-구성)에서 처리한다.

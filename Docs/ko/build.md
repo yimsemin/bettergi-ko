@@ -1,6 +1,6 @@
 # 빌드와 배포
 
-개발 PC에서 zip을 만들고, 사용하는 PC에는 압축만 푼다. 사용하는 PC에는 개발환경이 필요 없다.
+개발 PC에서 zip을 만들어 [릴리스](https://github.com/yimsemin/bettergi-ko/releases)에 올리고, 사용하는 PC에는 압축만 푼다. 사용하는 PC에는 개발환경이 필요 없다.
 
 ## 배포 파일의 구성
 
@@ -10,7 +10,7 @@
 2. `extract-7z.cs`로 푼다. Windows 내장 `tar`는 한글 Windows에서 중국어 파일 이름을 풀지 못한다.
 3. 빈 폴더에 한국어판을 빌드해 그 위에 덮어쓴다. 출력 폴더를 재사용하면 `User/I18n`이 비거나 실행 설정이 섞일 수 있다.
 4. 번역 파일(`User/I18n`)을 직접 복사한다.
-5. `User/config.json`은 빼고 `한국어로_설정.cmd`(와 `ko-setup.ps1`)를 넣어 `dist/BetterGI-ko_v<버전>.zip`으로 묶는다.
+5. `User/config.json`과 지도 편집기(라이선스 표시 없음)를 빼고 `한국어로_설정.cmd`(와 `ko-setup.ps1`), `LICENSE`, `한국어판_안내.txt`를 넣어 `dist/BetterGI-ko_v<원본 버전>-ko.<순번>.zip`으로 묶는다.
 
 스크립트(`JsScript`)는 zip에 없다. 사용하는 PC에서 구독해 받는다.
 
@@ -38,4 +38,28 @@ powershell -File Build/Scripts/make-ko-package.ps1
 
 ## 공개 배포
 
-GitHub 릴리스로 배포하는 절차는 없다. 하게 되면 GPL-3.0 조건과 원본 공식 배포본 구성물의 재배포 조건을 먼저 확인한다.
+릴리스에는 zip과 `ko.extra.json`을 함께 올린다.
+
+| 바뀐 것 | 할 일 |
+|---|---|
+| 번역만 (`ko.extra.json`) | 커밋·푸시하고 최신 릴리스의 `ko.extra.json`을 교체한다. 설명에 날짜와 바뀐 내용을 한 줄 적는다. |
+| 한국어판 코드, `ko.json`, 배포 구성 | 순번을 올려 새 릴리스를 만든다. |
+| 원본 새 릴리스 반영 | 순번 1로 새 릴리스를 만든다. |
+
+버전과 태그는 `<원본 버전>-ko.<순번>`이다. 새 릴리스는 푸시한 `ko`에서 만든다. 아래는 `0.67.0-ko.2`의 예다.
+
+```powershell
+powershell -File Build/Scripts/make-ko-package.ps1 -Revision 2
+```
+
+```powershell
+gh release create 0.67.0-ko.2 dist/BetterGI-ko_v0.67.0-ko.2.zip BetterGenshinImpact/User/I18n/ko.extra.json -R yimsemin/bettergi-ko --target ko --title 0.67.0-ko.2
+```
+
+번역만 교체할 때:
+
+```powershell
+gh release upload 0.67.0-ko.2 BetterGenshinImpact/User/I18n/ko.extra.json -R yimsemin/bettergi-ko --clobber
+```
+
+`ko.extra.json` 링크가 최신 릴리스를 가리키므로 릴리스를 사전 릴리스(pre-release)로 만들지 않는다.
