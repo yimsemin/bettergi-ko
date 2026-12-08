@@ -1,0 +1,59 @@
+﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 다른 설정은 건드리지 않는다.
+# 배포 zip의 "한국어로_설정.cmd"가 실행한다.
+$ErrorActionPreference = 'Stop'
+$config = Join-Path $PSScriptRoot 'User\config.json'
+$utf8 = New-Object Text.UTF8Encoding($false)
+$noticeOff = '999.0.0'
+
+# 문자열 값 하나만 바꾼다. 키가 없으면 지정한 객체의 첫 줄에 넣는다.
+function Set-JsonText([string]$json, [string]$key, [string]$value, [string]$parent) {
+    $pattern = [regex]('("' + $key + '"\s*:\s*)(?:"(?:[^"\\]|\\.)*"|null)')
+    if ($pattern.IsMatch($json)) { return $pattern.Replace($json, ('${1}"' + $value + '"'), 1) }
+
+    $entry = '"' + $key + '": "' + $value + '"'
+    $open = if ($parent) { [regex]::Match($json, '"' + $parent + '"\s*:\s*\{') } else { [regex]::Match($json, '\{') }
+    if (-not $open.Success) {
+        $entry = '"' + $parent + '": { ' + $entry + ' }'
+        $open = [regex]::Match($json, '\{')
+    }
+    $at = $open.Index + $open.Length
+    $comma = if ($json.Substring($at).TrimStart().StartsWith('}')) { '' } else { ',' }
+    return $json.Insert($at, "`r`n  $entry$comma")
+}
+
+try {
+    if (Get-Process BetterGI -ErrorAction SilentlyContinue) {
+        '바꾸지 않았습니다. BetterGI가 실행 중입니다. 종료한 뒤 다시 실행하세요.'
+        '(실행 중에 바꾸면 BetterGI가 종료하면서 설정을 다시 덮어씁니다.)'
+        exit 1
+    }
+
+    $exists = Test-Path $config
+    $before = if ($exists) { [IO.File]::ReadAllText($config) } else { '{}' }
+    $after = Set-JsonText $before 'uiCultureInfoName' 'ko' 'otherConfig'
+    $after = Set-JsonText $after 'notShowNewVersionNoticeEndVersion' $noticeOff ''
+
+    if ($after -ceq $before) {
+        '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
+        exit 0
+    }
+
+    New-Item -ItemType Directory -Force (Split-Path $config) | Out-Null
+    if ($exists) { Copy-Item $config "$config.bak" -Force }
+    [IO.File]::WriteAllText($config, $after, $utf8)
+
+    '설정을 마쳤습니다.'
+    ''
+    '- 화면 언어: 한국어'
+    '- 업데이트 알림: 끔'
+    '  이유: 알림을 따라 업데이트하면 원본(중국어판)이 설치되어 한국어 화면이 사라질 수 있습니다.'
+    '  새 버전은 한국어판 zip을 이 폴더에 덮어써 적용하세요.'
+    if ($exists) {
+        ''
+        '다른 설정은 그대로입니다. 바꾸기 전 설정은 User\config.json.bak에 있습니다.'
+    }
+}
+catch {
+    "설정하지 못했습니다: $($_.Exception.Message)"
+    exit 1
+}

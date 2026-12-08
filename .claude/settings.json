@@ -1,0 +1,21 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push upstream:*)",
+      "Bash(git push * upstream*)",
+      "Bash(git push *babalae*)",
+      "Bash(gh issue *babalae*)",
+      "Bash(gh pr *babalae*)",
+      "PowerShell(git push upstream:*)",
+      "PowerShell(git push * upstream*)",
+      "PowerShell(git push *babalae*)",
+      "PowerShell(gh issue *babalae*)",
+      "PowerShell(gh pr *babalae*)"
+    ]
+  }
+}
