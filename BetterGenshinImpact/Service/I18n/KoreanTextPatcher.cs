@@ -17,7 +17,7 @@ namespace BetterGenshinImpact.Service.I18n;
 
 // 한국어판: 원본 XAML에 중국어가 직접 적힌 문구를, 원본 파일을 고치지 않고 화면에서 바꾼다.
 // 번역표는 User/I18n/ko.extra.json 이며 문구가 정확히 일치할 때만 바꾼다.
-// 데이터 바인딩 값, 입력란의 내용, 콤보박스 항목(설정값으로 쓰일 수 있음)은 건드리지 않는다.
+// 화면 글자만 바꾸며 입력란의 내용과 저장되는 값(콤보박스 선택값 등)은 건드리지 않는다.
 public static class KoreanTextPatcher
 {
     // 한국어판: 문자열이면 번역할 속성 이름
@@ -128,6 +128,7 @@ public static class KoreanTextPatcher
         PatchProperty(textBlock, FrameworkElement.ToolTipProperty);
         if (BindingOperations.IsDataBound(textBlock, TextBlock.TextProperty))
         {
+            PatchBoundText(textBlock);
             return;
         }
 
@@ -141,6 +142,18 @@ public static class KoreanTextPatcher
         foreach (var run in textBlock.Inlines.OfType<Run>().ToList())
         {
             PatchProperty(run, Run.TextProperty);
+        }
+    }
+
+    // 한국어판: 바인딩 글자(스크립트 이름, 코드가 만든 목록 값 등)는 표시만 바꾼다.
+    // 원본 값에 되쓰지 않는 단방향 바인딩만 대상이며, 값이 갱신되면 다음 주기에 다시 바뀐다.
+    private static void PatchBoundText(TextBlock textBlock)
+    {
+        var mode = BindingOperations.GetBinding(textBlock, TextBlock.TextProperty)?.Mode;
+        if (mode is not (BindingMode.TwoWay or BindingMode.OneWayToSource)
+            && _translations!.TryGetValue(textBlock.Text, out var value))
+        {
+            textBlock.SetCurrentValue(TextBlock.TextProperty, value);
         }
     }
 
