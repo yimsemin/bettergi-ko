@@ -16,7 +16,7 @@ using Newtonsoft.Json;
 namespace BetterGenshinImpact.Service.I18n;
 
 // 한국어판: 원본 XAML에 중국어가 직접 적힌 문구를, 원본 파일을 고치지 않고 화면에서 바꾼다.
-// 번역표는 User/I18n/ko.extra.json 이며 문구가 정확히 일치할 때만 바꾼다.
+// 번역표는 User/I18n/ko.extra.json 이며 문구를 맞추는 방법은 KoreanTextTranslator에 있다.
 // 화면 글자만 바꾸며 입력란의 내용과 저장되는 값(콤보박스 선택값 등)은 건드리지 않는다.
 public static class KoreanTextPatcher
 {
@@ -28,7 +28,7 @@ public static class KoreanTextPatcher
     private static readonly Dictionary<Type, DependencyProperty[]> PropertyCache = new();
 
     // 한국어판: 중국어 원문 → 한국어
-    private static IReadOnlyDictionary<string, string>? _translations;
+    private static KoreanTextTranslator? _translator;
 
     // 한국어판: 새로 나타난 화면을 주기적으로 확인하는 타이머
     private static DispatcherTimer? _timer;
@@ -51,8 +51,8 @@ public static class KoreanTextPatcher
 
         try
         {
-            _translations ??= JsonConvert.DeserializeObject<Dictionary<string, string>>(
-                File.ReadAllText(Global.Absolute(Path.Combine("User", "I18n", "ko.extra.json"))))!;
+            _translator ??= new KoreanTextTranslator(JsonConvert.DeserializeObject<Dictionary<string, string>>(
+                File.ReadAllText(Global.Absolute(Path.Combine("User", "I18n", "ko.extra.json"))))!);
             var visited = new HashSet<DependencyObject>();
             foreach (var window in Application.Current.Windows.OfType<Window>().ToList())
             {
@@ -150,22 +150,39 @@ public static class KoreanTextPatcher
     private static void PatchBoundText(TextBlock textBlock)
     {
         var mode = BindingOperations.GetBinding(textBlock, TextBlock.TextProperty)?.Mode;
-        if (mode is not (BindingMode.TwoWay or BindingMode.OneWayToSource)
-            && _translations!.TryGetValue(textBlock.Text, out var value))
-        {
-            textBlock.SetCurrentValue(TextBlock.TextProperty, value);
-        }
-    }
-
-    // 한국어판: 바인딩이 아닌 문자열 값이 번역표에 있으면 바꾼다.
-    private static void PatchProperty(DependencyObject target, DependencyProperty property)
-    {
-        if (BindingOperations.IsDataBound(target, property) || target.GetValue(property) is not string text || text.Length == 0)
+        if (mode is BindingMode.TwoWay or BindingMode.OneWayToSource)
         {
             return;
         }
 
-        var translated = _translations!.TryGetValue(text, out var value) ? value : I18nService.Instance.Translate(text);
+        var translated = _translator!.Translate(textBlock.Text);
+        if (translated != textBlock.Text)
+        {
+            textBlock.SetCurrentValue(TextBlock.TextProperty, translated);
+        }
+    }
+
+    // 한국어판: 문자열 값이 번역표에 있으면 바꾼다. 바인딩 값은 표시 전용인 도구 설명과 제목줄만 바꾼다.
+    private static void PatchProperty(DependencyObject target, DependencyProperty property)
+    {
+        if (target.GetValue(property) is not string text || text.Length == 0)
+        {
+            return;
+        }
+
+        if (BindingOperations.IsDataBound(target, property)
+            && (property.Name is not ("ToolTip" or "Header")
+                || BindingOperations.GetBinding(target, property)?.Mode is BindingMode.TwoWay or BindingMode.OneWayToSource))
+        {
+            return;
+        }
+
+        var translated = _translator!.Translate(text);
+        if (translated == text)
+        {
+            translated = I18nService.Instance.Translate(text);
+        }
+
         if (translated != text)
         {
             target.SetCurrentValue(property, translated);
