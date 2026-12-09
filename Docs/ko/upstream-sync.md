@@ -37,27 +37,13 @@ git merge --ff-only sync/<태그>
 
 되돌리려면 `git switch ko` 후 `git branch -D sync/<태그>`를 실행한다.
 
-## 0.67.0 다음 릴리스에서 예상되는 충돌
-
-원본 개발 브랜치 `refactor/20260930`에서 언어 선택 구조가 바뀌었다. 이 구조가 릴리스에 들어오면 `CultureInfoNameToKVPConverter.cs`(원본에서 삭제)와 `CommonSettingsPage.xaml`에서 충돌한다. 다음과 같이 해결한다.
-
-1. `CultureInfoNameToKVPConverter.cs`는 삭제하고, `CommonSettingsPage.xaml`은 원본 것을 쓴다.
-2. `CommonSettingsPageViewModel.cs`의 `UiLanguageDict`는 지운다. 자동 병합되므로 직접 확인해야 한다.
-3. `Service/I18n/I18nService.cs`의 `BuiltinLanguages`에 한 줄을 넣는다. `ko.json`은 그대로 `User/I18n`에 둔다.
-
-```csharp
-new("ko", "한국어"), // 한국어판: 한국어 UI
-```
-
-릴리스 시점의 원본 구조가 다를 수 있으므로 적용 전에 위 파일들을 확인한다.
-
 ## 한국어판과 원본의 차이
 
 원본 파일은 고치지 않는 것이 원칙이다. 고친 것은 다음뿐이다.
 
 | 파일 | 내용 |
 |---|---|
-| 언어 목록 관련 파일 | 한국어 선택 항목 |
+| `Service/I18n/I18nService.cs` | `BuiltinLanguages`에 한국어 UI 선택 항목 등록 |
 | `App.xaml.cs` | 화면 문구 번역 시작 한 줄 |
 | `AGENTS.md` | 위쪽에 한국어판 규칙 추가. 아래 원본 구역은 `ko-agents.py`가 채운다 |
 
