@@ -1,4 +1,4 @@
-# 한국어판: 용어 사전(Docs/ko/glossary.md)을 관리한다.
+# 한국어판: 용어 사전(docs/glossary.md)을 관리한다.
 #   check             받아둔 스크립트에서 번역이 없는 이름·선택지를 찾는다
 #   lookup 中文...    게임 문자열 대응표에서 공식 한국어 표기를 찾는다
 #   verify            사전의 표기를 대응표와 대조한다
@@ -13,9 +13,9 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-GLOSSARY = ROOT / "Docs" / "ko" / "glossary.md"
-I18N = ROOT / "BetterGenshinImpact" / "User" / "I18n"
+ROOT = Path(__file__).resolve().parents[1]
+GLOSSARY = ROOT / "docs" / "glossary.md"
+I18N = ROOT / "overlay" / "BetterGenshinImpact" / "User" / "I18n"
 APPS = sorted(ROOT.glob("dist/BetterGI-ko_v*/User"))
 SOURCE = "https://raw.githubusercontent.com/DimbreathBot/AnimeGameData/HEAD/TextMap/"
 CACHE = Path(tempfile.gettempdir()) / "bettergi-ko-textmap"

@@ -5,14 +5,14 @@ description: 원신 새 지역·물고기·재료 등의 공식 한국어 표기
 
 # 용어 사전 갱신
 
-저장소 루트에서 실행한다. 기준은 [용어 사전](../../../Docs/ko/glossary.md)이다. 커밋과 푸시는 요청받을 때만 한다.
+저장소 루트에서 실행한다. 기준은 [용어 사전](../../../docs/glossary.md)이다. 커밋과 푸시는 요청받을 때만 한다.
 
 ## 순서
 
 1. 빠진 이름을 찾는다. 받아둔 스크립트의 이름·설명·선택지만 검사한다.
 
    ```powershell
-   uv run --no-project Build/Scripts/ko-glossary.py check
+   uv run --no-project scripts/ko-glossary.py check
    ```
 
    프로그램 화면에 새로 보이는 이름은 이 검사에 안 잡히므로 사용자가 알려 준 것을 함께 처리한다.
@@ -20,14 +20,14 @@ description: 원신 새 지역·물고기·재료 등의 공식 한국어 표기
 2. 공식 표기를 찾는다. 대응표(약 100MB)를 임시 폴더에 내려받으므로 **처음 받거나 `--refresh`할 때는 사용자 승인을 받는다.** 게임이 업데이트됐으면 `--refresh`를 붙인다.
 
    ```powershell
-   uv run --no-project Build/Scripts/ko-glossary.py lookup 名称1 名称2
+   uv run --no-project scripts/ko-glossary.py lookup 名称1 名称2
    ```
 
 3. 확인한 이름을 사전의 해당 분류에 추가한다. 특성 재료는 나라별 3개를 요일 순서(월·목, 화·금, 수·토)로 적는다.
 4. 번역표와 `dist`에 반영한다.
 
    ```powershell
-   uv run --no-project Build/Scripts/ko-glossary.py apply
+   uv run --no-project scripts/ko-glossary.py apply
    ```
 
 5. 사전에서 만들지 않는 문구(스크립트 이름·설명, 일반 선택지)는 `ko.extra.json`에 직접 추가한다. 설정 설명은 [ko-translate-scripts](../ko-translate-scripts/SKILL.md)를 따른다.

@@ -1,7 +1,8 @@
 ﻿# ko.json 검사: 번역 누락, 사라진 키, 자리표시자({0})·줄 수 불일치.
 # 원본 i18n 도구는 모든 언어 파일을 함께 고치므로, 임시 복사본에서 키만 추출한다.
 $ErrorActionPreference = 'Stop'
-$repo = Resolve-Path "$PSScriptRoot\..\.."
+. "$PSScriptRoot\upstream.ps1"
+$repo = New-WorkTree
 $work = Join-Path ([IO.Path]::GetTempPath()) "bgi-ko-i18n-$PID"
 try {
     robocopy "$repo\BetterGenshinImpact" $work *.xaml *.cs *.csproj /S /XD bin obj /NFL /NDL /NJH /NJS | Out-Null

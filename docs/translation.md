@@ -2,8 +2,8 @@
 
 ## 번역한 범위
 
-- [`User/I18n/ko.json`](../../BetterGenshinImpact/User/I18n/ko.json): 원본 다국어 구조의 키 전부.
-- [`User/I18n/ko.extra.json`](../../BetterGenshinImpact/User/I18n/ko.extra.json): 원본 화면 파일에 중국어가 직접 적힌 문구, 자주 쓰는 화면에서 코드가 만드는 문구, 사용 중인 스크립트의 이름·설명·설정 설명·선택지. 여러 줄 문구는 줄마다 찾으며, 숫자·파일명처럼 값이 끼워지는 자리는 키에 `{0}`, `{1}`로 적는다([`KoreanTextTranslator`](../../BetterGenshinImpact/Service/I18n/KoreanTextTranslator.cs)). [`KoreanTextPatcher`](../../BetterGenshinImpact/Service/I18n/KoreanTextPatcher.cs)가 화면 글자만 바꾸므로 저장되는 값은 원문이고, 원본 화면 파일과 스크립트는 고치지 않는다. 문구가 바뀐 항목은 다시 중국어로 나온다. 반영하려면 프로그램을 다시 시작한다.
+- [`User/I18n/ko.json`](../overlay/BetterGenshinImpact/User/I18n/ko.json): 원본 다국어 구조의 키 전부.
+- [`User/I18n/ko.extra.json`](../overlay/BetterGenshinImpact/User/I18n/ko.extra.json): 원본 화면 파일에 중국어가 직접 적힌 문구, 자주 쓰는 화면에서 코드가 만드는 문구, 사용 중인 스크립트의 이름·설명·설정 설명·선택지. 여러 줄 문구는 줄마다 찾으며, 숫자·파일명처럼 값이 끼워지는 자리는 키에 `{0}`, `{1}`로 적는다([`KoreanTextTranslator`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextTranslator.cs)). [`KoreanTextPatcher`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextPatcher.cs)가 화면 글자만 바꾸므로 저장되는 값은 원문이고, 원본 화면 파일과 스크립트는 고치지 않는다. 문구가 바뀐 항목은 다시 중국어로 나온다. 반영하려면 프로그램을 다시 시작한다.
 - 게임 화면과 일치해야 하는 문구(파티 이름, 줍기 목록 예시 등)는 중국어로 남겼다.
 
 ## 중국어로 남는 곳
@@ -20,24 +20,24 @@
 
 ## 스크립트를 받거나 업데이트한 뒤
 
-에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다.
+에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다.
 
 ```powershell
-uv run --no-project Build/Scripts/ko-scripts.py check
+uv run --no-project scripts/ko-scripts.py check
 ```
 
 번역은 개발 PC에서 한다. 개발 PC의 `dist`에 받아둔 스크립트만 대상이므로, 다른 PC에서 쓰는 스크립트도 여기서 구독하고 업데이트한다.
 
 ## 새 지역·아이템이 추가됐을 때
 
-에이전트에게 "용어 사전 업데이트해줘"라고 요청한다. 절차와 주의점은 [ko-update-glossary 스킬](../../.agents/skills/ko-update-glossary/SKILL.md)에 있다.
+에이전트에게 "용어 사전 업데이트해줘"라고 요청한다. 절차와 주의점은 [ko-update-glossary 스킬](../.agents/skills/ko-update-glossary/SKILL.md)에 있다.
 
 ## 검사
 
 번역 누락, 원본에서 사라진 키, `{0}` 자리표시자와 줄 수 불일치를 검사한다. 원본을 병합한 뒤 실행한다.
 
 ```powershell
-powershell -File Build/Scripts/check-ko-i18n.ps1
+powershell -File scripts/check-i18n.ps1
 ```
 
 원본의 `i18n-sync.ps1`은 모든 언어 파일을 고치므로 한국어판에서는 실행하지 않는다.

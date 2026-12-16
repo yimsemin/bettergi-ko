@@ -1,0 +1,24 @@
+diff --git a/BetterGenshinImpact/App.xaml.cs b/BetterGenshinImpact/App.xaml.cs
+index bb38116c..0e012e01 100644
+--- a/BetterGenshinImpact/App.xaml.cs
++++ b/BetterGenshinImpact/App.xaml.cs
+@@ -581,6 +581,7 @@ public partial class App : Application
+         // Wine 平台适配
+         WinePlatformAddon.ApplyApplicationConfig();
+         base.OnStartup(e);
++        KoreanTextPatcher.Start(); // 한국어판: XAML에 직접 적힌 중국어 문구 번역
+ 
+         try
+         {
+diff --git a/BetterGenshinImpact/Service/I18n/I18nService.cs b/BetterGenshinImpact/Service/I18n/I18nService.cs
+index 98ee732f..8946edfa 100644
+--- a/BetterGenshinImpact/Service/I18n/I18nService.cs
++++ b/BetterGenshinImpact/Service/I18n/I18nService.cs
+@@ -33,6 +33,7 @@ public sealed class I18nService : INotifyPropertyChanged
+         new(TraditionalLanguage, "繁體中文"),
+         new("en", "English"),
+         new("ja", "日本語"),
++        new("ko", "한국어"), // 한국어판: 한국어 UI
+         new("ru", "Русский"),
+     ];
+ 
