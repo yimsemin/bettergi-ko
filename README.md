@@ -20,6 +20,6 @@
 ## 문서
 
 - 사용: [사용 가이드](docs/guide.md), [번역 상태](docs/translation.md), [용어 사전](docs/glossary.md)
-- 개발: [로드맵](docs/roadmap.md), [현재 상태](docs/status.md), [검증 기록](docs/verification.md), [빌드와 배포](docs/build.md), [원본 업데이트](docs/update-upstream.md), [원본 조사 기록](docs/upstream-notes.md), [한국어 게임 지원](docs/korean-game.md)
+- 개발: [로드맵](docs/roadmap.md), [현재 상태](docs/status.md), [검증 기록](docs/verification.md), [빌드와 배포](docs/build.md), [외부 의존성](docs/dependencies.md), [원본 업데이트](docs/update-upstream.md), [원본 조사 기록](docs/upstream-notes.md), [한국어 게임 지원](docs/korean-game.md)
 
 라이선스는 원본을 따릅니다([GPL-3.0](LICENSE)).

@@ -8,7 +8,7 @@
 
 ## zip 만들기
 
-개발 PC에는 Windows, Git, .NET 10 SDK, 로그인한 `gh`, 인터넷이 필요하다. 원본 버전은 `upstream.json`을 따른다. 순번은 같은 원본 버전에서 새 패키지를 낼 때 올린다.
+받아오는 것과 개발 PC에 필요한 도구는 [외부 의존성](dependencies.md)에 있다. 원본 버전은 `upstream.json`을 따른다. 순번은 같은 원본 버전에서 새 패키지를 낼 때 올린다.
 
 ```powershell
 powershell -File scripts/make-package.ps1 -Revision 1

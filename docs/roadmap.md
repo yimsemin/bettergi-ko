@@ -94,6 +94,22 @@
 - 원본 단위 테스트 실행 경로(테스트 자산을 따로 받아야 한다)
 - 한국어 게임 지원 ([필요한 작업](korean-game.md))
 
+## 착수할 때 볼 것
+
+1~3단계를 시작할 때의 출발점이다. `<원본>`은 `.cache/upstream/<태그>/BetterGenshinImpact/`(`scripts/build.ps1`로 생김), `<사용자>`는 `dist/BetterGI-ko_v*/User/`다. 구현 방식은 정하지 않았고, 시작할 때 정한다.
+
+| 일 | 단서 |
+|---|---|
+| 새 ZIP 실행 확인 | [ZIP을 만들어](build.md#zip-만들기) 기존 사용 폴더에 [갱신](build.md#설치와-갱신)한다. 실행은 사용자가 한다. 확인 결과는 [검증 기록](verification.md)에 적는다. |
+| 언어 전환 | 지금 방식은 `<사용자>/JsScript/Language/main.js`(고정 좌표 클릭, 결과 확인 없음)이며 설정 그룹 `폐지런`·`토벌런`의 앞뒤에 들어 있다. 기본 글자 인식 모델은 한글을 읽지 못한다. |
+| 로그인 화면 | `<원본>/GameTask/GameLoading/`. 중국어 글자 이미지(`Assets/1920x1080/enter_game.png` 등)를 찾는다. |
+| 주요 오류 | `dist/BetterGI-ko_v*/log/`. 증상 목록은 [현재 상태](status.md#알려진-문제). |
+| 제외·우선 대상 | `<사용자>/JsScript/AutoHoeingOneDragon/`의 `assets/config.html`(자유 입력 칸 `priorityTags`·`excludeTags`·`targetMonsters`)과 `assets/monsterInfo.json`. 입력값이 경로 이름·설명에 들어 있는지로 거른다. |
+| 한글 파티 이름 | `<원본>/GameTask/Common/Job/SwitchPartyTask.cs`가 글자 인식으로 파티를 찾는다. 한국어 인식 모델 `korean_PP-OCRv5`는 프로그램의 `Assets/Model/PaddleOCR/`에 있다. |
+| 업데이트 프로그램 제외 | `scripts/make-package.ps1`. `<원본>/Service/UpdateService.cs`는 파일이 없는 경우를 처리한다. |
+| 메뉴 숨김 | `<원본>/View/MainWindow.xaml`의 `NavigationViewItem` |
+| 스크립트 버전 고정 | 구독 스크립트 자동 업데이트는 기본으로 꺼져 있다. 처음 받을 때는 최신본이 온다. |
+
 ## 공개할 때
 
 스크립트 저장소는 GitHub에 라이선스가 표시되어 있지 않다. 수정한 스크립트 파일은 저장소와 ZIP에 넣지 않는다. 수정분만 배포하는 방식도 원본 줄이 섞일 수 있어, 공개하기 전에 다시 검토한다.
