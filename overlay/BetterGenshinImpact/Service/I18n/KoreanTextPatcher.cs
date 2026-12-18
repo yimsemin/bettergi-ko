@@ -41,6 +41,31 @@ public static class KoreanTextPatcher
         _timer.Start();
     }
 
+    // 한국어판: 번역표를 한 번 읽어 둔다.
+    private static KoreanTextTranslator GetTranslator() =>
+        _translator ??= new KoreanTextTranslator(JsonConvert.DeserializeObject<Dictionary<string, string>>(
+            File.ReadAllText(Global.Absolute(Path.Combine("User", "I18n", "ko.extra.json"))))!);
+
+    // 한국어판: 알림 본문의 중국어를 번역표로 바꾼다. UI 언어가 한국어일 때만 바꾸며, 실패하면 원문 그대로 보낸다.
+    public static string? TranslateNotification(string? message)
+    {
+        if (string.IsNullOrEmpty(message)
+            || !string.Equals(ConfigService.Config?.OtherConfig.UiCultureInfoName, "ko", StringComparison.OrdinalIgnoreCase))
+        {
+            return message;
+        }
+
+        try
+        {
+            return GetTranslator().Translate(message);
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"알림 문구 번역 실패: {exception}");
+            return message;
+        }
+    }
+
     // 한국어판: 보이는 창을 모두 훑는다. 게임 위에 겹치는 오버레이 창은 제외한다.
     private static void PatchWindows()
     {
@@ -51,8 +76,7 @@ public static class KoreanTextPatcher
 
         try
         {
-            _translator ??= new KoreanTextTranslator(JsonConvert.DeserializeObject<Dictionary<string, string>>(
-                File.ReadAllText(Global.Absolute(Path.Combine("User", "I18n", "ko.extra.json"))))!);
+            GetTranslator(); // 한국어판: 번역표가 없으면 여기서 읽는다
             var visited = new HashSet<DependencyObject>();
             foreach (var window in Application.Current.Windows.OfType<Window>().ToList())
             {
@@ -84,6 +108,10 @@ public static class KoreanTextPatcher
                 // 한국어판: TextBlock은 내부 Run까지 여기서 처리한다. 하위로 내려가면 바인딩 값의 Run이 바뀐다.
                 PatchTextBlock(textBlock);
                 return;
+            case TextBox textBox:
+                // 한국어판: 필드 토벌의 대상 칸에는 한국어로 고르는 단추를 붙인다.
+                MonsterPicker.Attach(textBox);
+                break;
             case DataGrid dataGrid:
                 foreach (var column in dataGrid.Columns)
                 {
@@ -171,7 +199,7 @@ public static class KoreanTextPatcher
         }
 
         if (BindingOperations.IsDataBound(target, property)
-            && (property.Name is not ("ToolTip" or "Header")
+            && (property.Name is not ("ToolTip" or "Header" or "Title")
                 || BindingOperations.GetBinding(target, property)?.Mode is BindingMode.TwoWay or BindingMode.OneWayToSource))
         {
             return;
