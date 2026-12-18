@@ -52,7 +52,7 @@ BetterGI(원본 `0.68.0`)가 가진 기능의 목록이다. 기능을 살릴지�
 | 파티 전환 | `GameTask/Common/Job/SwitchPartyTask.cs` | 파티 이름을 글자 인식으로 읽어 고른다. 이름 비교는 정규식이다 | 필수 |
 | 글자 인식(OCR) | `Core/Recognition/OCR/` | 기본 모델은 한자·영문만 읽는다. 한국어 모델은 이 프로젝트가 따로 연다 | 필수 |
 | 자동 낚시·벌목·비경·보스·지맥 등 | `GameTask/Auto*` | 개별 자동화 작업 | 미정 |
-| 성유물 분해 | `GameTask/AutoArtifactSalvage` | 되돌릴 수 없는 기능이라 켜지 않는다([AGENTS.md](../AGENTS.md)) | 켜지 않음 |
+| 성유물 분해 | `GameTask/AutoArtifactSalvage` | 되돌릴 수 없는 기능(분해·파괴) | 미정 |
 | 그 밖의 도구 | 7성 소환 자동화, 음성 읽기, 지도 도구 등 | 이름으로만 확인했다 | 미정 |
 
 ## 스크립트가 쓰는 엔진 기능

@@ -1,0 +1,41 @@
+name: CI
+
+# PR에서 빌드에 영향을 주는 파일이 바뀔 때만 돈다. main 병합과 문서 변경으로는 돌지 않는다.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - overlay/**
+      - patches/**
+      - scripts/**
+      - tests/**
+      - upstream.json
+      - .agents/**
+      - .claude/skills/**
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 빌드
+        run: powershell -ExecutionPolicy Bypass -File scripts/build.ps1
+      - name: 화면 판정 검사
+        run: dotnet run --project tests/korean-game
+      - name: 번역 검사
+        run: powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1
+      - name: 스킬 연결 확인
+        run: python scripts/sync-skills.py --check
