@@ -1,0 +1,15 @@
+# GitHub Actions만 대상으로 한다. 프로그램 의존성은 원본 릴리스가 정한다.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Asia/Seoul
+    commit-message:
+      prefix: ci
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
