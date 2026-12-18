@@ -1,4 +1,5 @@
 ﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 다른 설정은 건드리지 않는다.
+# 이전 판에서 남은 업데이트 프로그램은 지우지 않고 이름을 바꿔 실행되지 않게 한다.
 # 배포 zip의 "한국어로_설정.cmd"가 실행한다.
 $ErrorActionPreference = 'Stop'
 $config = Join-Path $PSScriptRoot 'User\config.json'
@@ -26,6 +27,12 @@ try {
         '바꾸지 않았습니다. BetterGI가 실행 중입니다. 종료한 뒤 다시 실행하세요.'
         '(실행 중에 바꾸면 BetterGI가 종료하면서 설정을 다시 덮어씁니다.)'
         exit 1
+    }
+
+    $updater = Join-Path $PSScriptRoot 'BetterGI.update.exe'
+    if (Test-Path $updater) {
+        Move-Item $updater "$updater.bak" -Force
+        '남아 있던 업데이트 프로그램을 BetterGI.update.exe.bak 으로 바꿨습니다(원본 중국어판 설치 방지).'
     }
 
     $exists = Test-Path $config

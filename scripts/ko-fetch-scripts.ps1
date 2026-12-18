@@ -1,0 +1,107 @@
+﻿# 확인한 버전의 스크립트를 받아 User\JsScript에 넣는다. 버전은 scripts-upstream.json에 고정한다.
+# 배포 zip의 "스크립트_받기.cmd"가 실행한다. Git 없이 동작하며 원격 저장소에서 읽기만 한다.
+# 이미 있는 스크립트 폴더는 건드리지 않는다.
+# -Overwrite: 있는 것도 다시 받는다. 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
+# -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
+param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+
+$staging = $null
+try {
+    # zip에서는 같은 폴더, 저장소에서는 한 단계 위에 있다.
+    $pinFile = Join-Path $PSScriptRoot 'scripts-upstream.json'
+    if (-not (Test-Path $pinFile)) { $pinFile = Join-Path $PSScriptRoot '..\scripts-upstream.json' }
+    $pin = Get-Content $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json
+
+    if (-not $PSBoundParameters.ContainsKey('AppDir') -and -not (Test-Path (Join-Path $AppDir 'BetterGI.exe'))) {
+        throw 'BetterGI.exe가 있는 폴더에서 실행하거나 -AppDir 로 폴더를 지정하세요.'
+    }
+    $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
+    $scriptRoot = Join-Path $AppDir 'User\JsScript'
+
+    $names = @($pin.scripts.PSObject.Properties.Name)
+    $wanted = @($names | Where-Object { $Overwrite -or -not (Test-Path -LiteralPath (Join-Path $scriptRoot $_)) })
+    foreach ($name in $names) {
+        if ($wanted -notcontains $name) { "이미 있어 건너뜁니다: $name" }
+    }
+    if (-not $wanted) {
+        '받을 스크립트가 없습니다.'
+        exit 0
+    }
+    if ($Overwrite -and (Get-Process BetterGI -ErrorAction SilentlyContinue)) {
+        throw 'BetterGI가 실행 중입니다. 종료한 뒤 다시 실행하세요.'
+    }
+
+    $staging = Join-Path $AppDir 'User\_download'
+    if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+    New-Item -ItemType Directory -Force $staging, $scriptRoot | Out-Null
+
+    '스크립트 저장소를 내려받습니다(약 90MB). 잠시 기다리세요.'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $zip = Join-Path $staging 'repo.zip'
+    $repo = ([Uri]$pin.repo).AbsolutePath.Trim('/')
+    Invoke-WebRequest "https://codeload.github.com/$repo/zip/$($pin.commit)" -OutFile $zip -UseBasicParsing
+
+    # 필요한 스크립트 폴더만 푼다.
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::Open($zip, 'Read', [Text.Encoding]::UTF8)
+    try {
+        foreach ($entry in $archive.Entries) {
+            if ($entry.FullName -notmatch '^[^/]+/repo/js/([^/]+)/(.*[^/])$') { continue }
+            $name = $Matches[1]
+            $relative = $Matches[2]
+            if ($wanted -notcontains $name) { continue }
+            $target = [IO.Path]::GetFullPath((Join-Path $staging "$name\$relative"))
+            if (-not $target.StartsWith("$staging\$name\", [StringComparison]::OrdinalIgnoreCase)) {
+                throw "압축 파일에 잘못된 경로가 있습니다: $($entry.FullName)"
+            }
+            [IO.Directory]::CreateDirectory((Split-Path $target)) | Out-Null
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target)
+        }
+    } finally {
+        $archive.Dispose()
+    }
+
+    # 모두 확인한 뒤에 옮긴다. 받다가 멈추면 반쪽 스크립트가 남지 않는다.
+    foreach ($name in $wanted) {
+        $manifest = Join-Path $staging "$name\manifest.json"
+        if (-not (Test-Path -LiteralPath $manifest)) { throw "받은 내용에 $name 이(가) 없습니다." }
+        $version = (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).version
+        if ($version -ne $pin.scripts.$name) { throw "$name 버전이 다릅니다: $version (확인한 버전 $($pin.scripts.$name))" }
+    }
+
+    $backupRoot = Join-Path $AppDir ('User\ScriptBackup\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    foreach ($name in $wanted) {
+        $target = Join-Path $scriptRoot $name
+        $backup = Join-Path $backupRoot $name
+        $replaced = Test-Path -LiteralPath $target
+        if ($replaced) {
+            New-Item -ItemType Directory -Force $backupRoot | Out-Null
+            Move-Item -LiteralPath $target -Destination $backup
+        }
+        Move-Item -LiteralPath (Join-Path $staging $name) -Destination $target
+        "받았습니다: $name $($pin.scripts.$name)"
+
+        if ($replaced) {
+            $manifest = Get-Content -LiteralPath (Join-Path $target 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+            $patterns = @($manifest.saved_files | Where-Object { $_ } | ForEach-Object { if ($_.EndsWith('/')) { "$_*" } else { $_ } })
+            foreach ($file in Get-ChildItem -LiteralPath $backup -Recurse -File) {
+                $relative = $file.FullName.Substring($backup.Length + 1).Replace('\', '/')
+                if (-not ($patterns | Where-Object { $relative -like $_ })) { continue }
+                $destination = Join-Path $target $relative
+                [IO.Directory]::CreateDirectory((Split-Path $destination)) | Out-Null
+                Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
+            }
+            "  이전 폴더: $backup"
+        }
+    }
+    '완료했습니다.'
+}
+catch {
+    "받지 못했습니다: $($_.Exception.Message)"
+    exit 1
+}
+finally {
+    if ($staging -and (Test-Path -LiteralPath $staging)) { Remove-Item -LiteralPath $staging -Recurse -Force }
+}

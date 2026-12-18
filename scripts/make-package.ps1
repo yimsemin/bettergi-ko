@@ -1,5 +1,6 @@
 ﻿# 한국어판 실행 파일 묶음(dist/*.zip)을 만든다.
 # 원본 공식 배포본(스크립트 저장소 화면 등이 들어 있음) 위에 한국어판 빌드를 덮어쓴다.
+# 업데이트 프로그램(BetterGI.update.exe)은 원본(중국어판)을 설치하므로 뺀다.
 # 처음 실행하면 공식 배포본(약 470MB)을 dist 폴더에 내려받는다.
 # -Revision: 같은 원본 버전에서 한국어판을 다시 배포할 때 올리는 순번(<원본 버전>-ko.<순번>)
 param([int]$Revision = 1)
@@ -50,6 +51,17 @@ $setup = @(
 )
 [IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '한국어로_설정.cmd'), [string[]]$setup, [Text.Encoding]::ASCII)
 
+# 업데이트 프로그램은 원본(중국어판)을 덮어쓰므로 배포하지 않는다. 파일이 없으면 프로그램이 안내 창만 띄운다.
+Remove-Item "$app\BetterGI.update.exe" -Force -ErrorAction SilentlyContinue
+# 확인한 버전의 스크립트를 받는 도구. 스크립트 파일 자체는 라이선스 표시가 없어 넣지 않는다.
+Copy-Item "$PSScriptRoot\ko-fetch-scripts.ps1", scripts-upstream.json $app -Force
+$fetch = @(
+    '@echo off'
+    'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ko-fetch-scripts.ps1"'
+    'echo.'
+    'pause'
+)
+[IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '스크립트_받기.cmd'), [string[]]$fetch, [Text.Encoding]::ASCII)
 # 지도 편집기는 라이선스 표시가 없어 배포하지 않는다.
 Remove-Item "$app\Assets\Map\Editor" -Recurse -Force -ErrorAction SilentlyContinue
 # GPL-3.0: 라이선스 전문, 수정판 표시, 소스 위치를 함께 배포한다.
@@ -59,7 +71,7 @@ Copy-Item LICENSE $app -Force
 $mine = Join-Path $app '한국어판_소스'
 New-Item -ItemType Directory -Force $mine | Out-Null
 Copy-Item overlay, patches, scripts $mine -Recurse -Force
-Copy-Item upstream.json $mine -Force
+Copy-Item upstream.json, scripts-upstream.json $mine -Force
 Get-ChildItem $mine -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 $notice = @(
     "BetterGI 한국어판 $release"
