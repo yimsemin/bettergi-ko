@@ -1,0 +1,9 @@
+{
+  "manifest_version": 1,
+  "name": "파티 전환",
+  "version": "1.0",
+  "description": "파티 화면에서 한국어 이름을 읽으며 E 키로 넘겨 원하는 파티를 찾아 출전시키고, 다시 열어 확인합니다. 못 찾으면 설정 그룹을 멈춥니다. 한국어판 전용입니다.",
+  "authors": [{ "name": "BetterGI 한국어판" }],
+  "settings_ui": "settings.json",
+  "main": "main.js"
+}

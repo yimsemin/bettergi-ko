@@ -1,0 +1,9 @@
+{
+  "manifest_version": 1,
+  "name": "게임 언어 전환",
+  "version": "1.0",
+  "description": "게임 언어를 간체 중국어나 한국어로 바꾸고 화면에서 확인합니다. 확인하지 못하면 설정 그룹을 멈춥니다. 한국어판 전용입니다.",
+  "authors": [{ "name": "BetterGI 한국어판" }],
+  "settings_ui": "settings.json",
+  "main": "main.js"
+}

@@ -34,11 +34,20 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 
 ## 원본과의 차이
 
-| 위치 | 내용 |
-|---|---|
-| `patches/korean-ui.patch` · `Service/I18n/I18nService.cs` | 한국어 UI 선택 항목 등록 |
-| `patches/korean-ui.patch` · `App.xaml.cs` | 화면 문구 번역 시작 한 줄 |
-| `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 |
-| `overlay/BetterGenshinImpact/User/I18n/` | 번역표 |
+등급은 업데이트가 막힐 때의 처리다. `필수`는 고친 뒤에 올리고, `선택`은 그 기능을 빼고 올릴 수 있다.
+
+| 위치 | 내용 | 등급 |
+|---|---|---|
+| `patches/korean-ui.patch` · `Service/I18n/I18nService.cs` | 한국어 UI 선택 항목 등록 | 필수 |
+| `patches/korean-ui.patch` · `App.xaml.cs` | 화면 문구 번역 시작 한 줄 | 필수 |
+| `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 | 필수 |
+| `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |
+| `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs` | 알림 본문과 테스트 알림 번역 두 줄(`KoreanTextPatcher.TranslateNotification`) | 선택 |
+| `patches/korean-game.patch` · `Core/Script/EngineExtend.cs` | 스크립트에 `gameLanguageSwitch`, `partySwitch` 등록 | 필수 |
+| `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
+| `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
+| `overlay/BetterGenshinImpact/GameTask/KoreanGame/PartySwitch.cs`, `PartyNameMatcher.cs`, `User/JsScript/PartySwitch/` | 한국어 이름으로 파티 전환. 원본의 파티 화면 판정(`Bv.IsInPartyViewUi`), `PartyBtnChooseView` 이미지, `ReturnMainUiTask`에 기댄다 | 선택 |
+| `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기대므로 업데이트 때 확인한다 | 선택 |
+| `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 페이지 이름과 `RootNavigation`을 업데이트 때 확인한다 | 선택 |
 
 업데이트 알림 끄기처럼 설정값으로 되는 것은 코드가 아니라 [배포 파일](build.md#배포-파일의-구성)에서 처리한다.

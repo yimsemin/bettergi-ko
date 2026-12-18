@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 게임 없이 화면 판정 규칙만 검사한다. 실행 명령은 Program.cs 첫 줄에 있다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\KoreanScreenRules.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\PartyNameMatcher.cs" />
+  </ItemGroup>
+</Project>

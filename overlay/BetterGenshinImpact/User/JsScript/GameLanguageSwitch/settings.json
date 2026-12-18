@@ -1,0 +1,9 @@
+[
+  {
+    "name": "language",
+    "type": "select",
+    "label": "바꿀 게임 언어",
+    "options": ["간체 중국어", "한국어"],
+    "default": "간체 중국어"
+  }
+]

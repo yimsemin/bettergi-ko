@@ -1,0 +1,7 @@
+<Project>
+  <!-- 빌드 결과를 .cache 에 둔다. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)..\..\.cache\tests\korean-game</ArtifactsPath>
+  </PropertyGroup>
+</Project>

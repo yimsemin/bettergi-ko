@@ -22,3 +22,6 @@ coverage/
 # 이 프로젝트의 결과물과 캐시
 packages/
 NuGet.Config
+
+# 내 스크립트 수정분(원본 스크립트의 줄이 섞이므로 커밋·배포하지 않는다)
+script-mods/

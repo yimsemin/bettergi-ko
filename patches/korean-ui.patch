@@ -22,3 +22,25 @@ index 98ee732f..8946edfa 100644
          new("ru", "Русский"),
      ];
  
+diff --git a/BetterGenshinImpact/Service/Notification/NotificationService.cs b/BetterGenshinImpact/Service/Notification/NotificationService.cs
+index e690c2a..30e084a 100644
+--- a/BetterGenshinImpact/Service/Notification/NotificationService.cs
++++ b/BetterGenshinImpact/Service/Notification/NotificationService.cs
+@@ -542,7 +542,7 @@ public class NotificationService : IHostedService, IDisposable
+         {
+             Event = NotificationEvent.Test.Code,
+             Result = NotificationEventResult.Success,
+-            Message = "这是一条测试通知信息"
++            Message = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("这是一条测试通知信息") // 한국어판: 알림 본문 번역
+         };
+ 
+         // 只在截图器已启动时附带截图；运行环境只在这里读取一次，不缓存
+@@ -569,6 +569,8 @@ public class NotificationService : IHostedService, IDisposable
+     {
+         if (notificationData == null) throw new ArgumentNullException(nameof(notificationData));
+ 
++        notificationData.Message = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification(notificationData.Message); // 한국어판: 알림 본문 번역
++
+         if (!ShouldSendNotification(notificationData.Event))
+         {
+             // 订阅关闭时同样需要释放调用方传入的截图，避免长期泄漏
