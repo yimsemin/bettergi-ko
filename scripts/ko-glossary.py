@@ -3,13 +3,15 @@
 #   lookup 中文...    게임 문자열 대응표에서 공식 한국어 표기를 찾는다
 #   verify            사전의 표기를 대응표와 대조한다
 #   apply             사전의 이름을 번역표에 반영하고 dist의 프로그램에 복사한다
-# lookup·verify는 처음 실행할 때 대응표를 임시 폴더에 내려받는다. --refresh는 다시 받는다.
+# lookup·verify는 처음 실행할 때 대응표를 .cache/textmap에 내려받고, 받은 날짜와 커밋을 info.json에 적는다.
+# --refresh는 다시 받는다. 받은 지 30일이 지났으면 --refresh를 권한다.
 import argparse
+from datetime import date
 import json
 import re
 import shutil
 import sys
-import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -18,8 +20,12 @@ GLOSSARY = ROOT / "docs" / "glossary.md"
 I18N = ROOT / "overlay" / "BetterGenshinImpact" / "User" / "I18n"
 # 사용 폴더는 dist/BetterGI 하나다. 이름을 바꾸기 전의 버전이 붙은 폴더도 찾는다.
 APPS = sorted(ROOT.glob("dist/BetterGI/User")) or sorted(ROOT.glob("dist/BetterGI*_v*/User"))
-SOURCE = "https://raw.githubusercontent.com/DimbreathBot/AnimeGameData/HEAD/TextMap/"
-CACHE = Path(tempfile.gettempdir()) / "bettergi-ko-textmap"
+REPO = "DimbreathBot/AnimeGameData"
+SOURCE = f"https://raw.githubusercontent.com/{REPO}/"  # 뒤에 <커밋>/TextMap/<파일>을 붙인다
+# 프로젝트 폴더 안에 둔다(폴더를 지우면 함께 사라진다). Git에서는 제외된다.
+CACHE = ROOT / ".cache" / "textmap"
+INFO = CACHE / "info.json"
+STALE_DAYS = 30
 HAN = re.compile("[一-鿿]")
 
 # 게임 화면과 대조할 수 있게 `한국어 (中文)`로 표시하는 분류
@@ -156,20 +162,49 @@ def check(_):
         print("번역이 빠진 이름·선택지 없음")
 
 
+def latest_commit():
+    # 받는 파일이 어느 시점의 것인지 남기려고 최신 커밋을 먼저 알아낸다. 실패하면 HEAD를 쓴다.
+    try:
+        with urllib.request.urlopen(f"https://api.github.com/repos/{REPO}/commits/HEAD", timeout=30) as response:
+            return json.load(response)["sha"]
+    except (OSError, ValueError, KeyError) as error:
+        print(f"최신 커밋을 알아내지 못해 HEAD를 받는다: {error}", file=sys.stderr)
+        return "HEAD"
+
+
+def cache_notice():
+    # 사전의 "출처"에 적을 기준을 알려 주고, 오래됐으면 새로 받기를 권한다.
+    if not INFO.is_file():
+        print("대응표 기준: 기록 없음 (--refresh로 새로 받으면 기록된다)", file=sys.stderr)
+        return
+    info = load(INFO)
+    age = (time.time() - info["downloaded_at"]) / 86400
+    print(f"대응표 기준: {info['date']} 받음, 커밋 {info['commit'][:7]}", file=sys.stderr)
+    if age > STALE_DAYS:
+        print(f"받은 지 {int(age)}일이 지났다. 게임이 업데이트됐을 수 있으니 --refresh를 권한다(약 100MB, 사용자 승인 필요).",
+              file=sys.stderr)
+
+
 def textmap(refresh):
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    names = [f"TextMap{language}.json" for language in ["CHS", "KR"]] + \
+            [f"TextMap_Medium{language}.json" for language in ["CHS", "KR"]]
+    if refresh or not all((CACHE / name).is_file() for name in names):
+        commit = latest_commit()
+        for name in names:
+            print(f"내려받기: {name} ({commit[:7]})", file=sys.stderr)
+            partial = (CACHE / name).with_suffix(".part")
+            urllib.request.urlretrieve(f"{SOURCE}{commit}/TextMap/{name}", partial)
+            partial.replace(CACHE / name)
+        INFO.write_text(json.dumps({"commit": commit, "date": date.today().isoformat(),
+                                    "downloaded_at": time.time()}, indent=2), encoding="utf-8")
+    cache_notice()
     tables = {}
     for language in ["CHS", "KR"]:
         merged = {}
         # 문자열이 두 파일에 나뉘어 있어 둘 다 읽는다.
         for name in [f"TextMap{language}.json", f"TextMap_Medium{language}.json"]:
-            path = CACHE / name
-            if refresh or not path.is_file():
-                print(f"내려받기: {SOURCE}{name}", file=sys.stderr)
-                partial = path.with_suffix(".part")
-                urllib.request.urlretrieve(SOURCE + name, partial)
-                partial.replace(path)
-            merged.update(load(path))
+            merged.update(load(CACHE / name))
         tables[language] = merged
     pairs = {}
     for key, source in tables["CHS"].items():

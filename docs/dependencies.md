@@ -65,7 +65,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 가져오는 것 | 출처 | 쓰는 곳 |
 |---|---|---|
 | 몬스터 이름 | [gi.yatta.moe](https://gi.yatta.moe) `/api/v2/{chs,kr}/monster` | `scripts/ko-monsters.py` |
-| 게임 용어 대응표 | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
+| 게임 용어 대응표(약 100MB, `.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
 
 개발 PC에 필요한 것: Windows, PowerShell, Git, .NET 10 SDK, 로그인한 `gh`, `uv`, 인터넷.
 

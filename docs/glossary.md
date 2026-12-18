@@ -4,7 +4,7 @@
 
 ## 출처
 
-- 게임 문자열 대응표: [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) `TextMap`의 `CHS`·`KR`(게임 데이터를 추출해 모은 비공식 저장소, 7.2.0 기준). 같은 문자열 번호의 중국어와 한국어를 짝지었다.
+- 게임 문자열 대응표: [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) `TextMap`의 `CHS`·`KR`(게임 데이터를 추출해 모은 비공식 저장소, 2026-12-18에 받은 커밋 `6e217d1` 기준). 같은 문자열 번호의 중국어와 한국어를 짝지었다.
 - 목재 일부: [gi.yatta.moe](https://gi.yatta.moe) 재료 목록.
 
 중국어 칸이 게임 표기와 조금 다른 것은 BetterGI·스크립트에 적힌 대로 둔 것이다.
