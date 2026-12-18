@@ -36,7 +36,7 @@ def state(folder, patch):
 def user_folders(args):
     if args.user:
         return [Path(args.user).resolve()]
-    return sorted(ROOT.glob("dist/BetterGI-ko_v*/User"))
+    return sorted(ROOT.glob("dist/BetterGI*_v*/User"))
 
 
 def patches():

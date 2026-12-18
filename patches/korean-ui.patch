@@ -44,3 +44,16 @@ index e690c2a..30e084a 100644
          if (!ShouldSendNotification(notificationData.Event))
          {
              // 订阅关闭时同样需要释放调用方传入的截图，避免长期泄漏
+diff --git a/BetterGenshinImpact/Service/Notification/NotificationConfig.cs b/BetterGenshinImpact/Service/Notification/NotificationConfig.cs
+index a427920..cda067a 100644
+--- a/BetterGenshinImpact/Service/Notification/NotificationConfig.cs
++++ b/BetterGenshinImpact/Service/Notification/NotificationConfig.cs
+@@ -294,7 +294,7 @@ public partial class NotificationConfig : ObservableObject
+     /// <summary>
+     ///     Discord Webhook用户名
+     /// </summary>
+-    [ObservableProperty] private string _discordWebhookUsername = "BetterGI·更好的原神";
++    [ObservableProperty] private string _discordWebhookUsername = "BetterGI·Ko"; // 한국어판: 기본 이름
+ 
+     /// <summary>
+     ///     Discord Webhook头像地址

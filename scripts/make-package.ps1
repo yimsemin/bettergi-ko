@@ -2,8 +2,6 @@
 # 원본 공식 배포본(스크립트 저장소 화면 등이 들어 있음) 위에 한국어판 빌드를 덮어쓴다.
 # 업데이트 프로그램(BetterGI.update.exe)은 원본(중국어판)을 설치하므로 뺀다.
 # 처음 실행하면 공식 배포본(약 470MB)을 dist 폴더에 내려받는다.
-# -Revision: 같은 원본 버전에서 한국어판을 다시 배포할 때 올리는 순번(<원본 버전>-ko.<순번>)
-param([int]$Revision = 1)
 . "$PSScriptRoot\upstream.ps1"
 Set-Location $Root
 
@@ -65,7 +63,7 @@ $fetch = @(
 # 지도 편집기는 라이선스 표시가 없어 배포하지 않는다.
 Remove-Item "$app\Assets\Map\Editor" -Recurse -Force -ErrorAction SilentlyContinue
 # GPL-3.0: 라이선스 전문, 수정판 표시, 소스 위치를 함께 배포한다.
-$release = "$version-ko.$Revision"
+$release = "$version-ko"
 Copy-Item LICENSE $app -Force
 # GPL-3.0: 수정분 소스를 함께 담는다(원본 소스는 태그 주소로 안내한다).
 $mine = Join-Path $app '한국어판_소스'
@@ -83,7 +81,7 @@ $notice = @(
 )
 [IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '한국어판_안내.txt'), [string[]]$notice, (New-Object Text.UTF8Encoding($true)))
 
-$zip = "dist\BetterGI-ko_v$release.zip"
+$zip = "dist\BetterGI_v$release.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $app).Path, (Join-Path $PWD $zip), 'Optimal', $false, [Text.Encoding]::UTF8)

@@ -1,4 +1,4 @@
-﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 다른 설정은 건드리지 않는다.
+﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. 다른 설정은 건드리지 않는다.
 # 이전 판에서 남은 업데이트 프로그램은 지우지 않고 이름을 바꿔 실행되지 않게 한다.
 # 배포 zip의 "한국어로_설정.cmd"가 실행한다.
 $ErrorActionPreference = 'Stop'
@@ -39,6 +39,8 @@ try {
     $before = if ($exists) { [IO.File]::ReadAllText($config) } else { '{}' }
     $after = Set-JsonText $before 'uiCultureInfoName' 'ko' 'otherConfig'
     $after = Set-JsonText $after 'notShowNewVersionNoticeEndVersion' $noticeOff ''
+    # 직접 바꾼 이름은 두고, 원본 기본값일 때만 바꾼다.
+    $after = $after.Replace('"discordWebhookUsername": "BetterGI·更好的原神"', '"discordWebhookUsername": "BetterGI·Ko"')
 
     if ($after -ceq $before) {
         '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
@@ -53,6 +55,7 @@ try {
     ''
     '- 화면 언어: 한국어'
     '- 업데이트 알림: 끔'
+    '- 디스코드 알림 이름: 원본 기본값이었다면 BetterGI·Ko'
     '  이유: 알림을 따라 업데이트하면 원본(중국어판)이 설치되어 한국어 화면이 사라질 수 있습니다.'
     '  새 버전은 한국어판 zip을 이 폴더에 덮어써 적용하세요.'
     if ($exists) {

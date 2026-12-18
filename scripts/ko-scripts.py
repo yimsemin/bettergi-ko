@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = ROOT / "overlay" / "BetterGenshinImpact" / "User" / "I18n" / "ko.extra.json"
-APPS = sorted(ROOT.glob("dist/BetterGI-ko_v*/User"))
+APPS = sorted(ROOT.glob("dist/BetterGI*_v*/User"))
 
 
 def load(path):
