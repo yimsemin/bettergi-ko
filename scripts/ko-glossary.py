@@ -16,7 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GLOSSARY = ROOT / "docs" / "glossary.md"
 I18N = ROOT / "overlay" / "BetterGenshinImpact" / "User" / "I18n"
-APPS = sorted(ROOT.glob("dist/BetterGI-ko_v*/User"))
+# 사용 폴더는 dist/BetterGI 하나다. 이름을 바꾸기 전의 버전이 붙은 폴더도 찾는다.
+APPS = sorted(ROOT.glob("dist/BetterGI/User")) or sorted(ROOT.glob("dist/BetterGI*_v*/User"))
 SOURCE = "https://raw.githubusercontent.com/DimbreathBot/AnimeGameData/HEAD/TextMap/"
 CACHE = Path(tempfile.gettempdir()) / "bettergi-ko-textmap"
 HAN = re.compile("[一-鿿]")

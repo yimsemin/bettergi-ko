@@ -42,7 +42,7 @@ BetterGI(원본 `0.68.0`)가 가진 기능의 목록이다. 기능을 살릴지�
 |---|---|---|---|
 | 분리 데스크톱 | 시작 화면, `Service/ChildSession/` | 별도 윈도우 세션에서 게임과 자동화를 돌린다. 명령줄 `--instance childsession`으로 같은 프로그램을 다른 역할로 켠다. 실행 시작을 자동으로 하는 설정은 없다 | 필수 |
 | 스크립트 엔진 | `Core/Script/EngineExtend.cs` | JS가 쓰는 객체(`genshin`, `pathingScript`, `dispatcher`, `keyMouseScript`, `notification`, `file`, `http`, `SoloTask` 등) | 필수 |
-| 스크립트 저장소 | `Core/Script/Repositories/` | 공식 스크립트 저장소 받기·업데이트. 지금은 `repositories.json` 경로 오류로 실패한다([현재 상태](status.md#확인-필요)) | 미정 |
+| 스크립트 저장소 | `Core/Script/Repositories/` | 공식 스크립트 저장소 받기·업데이트. 폴더를 옮기면 `repositories.json` 경로 오류로 실패한다. `한국어로_설정.cmd`가 고친다([현재 상태](status.md#확인-필요)) | 미정 |
 | 그룹 시작·종료 알림 | `Service/ScriptService.cs` | 그룹의 첫 항목이 시작될 때 `配置组…启动`, 정상 종료 때 `配置组…结束` 알림을 보낸다. 중도 취소면 종료 알림이 없다 | 필수 |
 | JS 알림 | `notification.send/error` | 스크립트가 직접 보내는 알림 | 필수 |
 | 명령줄 실행 | `Helpers/CommandLineOptions.cs` | `startOneDragon`, `--startGroups <그룹>`, `start`. 시험하지 않았다 | 미정 |

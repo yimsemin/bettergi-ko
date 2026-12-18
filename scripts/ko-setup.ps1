@@ -35,6 +35,22 @@ try {
         '남아 있던 업데이트 프로그램을 BetterGI.update.exe.bak 으로 바꿨습니다(원본 중국어판 설치 방지).'
     }
 
+    # 공식 스크립트 저장소 경로를 이 폴더에 맞춘다. 폴더를 옮기거나 이름을 바꾸면 저장된 경로가 낡아
+    # 프로그램이 `官方仓库配置无效`로 저장소 업데이트를 거부한다.
+    $registry = Join-Path $PSScriptRoot 'User\Pulonia\ScriptResources\repositories.json'
+    if (Test-Path $registry) {
+        $regBefore = [IO.File]::ReadAllText($registry)
+        $officialDir = (Join-Path $PSScriptRoot 'Repos\bettergi-scripts-list').Replace('\', '\\')
+        $dirPattern = [regex]('("id"\s*:\s*"official"[^{}]*?"directory"\s*:\s*)"((?:[^"\\]|\\.)*)"')
+        $dirMatch = $dirPattern.Match($regBefore)
+        if ($dirMatch.Success -and -not [string]::Equals($dirMatch.Groups[2].Value, $officialDir, [StringComparison]::OrdinalIgnoreCase)) {
+            Copy-Item $registry "$registry.bak" -Force
+            $regAfter = $dirPattern.Replace($regBefore, { param($m) $m.Groups[1].Value + '"' + $officialDir + '"' }, 1)
+            [IO.File]::WriteAllText($registry, $regAfter, $utf8)
+            '공식 스크립트 저장소 경로를 이 폴더에 맞췄습니다(이전 값은 repositories.json.bak에 있습니다).'
+        }
+    }
+
     $exists = Test-Path $config
     $before = if ($exists) { [IO.File]::ReadAllText($config) } else { '{}' }
     $after = Set-JsonText $before 'uiCultureInfoName' 'ko' 'otherConfig'

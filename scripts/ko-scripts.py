@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = ROOT / "overlay" / "BetterGenshinImpact" / "User" / "I18n" / "ko.extra.json"
-APPS = sorted(ROOT.glob("dist/BetterGI*_v*/User"))
+# 사용 폴더는 dist/BetterGI 하나다. 이름을 바꾸기 전의 버전이 붙은 폴더도 찾는다.
+APPS = sorted(ROOT.glob("dist/BetterGI/User")) or sorted(ROOT.glob("dist/BetterGI*_v*/User"))
 
 
 def load(path):
