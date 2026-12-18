@@ -4,7 +4,22 @@
 
 ## 배포 파일의 구성
 
-`scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI-ko_v<원본 버전>-ko.<순번>.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면과 업데이트 프로그램을 가져온다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
+`scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI-ko_v<원본 버전>-ko.<순번>.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면을 가져오고 업데이트 프로그램(`BetterGI.update.exe`)은 뺀다. `스크립트_받기.cmd`를 함께 넣는다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
+
+## 개발 환경 준비
+
+새 PC에서 저장소를 받은 뒤 한 번 한다. 필요한 도구는 [외부 의존성](dependencies.md#개발-도구)에 있다.
+
+```powershell
+git config core.hooksPath .githooks
+powershell -File scripts/build.ps1
+dotnet run --project tests/korean-game
+powershell -File scripts/check-i18n.ps1
+```
+
+- 첫 `build.ps1`은 `upstream.json`의 원본을 `.cache/upstream/`에 받고 NuGet 패키지를 `packages/`에 받는다(수 GB, 몇 분). `빌드 성공`이 나오면 준비가 끝났다.
+- `dist/`, `packages/`, `.cache/`는 Git에 없으며 위 명령이 만든다. 쓰던 프로그램 폴더는 따로 옮긴다.
+- Claude Code에서 열면 `.claude/settings.json`이 훅 설정을 대신 한다.
 
 ## zip 만들기
 
@@ -17,10 +32,21 @@ powershell -File scripts/make-package.ps1 -Revision 1
 ## 설치와 갱신
 
 - **처음:** ZIP을 `C:\BetterGI`처럼 영문 경로에 풀고, `한국어로_설정.cmd`를 한 번 실행한 뒤 `BetterGI.exe`를 켠다.
-- **`한국어로_설정.cmd`:** 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 이 두 가지만 바꾸며 이전 설정은 `User/config.json.bak`에 남긴다. BetterGI를 끄고 실행한다.
-- **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다.
+- **`한국어로_설정.cmd`:** 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 이전 판에서 남은 `BetterGI.update.exe`는 `.bak`으로 이름을 바꾼다. 설정은 이 두 가지만 바꾸며 이전 설정은 `User/config.json.bak`에 남긴다. BetterGI를 끄고 실행한다.
+- **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다. ZIP의 `User/AutoFight` 기본 파일도 덮어쓴다.
 - **번역만 갱신:** `ko.extra.json` 하나를 `User\I18n\`에 덮어쓰고 BetterGI를 다시 시작한다.
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
+- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 프로그램에서 구독해 받으면 최신본이 온다.
+
+## 안 쓰는 메뉴 숨기기
+
+프로그램을 한 번 켜면 `User/korean-menu.json`이 생긴다. 숨길 메뉴의 값을 `true`로 바꾸고 다시 시작한다. 파일을 지우면 모두 다시 보인다.
+
+## 화면 판정 검사
+
+```powershell
+dotnet run --project tests/korean-game
+```
 
 ## 남에게 줄 때
 
