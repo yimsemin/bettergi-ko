@@ -1,8 +1,6 @@
 # 원본 업데이트
 
-원본의 **정식 릴리스**만 쓴다. 쓰는 버전은 [upstream.json](../upstream.json)에 고정한다. 원본 소스는 `.cache/upstream/<태그>/`에 받고 `.git`을 지우므로 원격이 남지 않는다.
-
-새 릴리스는 패키지 버전과 [외부 의존성](dependencies.md)의 출처를 바꿀 수 있으므로 함께 확인한다.
+원본의 **정식 릴리스**만 쓴다. 쓰는 버전은 [upstream.json](../upstream.json)에 고정한다. 원본 소스는 `.cache/upstream/<태그>/`에 받는다. 새 릴리스는 패키지 버전과 [외부 의존성](dependencies.md)의 출처를 바꿀 수 있으므로 함께 확인한다.
 
 ## 올리기
 
@@ -43,6 +41,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 | 필수 |
 | `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |
 | `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs` | 알림 본문과 테스트 알림 번역 두 줄(`KoreanTextPatcher.TranslateNotification`) | 선택 |
+| `patches/korean-ui.patch` · `Service/Notification/NotificationConfig.cs` | 디스코드 알림 기본 이름 한 줄(`BetterGI·Ko`) | 선택 |
 | `patches/korean-game.patch` · `Core/Script/EngineExtend.cs` | 스크립트에 `gameLanguageSwitch`, `partySwitch` 등록 | 필수 |
 | `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
