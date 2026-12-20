@@ -67,7 +67,8 @@ try {
     foreach ($name in $wanted) {
         $manifest = Join-Path $staging "$name\manifest.json"
         if (-not (Test-Path -LiteralPath $manifest)) { throw "받은 내용에 $name 이(가) 없습니다." }
-        $version = (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).version
+        # 일부 스크립트(AbundantOre)는 버전 끝에 공백이 있어 잘라서 비교한다.
+        $version = ([string](Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).version).Trim()
         if ($version -ne $pin.scripts.$name) { throw "$name 버전이 다릅니다: $version (확인한 버전 $($pin.scripts.$name))" }
     }
 

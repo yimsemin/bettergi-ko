@@ -11,7 +11,7 @@
 
 ## 스크립트 받기
 
-함께 확인한 버전은 `스크립트_받기.cmd`로 받는다. 최신본이 필요하면 아래처럼 구독한다.
+함께 확인한 버전은 `스크립트_받기.cmd`로 받는다. 최신본이 필요하면 아래처럼 구독한다. 구독한 뒤 처리는 [스크립트 관리](scripts.md#절차)를 따른다.
 
 1. `완전 자동` → `JS 스크립트` → `스크립트 저장소` 창에서 **`저장소 업데이트`**를 누르고 끝날 때까지 기다린다. (먼저 하지 않으면 `仓库文件夹不存在` 오류가 난다.)
 2. 아래에서 원하는 스크립트의 구독 링크를 복사한다.
@@ -23,6 +23,8 @@
 | 필드 토벌 `锄地一条龙` | `js/AutoHoeingOneDragon` |
 | 낚시 `提瓦特自动钓鱼` | `js/AutoFishingTeyvat` |
 | 벌목 `自动伐木-地图追踪版` | `js/AutoWoodcutting-Pathing` |
+| 광물 대량 채굴 `矿产资源批发` | `js/AbundantOre` |
+| 일곱 성인의 소환 자동 대전 `七圣召唤全自动打牌` | `js/七圣召唤全自动打牌（实时计算临场变招）` |
 
 폐지런
 
@@ -46,6 +48,18 @@ bettergi://script?import=JTVCJTIyanMlMkZBdXRvRmlzaGluZ1RleXZhdCUyMiU1RA==
 
 ```
 bettergi://script?import=JTVCJTIyanMlMkZBdXRvV29vZGN1dHRpbmctUGF0aGluZyUyMiU1RA==
+```
+
+광물 대량 채굴
+
+```
+bettergi://script?import=JTVCJTIyanMlMkZBYnVuZGFudE9yZSUyMiU1RA==
+```
+
+일곱 성인의 소환 자동 대전
+
+```
+bettergi://script?import=JTVCJTIyanMlMkYlRTQlQjglODMlRTUlOUMlQTMlRTUlOEYlQUMlRTUlOTQlQTQlRTUlODUlQTglRTglODclQUElRTUlOEElQTglRTYlODklOTMlRTclODklOEMlRUYlQkMlODglRTUlQUUlOUUlRTYlOTclQjYlRTglQUUlQTElRTclQUUlOTclRTQlQjglQjQlRTUlOUMlQkElRTUlOEYlOTglRTYlOEIlOUIlRUYlQkMlODklMjIlNUQ=
 ```
 
 스크립트를 업데이트하면 문구가 바뀐 설정은 다시 중국어로 보인다([다시 번역하기](translation.md#스크립트를-받거나-업데이트한-뒤)).
@@ -74,6 +88,8 @@ bettergi://script?import=JTVCJTIyanMlMkZBdXRvV29vZGN1dHRpbmctUGF0aGluZyUyMiU1RA=
 | 필드 토벌 | 시작할 때 중국어 설정 패널이 따로 열린다. `시작할 때 별도 설정 패널(HTML, 중국어) 열기`를 끄는 것을 권장한다. 제외·우선·목표 몬스터는 설정 창의 `한국어로 고르기`로 고른다. 전투 전략이 필요하다. |
 | 낚시 | 이동하는 캐릭터는 소년 체형이어야 한다. `F2` 키를 다른 용도로 지정하지 않는다. |
 | 벌목 | 소도구 `王树瑞佑`(왕수의 축복)를 장착한다. 많이 모으기 전에 쓸 경로를 한 번 시험한다. |
+| 광물 대량 채굴 | 설정 창의 설명을 따른다. 조건은 스크립트 폴더의 `README.md`(중국어)에 있다. |
+| 일곱 성인의 소환 자동 대전 | 게임 설정 간체 중국어, 1920×1080 이상, 렌더 정밀도 0.8 이상. 설정에서 고른 덱과 같은 덱을 게임에 만들어 두고, 대전을 직접 시작해 첫 손패 화면에서 켠다. 한 번에 한 판만 한다. 덱별 필요 카드는 스크립트 폴더의 `README.md`(중국어)에 있다. |
 
 ## 게임 언어 자동 전환
 

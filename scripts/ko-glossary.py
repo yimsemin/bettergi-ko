@@ -28,6 +28,8 @@ INFO = CACHE / "info.json"
 STALE_DAYS = 30
 HAN = re.compile("[一-鿿]")
 
+# 스크립트·도구가 만든 말을 모은 분류(게임 용어가 아니다)
+TOOL_SECTION = "스크립트·도구 용어"
 # 게임 화면과 대조할 수 있게 `한국어 (中文)`로 표시하는 분류
 PAIRED = ["물고기", "미끼", "목재", "채집물", "지역"]
 # 재화·콘텐츠 중 화면에 이름만 따로 나오는 것
@@ -229,6 +231,8 @@ def verify(args):
     pairs = textmap(args.refresh)
     problems = 0
     for section, terms in glossary().items():
+        if section == TOOL_SECTION:
+            continue  # 게임에 없는 말이라 대응표로 확인하지 않는다
         for zh, ko in terms.items():
             # 사전의 중국어가 게임 표기를 줄여 적은 경우까지 찾는다.
             forms = [zh, f"「{zh}」", f"「{zh}」的哲学", f"{zh}花", f"{zh}籽"]

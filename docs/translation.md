@@ -24,7 +24,7 @@
 
 ## 스크립트를 받거나 업데이트한 뒤
 
-에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다.
+에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다. 받은 스크립트의 추가·업데이트 전체 절차는 [스크립트 관리](scripts.md#절차)에 있다.
 
 ```powershell
 uv run --no-project scripts/ko-scripts.py check
