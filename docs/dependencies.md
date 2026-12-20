@@ -49,7 +49,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 
 | 가져오는 것 | 출처 | 버전 |
 |---|---|---|
-| 스크립트(프로그램에서 구독) | [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list), [CNB 미러](https://cnb.cool/bettergi/bettergi-scripts-list) | **고정 안 됨.** 받는 시점의 최신본 |
+| 스크립트(프로그램에서 구독) | [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list), [CNB 미러](https://cnb.cool/bettergi/bettergi-scripts-list) | 프로그램은 받는 시점의 최신본을 쓴다. 우리가 채택한 버전은 [scripts-upstream.json](../scripts-upstream.json)에 기록한다([스크립트 관리](scripts.md)) |
 | 플러그인(OCR 등) 목록 | [babalae/bettergi-plugins](https://github.com/babalae/bettergi-plugins)의 `store` 브랜치, CNB 미러 | 고정 여부 확인 안 함 |
 | 리딤코드, 공지, 업데이트 확인 | `cnb.cool`, GitHub, `hui-config.oss-cn-hangzhou.aliyuncs.com`, `mirrorchyan.com` | 해당 없음 |
 | 지도 지점, 계정 기록 | 미호요 API | 해당 없음 |
@@ -58,14 +58,14 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 
 ## 확인한 스크립트 받기
 
-`스크립트_받기.cmd`(`scripts/ko-fetch-scripts.ps1`)가 [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)의 압축(`codeload.github.com`, 약 90MB)을 받아 [scripts-upstream.json](../scripts-upstream.json)의 커밋에서 필요한 스크립트만 푼다. Git이 필요 없다. 파일 해시는 대조하지 않고 커밋 지정과 manifest 버전을 확인한다.
+`스크립트_받기.cmd`(`scripts/ko-fetch-scripts.ps1`)가 [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)의 압축(`codeload.github.com`)을 받아 [scripts-upstream.json](../scripts-upstream.json)의 커밋에서 그 파일에 적힌 스크립트만 푼다. Git이 필요 없다. 파일 해시는 대조하지 않고 커밋 지정과 manifest 버전을 확인한다.
 
 ## 개발 도구
 
 | 가져오는 것 | 출처 | 쓰는 곳 |
 |---|---|---|
 | 몬스터 이름 | [gi.yatta.moe](https://gi.yatta.moe) `/api/v2/{chs,kr}/monster` | `scripts/ko-monsters.py` |
-| 게임 용어 대응표(약 100MB, `.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
+| 게임 용어 대응표(`.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
 
 개발 PC에 필요한 것: Windows, PowerShell, Git, .NET 10 SDK, 로그인한 `gh`, `uv`, 인터넷.
 

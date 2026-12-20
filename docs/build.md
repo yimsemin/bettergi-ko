@@ -17,7 +17,7 @@ dotnet run --project tests/korean-game
 powershell -File scripts/check-i18n.ps1
 ```
 
-- 첫 `build.ps1`은 `upstream.json`의 원본을 `.cache/upstream/`에 받고 NuGet 패키지를 `packages/`에 받는다(수 GB, 몇 분). `빌드 성공`이 나오면 준비가 끝났다.
+- 첫 `build.ps1`은 `upstream.json`의 원본을 `.cache/upstream/`에 받고 NuGet 패키지를 `packages/`에 받는다(오래 걸린다). `빌드 성공`이 나오면 준비가 끝났다.
 - `dist/`, `packages/`, `.cache/`는 Git에 없으며 위 명령이 만든다. 쓰던 프로그램 폴더는 따로 옮긴다.
 - Claude Code에서 열면 `.claude/settings.json`이 훅 설정을 대신 한다.
 
@@ -37,7 +37,7 @@ powershell -File scripts/make-package.ps1
 - **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다. ZIP의 `User/AutoFight` 기본 파일도 덮어쓴다.
 - **번역만 갱신:** `ko.extra.json` 하나를 `User\I18n\`에 덮어쓰고 BetterGI를 다시 시작한다.
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
-- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 프로그램에서 구독해 받으면 최신본이 온다.
+- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 어떤 스크립트를 어느 버전으로 받는지는 [스크립트 관리](scripts.md)가 정한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
 
 ## 안 쓰는 메뉴 숨기기
 

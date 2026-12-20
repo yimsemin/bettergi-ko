@@ -25,6 +25,7 @@
 | 번역 검사 | `powershell -File scripts/check-i18n.ps1` | 문제 0건 |
 | 설치용 ZIP | [빌드와 배포](docs/build.md) | ZIP 경로 출력 |
 | 스킬 연결 확인 | `uv run --no-project scripts/sync-skills.py --check` | 종료 코드 0 |
+| 스크립트 상태 점검 | `uv run --no-project scripts/ko-scripts.py status` | 종료 코드 0, 문제 0개 |
 
 `BetterGI.exe`는 임의로 실행하지 않는다. 필요하면 먼저 묻는다. 빌드 성공, 프로그램 실행 성공, 게임 내 자동화 성공을 구분해 [검증 기록](docs/verification.md)에 남긴다.
 
@@ -48,6 +49,7 @@
 - 기능이 바뀌면 같은 작업에서 로드맵, 검증 기록, 현재 상태를 고친다. 문서에는 곧 낡는 값을 판단에 필요할 때만 적는다.
 - 원본의 새 정식 릴리스를 확인하면 알린다. 반영은 [원본 업데이트](docs/update-upstream.md)를 따른다.
 - 스킬은 `.agents/skills/<이름>/SKILL.md`에 만든다. 추가·수정·삭제하면 `uv run --no-project scripts/sync-skills.py`를 실행한다.
+- JS 스크립트(받은 것과 자체 제작)를 추가·업데이트·수정하면 [스크립트 관리](docs/scripts.md)의 절차를 따른다. 점검 명령으로 어긋남을 보고, 번역하고, 쓰기로 했으면 `pin`으로 채택을 기록한다.
 - 프로그램 의존성 버전은 원본 릴리스가 정한다. Dependabot은 GitHub Actions에만 둔다.
 - CI(`.github/workflows/ci.yml`)는 PR에서 코드·스크립트·테스트 변경이 있을 때만 돈다. `main` 병합이나 문서 변경으로는 돌지 않는다.
 
