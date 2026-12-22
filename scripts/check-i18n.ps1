@@ -1,4 +1,5 @@
 ﻿# ko.json 검사: 번역 누락, 사라진 키, 자리표시자({0})·줄 수 불일치.
+# 화면·코드에 직접 적힌 문구 검사(ko-untranslated.py): 번역을 마친 화면에 빠진 문구가 없는지.
 # 원본 i18n 도구는 모든 언어 파일을 함께 고치므로, 임시 복사본에서 키만 추출한다.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\upstream.ps1"
@@ -40,7 +41,13 @@ try {
 
     $problems
     "키 $($keys.Count)개, 문제 $($problems.Count)건"
-    if ($problems.Count) { exit 1 }
+    # 개발 PC는 uv, CI는 python을 쓴다.
+    if (Get-Command uv -ErrorAction SilentlyContinue) {
+        uv run --no-project "$PSScriptRoot\ko-untranslated.py" --source "$repo\BetterGenshinImpact"
+    } else {
+        python "$PSScriptRoot\ko-untranslated.py" --source "$repo\BetterGenshinImpact"
+    }
+    if ($LASTEXITCODE -ne 0 -or $problems.Count) { exit 1 }
 } finally {
     if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 }
