@@ -23,7 +23,7 @@ powershell -File scripts/check-i18n.ps1
 
 ## zip 만들기
 
-받아오는 것과 개발 PC에 필요한 도구는 [외부 의존성](dependencies.md)에 있다. 원본 버전은 `upstream.json`을 따른다. 같은 원본 버전의 ZIP은 같은 이름으로 덮어쓴다.
+받아오는 것과 개발 PC에 필요한 도구는 [외부 의존성](dependencies.md)에 있다. 원본 버전은 `upstream.json`을 따른다. 같은 원본 버전의 ZIP은 같은 이름으로 덮어쓴다. ZIP은 개인용이다([배포 범위](dependencies.md#저장소와-배포물에-들어가는-것)).
 
 ```powershell
 powershell -File scripts/make-package.ps1
@@ -33,7 +33,7 @@ powershell -File scripts/make-package.ps1
 
 - **처음:** ZIP을 `C:\BetterGI`처럼 영문 경로에 풀고, `한국어로_설정.cmd`를 한 번 실행한 뒤 `BetterGI.exe`를 켠다.
 - **`한국어로_설정.cmd`:** 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. 이전 판에서 남은 `BetterGI.update.exe`는 `.bak`으로 이름을 바꾼다. `User/Pulonia/ScriptResources/repositories.json`의 공식 스크립트 저장소 경로가 이 폴더와 다르면 이 폴더 기준으로 고친다(폴더를 옮기거나 이름을 바꾼 뒤 `官方仓库配置无效`가 나오는 것을 막는다. 이전 값은 `.bak`). 바꾸는 것은 이 네 가지뿐이며 이전 설정은 `User/config.json.bak`에 남긴다. BetterGI를 끄고 실행한다.
-- **개발 PC의 사용 폴더:** `dist/BetterGI` 하나만 두고 이름을 바꾸지 않는다. 새 버전마다 폴더를 만들지 않고 아래 갱신 방식으로 덮어쓴다. 버전은 ZIP 파일 이름(`dist/BetterGI_v<버전>-ko.zip`)에만 남는다.
+- **개발 PC의 사용 폴더:** `dist/BetterGI`에 아래 갱신 방식으로 덮어쓴다.
 - **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다. ZIP의 `User/AutoFight` 기본 파일도 덮어쓴다.
 - **번역만 갱신:** `ko.extra.json` 하나를 `User\I18n\`에 덮어쓰고 BetterGI를 다시 시작한다.
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
@@ -59,7 +59,3 @@ dotnet run --project tests/korean-game
 ```powershell
 gh workflow run ci.yml --ref <브랜치>
 ```
-
-## 남에게 줄 때
-
-ZIP은 개인용이다. 다른 사람에게는 저장소를 받아 직접 빌드하게 한다([배포 범위](dependencies.md#저장소와-배포물에-들어가는-것)).

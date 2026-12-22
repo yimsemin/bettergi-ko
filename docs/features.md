@@ -2,7 +2,7 @@
 
 BetterGI 원본([upstream.json](../upstream.json)의 버전)이 가진 기능의 목록이다. 기능을 살릴지·숨길지·없앨지 정할 때 이 표를 기준으로 하고, 정한 결과는 이 표의 `분류`에만 적는다. 이 프로젝트가 만드는 기능의 상태는 [로드맵 기능표](roadmap.md#기능표)에 있다.
 
-**지금은 분류하지 않는다.** 먼저 [파티 전환과 실행 흐름](roadmap.md#1-파티-전환)을 세우고, 그 흐름이 실제로 쓰는 기능이 드러난 뒤에 나눈다. 엔진은 어느 기능도 지우지 않는다.
+분류는 [실행 흐름](roadmap.md#1-한-번-실행으로-끝까지)을 세운 뒤에 한다. 엔진은 어느 기능도 지우지 않는다.
 
 - 목록은 `View/MainWindow.xaml`의 메뉴와 `GameTask/`·`Core/Script/`의 코드를 읽어 만들었다. 화면을 열어 확인하지 않았다.
 - `설명`은 메뉴 이름과 코드 이름에서 읽은 것이다. 열어 보고 틀렸으면 고친다.
@@ -10,7 +10,7 @@ BetterGI 원본([upstream.json](../upstream.json)의 버전)이 가진 기능의
 
 ## 화면 메뉴
 
-메뉴 이름은 [`korean-menu.json`](build.md#안-쓰는-메뉴-숨기기)의 이름과 같다. 숨기는 일은 지금 하지 않는다.
+메뉴 이름은 [`korean-menu.json`](build.md#안-쓰는-메뉴-숨기기)의 이름과 같다.
 
 | 메뉴 | 페이지 | 설명 | 분류 | 비고 |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ BetterGI 원본([upstream.json](../upstream.json)의 버전)이 가진 기능의
 |---|---|---|---|
 | 분리 데스크톱 | 시작 화면, `Service/ChildSession/` | 별도 윈도우 세션에서 게임과 자동화를 돌린다. 명령줄 `--instance childsession`으로 같은 프로그램을 다른 역할로 켠다. 실행 시작을 자동으로 하는 설정은 없다 | 필수 |
 | 스크립트 엔진 | `Core/Script/EngineExtend.cs` | JS가 쓰는 객체(`genshin`, `pathingScript`, `dispatcher`, `keyMouseScript`, `notification`, `file`, `http`, `SoloTask` 등) | 필수 |
-| 스크립트 저장소 | `Core/Script/Repositories/` | 공식 스크립트 저장소 받기·업데이트. 폴더를 옮기면 `repositories.json` 경로 오류로 실패한다. `한국어로_설정.cmd`가 고친다([현재 상태](status.md#확인-필요)) | 미정 |
+| 스크립트 저장소 | `Core/Script/Repositories/` | 공식 스크립트 저장소 받기·업데이트. 폴더를 옮기면 `repositories.json` 경로 오류로 실패한다. `한국어로_설정.cmd`가 고친다([알려진 문제](roadmap.md#알려진-문제)) | 미정 |
 | 그룹 시작·종료 알림 | `Service/ScriptService.cs` | 그룹의 첫 항목이 시작될 때 `配置组…启动`, 정상 종료 때 `配置组…结束` 알림을 보낸다. 중도 취소면 종료 알림이 없다 | 필수 |
 | JS 알림 | `notification.send/error` | 스크립트가 직접 보내는 알림 | 필수 |
 | 명령줄 실행 | `Helpers/CommandLineOptions.cs` | `startOneDragon`, `--startGroups <그룹>`, `start`. 시험하지 않았다 | 미정 |
@@ -55,14 +55,3 @@ BetterGI 원본([upstream.json](../upstream.json)의 버전)이 가진 기능의
 | 성유물 분해 | `GameTask/AutoArtifactSalvage` | 되돌릴 수 없는 기능(분해·파괴) | 미정 |
 | 일곱 성인의 소환 자동 대전 | `GameTask/AutoGeniusInvokation` | 이미 시작된 대전을 고정 전략 텍스트(`User/AutoGeniusInvokation/*.txt`)대로 진행한다. 상대를 찾아가 대전을 거는 일은 못 한다. 스크립트는 `dispatcher.runTask(new SoloTask("AutoGeniusInvokation", …))`로 부른다(코드 확인) | 미정 |
 | 그 밖의 도구 | 음성 읽기, 지도 도구 등 | 이름으로만 확인했다 | 미정 |
-
-## 스크립트가 쓰는 엔진 기능
-
-설치한 스크립트 중 폐지런, 필드 토벌, 낚시, 벌목의 코드와 경로 파일을 읽은 결과다. 광물 대량 채굴과 일곱 성인의 소환 자동 대전은 읽지 않았다. 이 표의 기능은 분류와 관계없이 둔다.
-
-| 쓰임 | 기능 |
-|---|---|
-| 경로 파일 | 이동(`path`), 워프(`teleport`), 목표(`target`), 시점(`orientation`), 전투(`fight`/`combat_script`) |
-| `genshin` | `returnMainUi`, `switchParty`, `tp`, `tpToStatueOfTheSeven`, `getPositionFromMap` |
-| `dispatcher` | `AddTrigger("AutoPick"/"AutoSkip")`, `RunCombatScript`, `runTask("AutoFishing")`, `runCountInventoryItemTask` |
-| 그 밖 | `pathingScript.runFile`, `keyMouseScript.runFile`, `notification.send/error` |

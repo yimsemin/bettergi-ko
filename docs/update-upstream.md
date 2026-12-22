@@ -12,7 +12,9 @@ powershell -File scripts/update-upstream.ps1 -CheckOnly
 powershell -File scripts/update-upstream.ps1
 ```
 
-`upstream.json`을 새 태그로 바꾸고 빌드와 번역 검사를 한다. patch가 안 맞거나 빌드가 실패하면 `upstream.json`을 되돌린다.
+`upstream.json`을 새 태그로 바꾸고 원본 의존 검사, 빌드, 번역 검사를 한다. patch가 안 맞거나 빌드가 실패하면 `upstream.json`을 되돌린다.
+
+원본 의존 검사(`scripts/check-upstream-deps.ps1`)는 빌드가 잡지 못하는 것을 본다. `overlay/`가 이름으로 찾는 원본의 화면 판정 이미지·페이지·창·입력 칸과, `overlay/`의 파일이 원본 파일과 경로가 겹치는지다. 문제가 나와도 `upstream.json`은 되돌리지 않는다.
 
 ## 마무리
 
@@ -42,11 +44,12 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |
 | `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs` | 알림 본문과 테스트 알림 번역 두 줄(`KoreanTextPatcher.TranslateNotification`) | 선택 |
 | `patches/korean-ui.patch` · `Service/Notification/NotificationConfig.cs` | 디스코드 알림 기본 이름 한 줄(`BetterGI·Ko`) | 선택 |
+| `patches/korean-ui.patch` · `Service/ChildSession/`, `View/Controls/ChildSession/`, `ViewModel/Windows/ChildSessionWindowViewModel.cs` | Windows가 그리는 분리 데스크톱 창의 문구 번역 | 선택 |
 | `patches/korean-game.patch` · `Core/Script/EngineExtend.cs` | 스크립트에 `gameLanguageSwitch`, `partySwitch` 등록 | 필수 |
 | `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/PartySwitch.cs`, `PartyNameMatcher.cs`, `User/JsScript/PartySwitch/` | 한국어 이름으로 파티 전환. 원본의 파티 화면 판정(`Bv.IsInPartyViewUi`), `PartyBtnChooseView` 이미지, `ReturnMainUiTask`에 기댄다 | 선택 |
-| `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기대므로 업데이트 때 확인한다 | 선택 |
-| `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 페이지 이름과 `RootNavigation`을 업데이트 때 확인한다 | 선택 |
+| `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기댄다 | 선택 |
+| `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 원본의 페이지 이름과 `RootNavigation`에 기댄다 | 선택 |
 
 업데이트 알림 끄기처럼 설정값으로 되는 것은 코드가 아니라 [배포 파일](build.md#배포-파일의-구성)에서 처리한다.

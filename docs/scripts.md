@@ -33,7 +33,7 @@ BetterGI에서 쓰는 JS 스크립트를 추가·업데이트·번역할 때의 
 | 설치된 버전, 저장소 최신 버전, 번역이 남은 개수 | 읽을 때마다 계산한다 | 기록하지 않는다 |
 | 설정 설명·선택지·이름의 번역 | `User/I18n/ko.extra.json` | [번역](translation.md) |
 | 게임에서 확인한 정도 | [검증 기록](verification.md) | |
-| 받은 스크립트에 가한 수정 | `script-mods/` | Git에 넣지 않는다. 지금 없다([로드맵](roadmap.md#기능표)) |
+| 받은 스크립트에 가한 수정 | `script-mods/` | Git에 넣지 않는다. 스크립트를 업데이트한 뒤 `uv run --no-project scripts/ko-script-mods.py apply`로 다시 적용한다 |
 
 ## 점검
 
@@ -67,10 +67,6 @@ uv run --no-project scripts/ko-scripts.py status
 1. `overlay/…/User/JsScript/<폴더>`를 고친다. 프로그램의 사본(`dist/BetterGI/User/JsScript`)은 직접 고치지 않는다.
 2. 점검에서 "overlay와 다름"이 나오면 [빌드](build.md)로 사용 폴더에 반영한다.
 3. 설정 설명을 바꿨으면 번역이 남지 않았는지 점검에서 본다. 번역은 같은 방식으로 한다.
-
-### 업데이트 뒤 번역이 다시 필요할 때
-
-스크립트가 설정 문구를 바꾸면 그 설정은 다시 중국어로 보인다. 점검의 "번역 N개 남음"으로 알 수 있다.
 
 ## 한계
 

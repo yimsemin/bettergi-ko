@@ -2,12 +2,6 @@
 
 어디서 무엇을 가져오는지의 기준 문서다. 버전 번호는 여기에 복사하지 않고 정해지는 파일을 가리킨다. 원본 파일 경로는 `.cache/upstream/<태그>/` 아래이며, 없으면 `scripts/build.ps1`을 한 번 실행하면 생긴다.
 
-```text
-[빌드]   원본 소스 + nuget.org 패키지 + 원본 공식 배포본 + overlay·patches → 한국어판 ZIP
-[실행]   BetterGI → 스크립트, 플러그인, 공지·코드, 게임사 API
-[개발]   용어 대응표 → 용어 사전
-```
-
 원본(엔진)은 `babalae/better-genshin-impact`다. 원본과 아래 외부 저장소에는 쓰지 않으며, 이 저장소는 포크로 만들지 않는다.
 
 ## 빌드할 때
@@ -54,8 +48,6 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 리딤코드, 공지, 업데이트 확인 | `cnb.cool`, GitHub, `hui-config.oss-cn-hangzhou.aliyuncs.com`, `mirrorchyan.com` | 해당 없음 |
 | 지도 지점, 계정 기록 | 미호요 API | 해당 없음 |
 
-주소는 원본 코드를 검색해 확인했고, 실제 통신은 관찰하지 않았다.
-
 ## 확인한 스크립트 받기
 
 `스크립트_받기.cmd`(`scripts/ko-fetch-scripts.ps1`)가 [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)의 압축(`codeload.github.com`)을 받아 [scripts-upstream.json](../scripts-upstream.json)의 커밋에서 그 파일에 적힌 스크립트만 푼다. Git이 필요 없다. 파일 해시는 대조하지 않고 커밋 지정과 manifest 버전을 확인한다.
@@ -68,8 +60,6 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 게임 용어 대응표(`.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
 
 개발 PC에 필요한 것: Windows, PowerShell, Git, .NET 10 SDK, 로그인한 `gh`, `uv`, 인터넷.
-
-원본 단위 테스트의 자산([huiyadanli/BetterGI.UnitTest.Assets](https://github.com/huiyadanli/BetterGI.UnitTest.Assets))은 지금 받지 않는다.
 
 ## 못 찾거나 받기에 실패하면
 
