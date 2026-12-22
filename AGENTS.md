@@ -51,7 +51,7 @@
 - 스킬은 `.agents/skills/<이름>/SKILL.md`에 만든다. 추가·수정·삭제하면 `uv run --no-project scripts/sync-skills.py`를 실행한다.
 - JS 스크립트(받은 것과 자체 제작)를 추가·업데이트·수정하면 [스크립트 관리](docs/scripts.md)의 절차를 따른다. 점검 명령으로 어긋남을 보고, 번역하고, 쓰기로 했으면 `pin`으로 채택을 기록한다.
 - 프로그램 의존성 버전은 원본 릴리스가 정한다. Dependabot은 GitHub Actions에만 둔다.
-- CI(`.github/workflows/ci.yml`)는 PR에서 코드·스크립트·테스트 변경이 있을 때만 돈다. `main` 병합이나 문서 변경으로는 돌지 않는다.
+- 검증은 로컬에서 한다. CI(`.github/workflows/ci.yml`)는 자동으로 돌지 않으며, [빌드와 배포](docs/build.md#ci)의 경우에만 수동으로 실행한다.
 
 <!-- ysm-baseline:start rev=3062316474 -->
 ## 공통 작업 규칙

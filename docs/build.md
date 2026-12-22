@@ -51,7 +51,14 @@ dotnet run --project tests/korean-game
 
 ## CI
 
-`.github/workflows/ci.yml`이 PR에서 `overlay/`, `patches/`, `scripts/`, `tests/`, `upstream.json`, 스킬 파일이 바뀔 때만 위의 빌드·검사 네 가지를 돌린다. `main` 병합이나 문서 변경으로는 돌지 않는다.
+검증은 로컬에서 한다. `.github/workflows/ci.yml`은 수동 실행 전용이며, 위의 빌드·검사 네 가지를 깨끗한 Windows 환경에서 돌린다. 다음 경우에 실행한다.
+
+- 릴리스 직전, 태그를 붙일 커밋의 확인
+- Dependabot의 GitHub Actions 갱신 PR을 병합하기 전
+
+```powershell
+gh workflow run ci.yml --ref <브랜치>
+```
 
 ## 남에게 줄 때
 
