@@ -57,3 +57,46 @@ index a427920..cda067a 100644
  
      /// <summary>
      ///     Discord Webhook头像地址
+--- a/BetterGenshinImpact/Service/ChildSession/ChildSessionCredentialStore.cs
++++ b/BetterGenshinImpact/Service/ChildSession/ChildSessionCredentialStore.cs
+@@ -130,11 +130,11 @@
+         {
+             Size = Marshal.SizeOf<CredUiInfo>(),
+             ParentWindow = owner,
+-            CaptionText = "BetterGI 桌面分身",
+-            MessageText =
++            CaptionText = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("BetterGI 桌面分身")!, // 한국어판: Windows가 그리는 창의 문구 번역
++            MessageText = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification( // 한국어판: Windows가 그리는 창의 문구 번역
+                 "请输入当前 Windows 账户的用户名和密码（不是 PIN）。\n"
+                 + "微软账户的用户名可填写 MicrosoftAccount\\你的邮箱。\n"
+-                + "密码只保存在本机 Windows 凭据管理器中，之后连接桌面分身时自动登录。"
++                + "密码只保存在本机 Windows 凭据管理器中，之后连接桌面分身时自动登录。")!
+         };
+ 
+         var inBuffer = IntPtr.Zero;
+--- a/BetterGenshinImpact/View/Controls/ChildSession/RdpActiveXHost.cs
++++ b/BetterGenshinImpact/View/Controls/ChildSession/RdpActiveXHost.cs
+@@ -81,8 +81,8 @@
+         SetComProperty(client, "DesktopWidth", width);
+         SetComProperty(client, "DesktopHeight", height);
+         SetComProperty(client, "ColorDepth", 32);
+-        SetComProperty(client, "ConnectingText", "正在创建 BetterGI 桌面分身...");
+-        SetComProperty(client, "DisconnectedText", "BetterGI 桌面分身已断开");
++        SetComProperty(client, "ConnectingText", BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("正在创建 BetterGI 桌面分身...")!); // 한국어판: Windows가 그리는 창의 문구 번역
++        SetComProperty(client, "DisconnectedText", BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("BetterGI 桌面分身已断开")!); // 한국어판: Windows가 그리는 창의 문구 번역
+ 
+         var securedSettings = GetComProperty(client, "SecuredSettings2")
+             ?? throw new COMException("RDP ActiveX 未返回 SecuredSettings2。");
+--- a/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs
++++ b/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs
+@@ -459,8 +459,8 @@
+     {
+         var fileDialog = new OpenFileDialog
+         {
+-            Title = "选择要在 BetterGI 桌面分身中以管理员权限启动的程序",
+-            Filter = "Windows 程序 (*.exe)|*.exe",
++            Title = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("选择要在 BetterGI 桌面分身中以管理员权限启动的程序")!, // 한국어판: Windows가 그리는 창의 문구 번역
++            Filter = BetterGenshinImpact.Service.I18n.KoreanTextPatcher.TranslateNotification("Windows 程序 (*.exe)|*.exe")!, // 한국어판: Windows가 그리는 창의 문구 번역
+             CheckFileExists = true,
+             CheckPathExists = true,
+             DereferenceLinks = true,

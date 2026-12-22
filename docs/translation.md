@@ -15,6 +15,8 @@
 
 - [`User/I18n/ko.json`](../overlay/BetterGenshinImpact/User/I18n/ko.json): 원본 다국어 구조의 키 전부.
 - [`User/I18n/ko.extra.json`](../overlay/BetterGenshinImpact/User/I18n/ko.extra.json): 원본 화면 파일에 중국어가 직접 적힌 문구, 자주 쓰는 화면에서 코드가 만드는 문구, 사용 중인 스크립트의 이름·설명·설정 설명·선택지. 여러 줄 문구는 줄마다 찾으며, 숫자·파일명처럼 값이 끼워지는 자리는 키에 `{0}`, `{1}`로 적는다([`KoreanTextTranslator`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextTranslator.cs)). [`KoreanTextPatcher`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextPatcher.cs)가 화면 글자만 바꾸므로 저장되는 값은 원문이고, 원본 화면 파일과 스크립트는 고치지 않는다. 문구가 바뀐 항목은 다시 중국어로 나온다. 반영하려면 프로그램을 다시 시작한다.
+- 분리 데스크톱: 창, 환경 진단·자동 복구, 연결 상태, 오류 안내. Windows가 직접 그리는 창(암호 입력, 연결 중 표시, 파일 선택)은 [`korean-ui.patch`](../patches/korean-ui.patch)가 넘기기 전에 번역한다.
+- 단축키, 게임 키 설정, 게임 시작 인수, 스케줄러, 공통 설정, 알림, 디스코드 대상, 주 창의 안내에서 코드가 만드는 문구.
 - 게임 화면과 일치해야 하는 문구(파티 이름, 줍기 목록 예시 등)는 중국어로 남겼다.
 
 ## 중국어로 남는 곳

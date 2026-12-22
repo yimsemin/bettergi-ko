@@ -46,7 +46,8 @@ public static class KoreanTextPatcher
         _translator ??= new KoreanTextTranslator(JsonConvert.DeserializeObject<Dictionary<string, string>>(
             File.ReadAllText(Global.Absolute(Path.Combine("User", "I18n", "ko.extra.json"))))!);
 
-    // 한국어판: 알림 본문의 중국어를 번역표로 바꾼다. UI 언어가 한국어일 때만 바꾸며, 실패하면 원문 그대로 보낸다.
+    // 한국어판: 알림 본문과 Windows가 직접 그리는 창(자격 증명·파일 선택 등)의 중국어를 번역표로 바꾼다.
+    // UI 언어가 한국어일 때만 바꾸며, 실패하면 원문 그대로 돌려준다.
     public static string? TranslateNotification(string? message)
     {
         if (string.IsNullOrEmpty(message)
