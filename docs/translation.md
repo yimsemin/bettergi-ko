@@ -11,23 +11,13 @@
 
 화면을 쓰는지 모르면 먼저 번역하지 않고, 사용자가 그 화면을 쓰게 될 때 번역한다. 이미 있는 번역은 지우지 않는다.
 
-## 번역한 범위
+## 번역표
 
 - [`User/I18n/ko.json`](../overlay/BetterGenshinImpact/User/I18n/ko.json): 원본 다국어 구조의 키 전부.
-- [`User/I18n/ko.extra.json`](../overlay/BetterGenshinImpact/User/I18n/ko.extra.json): 원본 화면 파일에 중국어가 직접 적힌 문구, 자주 쓰는 화면에서 코드가 만드는 문구, 사용 중인 스크립트의 이름·설명·설정 설명·선택지. 여러 줄 문구는 줄마다 찾으며, 숫자·파일명처럼 값이 끼워지는 자리는 키에 `{0}`, `{1}`로 적는다([`KoreanTextTranslator`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextTranslator.cs)). [`KoreanTextPatcher`](../overlay/BetterGenshinImpact/Service/I18n/KoreanTextPatcher.cs)가 화면 글자만 바꾸므로 저장되는 값은 원문이고, 원본 화면 파일과 스크립트는 고치지 않는다. 문구가 바뀐 항목은 다시 중국어로 나온다. 반영하려면 프로그램을 다시 시작한다.
-- 분리 데스크톱: 창, 환경 진단·자동 복구, 연결 상태, 오류 안내. Windows가 직접 그리는 창(암호 입력, 연결 중 표시, 파일 선택)은 [`korean-ui.patch`](../patches/korean-ui.patch)가 넘기기 전에 번역한다.
-- 단축키, 게임 키 설정, 게임 시작 인수, 스케줄러, 공통 설정, 알림, 디스코드 대상, 주 창의 안내에서 코드가 만드는 문구.
-- 게임 화면과 일치해야 하는 문구(파티 이름, 줍기 목록 예시 등)는 중국어로 남겼다.
+- [`User/I18n/ko.extra.json`](../overlay/BetterGenshinImpact/User/I18n/ko.extra.json): 원본에 중국어가 직접 적힌 문구와 스크립트의 이름·설명·선택지. 여러 줄 문구는 줄마다 찾으며, 끼워지는 값은 키에 `{0}`, `{1}`로 적는다. 화면 글자만 바꾸므로 저장되는 값은 원문이고, 반영하려면 프로그램을 다시 시작한다.
+- 게임 화면과 일치해야 하는 문구(파티 이름, 줍기 목록 예시 등)는 중국어로 남긴다.
 
-## 중국어로 남는 곳
-
-[번역 대상 기준](#번역-대상-기준)에 따라 남긴 것과, 대상이지만 아직 번역하지 못한 것이 있다.
-
-- 코드가 만드는 문구 중 번역표에 없는 것(Pulonia, 플러그인, GPU 가속 설정, 계정 기록, 클라우드 원신 등의 화면)과 분리 데스크톱 밖의 Windows 파일 선택 창. 목록은 `uv run --no-project scripts/ko-untranslated.py --list <경로 일부>`로 본다(화면에 안 나오는 문구도 섞여 있다). 이 수를 0으로 만드는 것은 목표가 아니다.
-- 원본 새 버전에서 화면에 직접 추가된 문구(검사하는 화면은 아래 [검사](#검사) 참고)
-- 로그, 번역표에 없는 오류 메시지와 스크립트가 직접 보내는 알림
-- 공식 표기를 확인하지 못한 일부 지점 이름([용어 사전](glossary.md#확인하지-못한-이름))
-- 스크립트 저장소 화면, 번역하지 않은 스크립트, 스크립트가 따로 여는 설정 패널(`锄地一条龙`의 HTML 패널 등)
+번역표에 없는 문구는 `uv run --no-project scripts/ko-untranslated.py --list <경로 일부>`로 본다(화면에 안 나오는 문구도 섞여 있다). 이 수를 0으로 만드는 것은 목표가 아니다.
 
 ## 디스코드 등으로 가는 알림 본문
 
@@ -45,7 +35,7 @@
 uv run --no-project scripts/ko-scripts.py check
 ```
 
-번역은 개발 PC에서 한다. 개발 PC의 `dist`에 받아둔 스크립트만 대상이므로, 다른 PC에서 쓰는 스크립트도 여기서 구독하고 업데이트한다.
+번역 대상은 그 PC의 `dist`에 받아둔 스크립트다.
 
 ## 새 몬스터가 추가됐을 때
 
@@ -53,12 +43,6 @@ uv run --no-project scripts/ko-scripts.py check
 
 ```powershell
 uv run --no-project scripts/ko-monsters.py
-```
-
-직접 고친 스크립트 수정분은 스크립트를 업데이트한 뒤 다시 적용한다.
-
-```powershell
-uv run --no-project scripts/ko-script-mods.py apply
 ```
 
 ## 새 지역·아이템이 추가됐을 때

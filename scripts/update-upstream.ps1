@@ -1,4 +1,4 @@
-﻿# 원본의 최신 정식 릴리스로 upstream.json 을 올리고 patch·번역·빌드를 검사한다. 커밋하지 않는다.
+﻿# 원본의 최신 정식 릴리스로 upstream.json 을 올리고 원본 의존·patch·번역·빌드를 검사한다. 커밋하지 않는다.
 # patch 나 빌드가 실패하면 upstream.json 을 되돌린다. 절차: docs/update-upstream.md
 param(
     [switch]$CheckOnly,  # 새 릴리스가 있는지만 확인
@@ -25,6 +25,9 @@ $backup = Get-Content upstream.json -Raw
 $json = $backup -replace '("tag":\s*")[^"]*', "`${1}$Tag" -replace '("commit":\s*")[^"]*', "`${1}$commit"
 [IO.File]::WriteAllText("$Root\upstream.json", $json)
 try {
+    "`n== 원본 의존 검사"
+    & "$PSScriptRoot\check-upstream-deps.ps1"
+    if ($LASTEXITCODE -ne 0) { '위 항목에 기대는 기능을 고쳐야 합니다.' }
     "`n== 빌드"
     & "$PSScriptRoot\build.ps1"
 } catch {
