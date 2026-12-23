@@ -1,0 +1,14 @@
+[
+  {
+    "name": "until",
+    "type": "input-text",
+    "label": "기다릴 시각(PC 시각, 24시간제)\n예: 1:10",
+    "default": "1:10"
+  },
+  {
+    "name": "maxMinutes",
+    "type": "input-text",
+    "label": "최대 대기 시간(분)\n남은 시간이 이보다 길면 기다리지 않고 다음 작업으로 넘어갑니다",
+    "default": "180"
+  }
+]
