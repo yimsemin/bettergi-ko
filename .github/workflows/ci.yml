@@ -22,7 +22,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: 빌드
         run: powershell -ExecutionPolicy Bypass -File scripts/build.ps1
-      - name: 화면 판정 검사
+      - name: 판정 규칙과 실행 순서 검사
         run: dotnet run --project tests/korean-game
       - name: 번역 검사
         run: powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1

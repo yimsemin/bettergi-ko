@@ -5,5 +5,11 @@
     "label": "바꿀 게임 언어",
     "options": ["간체 중국어", "한국어"],
     "default": "간체 중국어"
+  },
+  {
+    "name": "closeGameOnFail",
+    "type": "checkbox",
+    "label": "언어를 바꾸지 못하면 게임 끄기\n중국어인 채로 우편을 받지 않게 할 때 켭니다",
+    "default": false
   }
 ]

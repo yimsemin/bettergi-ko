@@ -33,3 +33,28 @@ index 8ec86f5..0a61a92 100644
      }
  
      // B服登录窗口检测
+diff --git a/BetterGenshinImpact/Service/ScriptService.cs b/BetterGenshinImpact/Service/ScriptService.cs
+index f73c86c..38fb009 100644
+--- a/BetterGenshinImpact/Service/ScriptService.cs
++++ b/BetterGenshinImpact/Service/ScriptService.cs
+@@ -166,7 +166,7 @@ public partial class ScriptService : IScriptService
+                     stopwatch.Reset();
+                     stopwatch.Start();
+ 
+-                    await ExecuteProject(runtime, project, ct);
++                    await ExecuteProjectOnSchedule(runtime, project, ct); // 한국어판: 정한 시각에 다른 그룹 실행
+ 
+                     //多次执行时及时中断
+                     if (project.RunNum > 1 && ShouldSkipTask(project))
+diff --git a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
+index c7d4d8e..5a47eff 100644
+--- a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
++++ b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
+@@ -33,6 +33,7 @@
+                     HorizontalScrollBarVisibility="Auto"
+                     VerticalScrollBarVisibility="Auto">
+         <StackPanel Height="Auto" MaxWidth="700" Margin="{StaticResource PagePadding}">
++            <local:ScheduledGroupView xmlns:local="clr-namespace:BetterGenshinImpact.View.Pages.View" /> <!-- 한국어판: 정한 시각에 다른 그룹 실행 -->
+ 
+             <ui:CardExpander Margin="0,0,0,12"
+                              ContentPadding="0"

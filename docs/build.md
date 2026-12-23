@@ -43,7 +43,9 @@ powershell -File scripts/make-package.ps1
 
 프로그램을 한 번 켜면 `User/korean-menu.json`이 생긴다. 숨길 메뉴의 값을 `true`로 바꾸고 다시 시작한다. 파일을 지우면 모두 다시 보인다.
 
-## 화면 판정 검사
+## 판정 규칙과 실행 순서 검사
+
+화면 글자 판정, 파티 이름 비교, 정한 시각에 멈추고 다시 시작하는 순서를 게임 없이 검사한다.
 
 ```powershell
 dotnet run --project tests/korean-game

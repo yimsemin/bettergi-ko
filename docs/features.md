@@ -44,6 +44,7 @@ BetterGI 원본([upstream.json](../upstream.json)의 버전)이 가진 기능의
 | 스크립트 엔진 | `Core/Script/EngineExtend.cs` | JS가 쓰는 객체(`genshin`, `pathingScript`, `dispatcher`, `keyMouseScript`, `notification`, `file`, `http`, `SoloTask` 등) | 필수 |
 | 스크립트 저장소 | `Core/Script/Repositories/` | 공식 스크립트 저장소 받기·업데이트. 폴더를 옮기면 `repositories.json` 경로 오류로 실패한다. `한국어로_설정.cmd`가 고친다([알려진 문제](roadmap.md#알려진-문제)) | 미정 |
 | 그룹 시작·종료 알림 | `Service/ScriptService.cs` | 그룹의 첫 항목이 시작될 때 `配置组…启动`, 정상 종료 때 `配置组…结束` 알림을 보낸다. 중도 취소면 종료 알림이 없다 | 필수 |
+| 그룹 실행 시간대 제한 | 그룹 `설정`의 경로 설정(`SkipDuring`), `Service/ScriptService.cs` | 경로 설정을 켰을 때만 동작한다. 정한 시(時)에는 항목을 시작하지 않고 건너뛴다. 실행 중인 항목은 멈추지 않는다. 멈췄다가 다시 시작하는 것은 이 프로젝트의 [정한 시각에 다른 그룹 실행](guide.md#정한-시각에-다른-그룹-실행)이 한다 | 미정 |
 | JS 알림 | `notification.send/error` | 스크립트가 직접 보내는 알림 | 필수 |
 | 명령줄 실행 | `Helpers/CommandLineOptions.cs` | `startOneDragon`, `--startGroups <그룹>`, `start`. 시험하지 않았다 | 미정 |
 | 자동 줍기·대화 건너뛰기 | `GameTask/AutoPick`, `AutoSkip` | 실시간 트리거. 스크립트가 켠다 | 미정 |

@@ -37,7 +37,8 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
     private readonly ILogger<GameLanguageSwitch> _logger = App.GetLogger<GameLanguageSwitch>();
 
     /// <param name="language">"간체 중국어"·"简体中文" 또는 "한국어"</param>
-    public async Task SwitchTo(string language)
+    /// <param name="closeGameOnFail">끝내 확인하지 못하면 게임도 끈다. 다른 언어인 채로 우편을 받지 않게 할 때 쓴다.</param>
+    public async Task SwitchTo(string language, bool closeGameOnFail = false)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
         var target = language switch
@@ -77,7 +78,7 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
             _logger.LogWarning("게임 언어 전환 {Attempt}/{Max}: {Reason}", attempt, Attempts, reason);
         }
 
-        Fail(target, reason);
+        Fail(target, reason, closeGameOnFail);
     }
 
     private bool IsGameReady()
@@ -230,9 +231,10 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
         runtime.GameRegion1080PPosClick(x, y);
     }
 
-    private void Fail(string target, string reason)
+    private void Fail(string target, string reason, bool closeGame)
     {
-        var message = $"게임 언어를 {target}(으)로 바꾸지 못해 작업을 멈춥니다: {reason}";
+        var action = closeGame ? "작업을 멈추고 게임을 끕니다" : "작업을 멈춥니다";
+        var message = $"게임 언어를 {target}(으)로 바꾸지 못해 {action}: {reason}";
         try
         {
             using var capture = runtime.CaptureToRectArea();
@@ -248,6 +250,11 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
         UIDispatcherHelper.Invoke(() => Toast.Error(message));
         // 스크립트 예외만 던지면 설정 그룹의 다음 항목이 계속 실행되므로 작업 정지를 요청한다.
         App.GetService<TaskStopService>()?.StopAll(TaskStopReason.UserRequested);
+        if (closeGame)
+        {
+            SystemControl.CloseGame();
+        }
+
         throw new NormalEndException(message);
     }
 }
