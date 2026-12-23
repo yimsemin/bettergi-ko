@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "name": "시각까지 대기",
-  "version": "1.1",
-  "description": "실행된 때의 시각을 보고, 정한 시각이 가까우면 기다렸다가 다음 작업으로 넘어가고 아직 멀면 그룹을 마칩니다. 한국어판 전용입니다.",
+  "version": "1.0",
+  "description": "정한 시각까지 아무것도 누르지 않고 기다린 뒤 설정 그룹의 다음 작업으로 넘어갑니다. 한국어판 전용입니다.",
   "authors": [{ "name": "BetterGI 한국어판" }],
   "settings_ui": "settings.json",
   "main": "main.js"

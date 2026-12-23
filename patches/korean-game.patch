@@ -1,19 +1,18 @@
 diff --git a/BetterGenshinImpact/Core/Script/EngineExtend.cs b/BetterGenshinImpact/Core/Script/EngineExtend.cs
-index f75a081..137a169 100644
+index 92843c9..949e392 100644
 --- a/BetterGenshinImpact/Core/Script/EngineExtend.cs
 +++ b/BetterGenshinImpact/Core/Script/EngineExtend.cs
-@@ -127,6 +127,9 @@ public class EngineExtend
+@@ -127,6 +127,8 @@ public class EngineExtend
          engine.AddHostObject("keyMouseScript", new KeyMouseScript(runtime, workDir, ct));
          engine.AddHostObject("pathingScript", new AutoPathingScript(runtime, allConfig, workDir, config, ct, repositoryResources));
          engine.AddHostObject("genshin", new Dependence.Genshin(runtime, allConfig, ct, screenshots));
 +        engine.AddHostObject("gameLanguageSwitch", new GameTask.KoreanGame.GameLanguageSwitch(runtime, ct)); // 한국어판: 확인하는 게임 언어 전환
 +        engine.AddHostObject("partySwitch", new GameTask.KoreanGame.PartySwitch(runtime, ct)); // 한국어판: 한국어 이름으로 파티 전환
-+        engine.AddHostObject("groupControl", new GameTask.KoreanGame.GroupControl()); // 한국어판: 설정 그룹의 남은 항목을 건너뛰고 마치기
          engine.AddHostObject("characterDevelopmentTask", new CharacterDevelopmentTask(runtime, ct));
          engine.AddHostObject("log", new Log());
          engine.AddHostObject("file", new LimitedFile(workDir)); // 限制文件访问
 diff --git a/BetterGenshinImpact/GameTask/GameLoading/GameLoading.cs b/BetterGenshinImpact/GameTask/GameLoading/GameLoading.cs
-index 1cf41d9..74f1e66 100644
+index 8ec86f5..0a61a92 100644
 --- a/BetterGenshinImpact/GameTask/GameLoading/GameLoading.cs
 +++ b/BetterGenshinImpact/GameTask/GameLoading/GameLoading.cs
 @@ -65,6 +65,7 @@ public class GameLoadingTrigger : ITaskTrigger
@@ -35,15 +34,27 @@ index 1cf41d9..74f1e66 100644
  
      // B服登录窗口检测
 diff --git a/BetterGenshinImpact/Service/ScriptService.cs b/BetterGenshinImpact/Service/ScriptService.cs
-index f73c86c..f920025 100644
+index f73c86c..38fb009 100644
 --- a/BetterGenshinImpact/Service/ScriptService.cs
 +++ b/BetterGenshinImpact/Service/ScriptService.cs
-@@ -200,6 +200,8 @@ public partial class ScriptService : IScriptService
+@@ -166,7 +166,7 @@ public partial class ScriptService : IScriptService
+                     stopwatch.Reset();
+                     stopwatch.Start();
  
-                 await Task.Delay(1000, ct);
-             }
-+
-+            if (GameTask.KoreanGame.GroupControl.IsFinishedBy(project)) break; // 한국어판: 스크립트가 그룹을 마치게 한 경우
-         }
+-                    await ExecuteProject(runtime, project, ct);
++                    await ExecuteProjectOnSchedule(runtime, project, ct); // 한국어판: 정한 시각에 다른 그룹 실행
  
-         // 还原定时器
+                     //多次执行时及时中断
+                     if (project.RunNum > 1 && ShouldSkipTask(project))
+diff --git a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
+index c7d4d8e..5a47eff 100644
+--- a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
++++ b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
+@@ -33,6 +33,7 @@
+                     HorizontalScrollBarVisibility="Auto"
+                     VerticalScrollBarVisibility="Auto">
+         <StackPanel Height="Auto" MaxWidth="700" Margin="{StaticResource PagePadding}">
++            <local:ScheduledGroupView xmlns:local="clr-namespace:BetterGenshinImpact.View.Pages.View" /> <!-- 한국어판: 정한 시각에 다른 그룹 실행 -->
+ 
+             <ui:CardExpander Margin="0,0,0,12"
+                              ContentPadding="0"

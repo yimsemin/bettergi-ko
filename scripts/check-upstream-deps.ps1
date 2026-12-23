@@ -51,6 +51,13 @@ foreach ($window in $windows) {
 $settingItem = Read-Text "$app\Model\SettingItem.cs"
 Test-Name ($settingItem -match 'new TextBox\s*\{[^}]*\bName = Name\b') '설정 입력 칸에 설정 이름이 붙지 않습니다(Model\SettingItem.cs). 몬스터 고르기가 동작하지 않습니다.'
 
+# '정한 시각에 다른 그룹 실행'은 그룹의 항목이 모두 RunMulti 의 한 곳에서 실행되고, NormalEndException 이 그룹을 멈춘다고 본다.
+$scriptService = Read-Text "$app\Service\ScriptService.cs"
+Test-Name ([regex]::Matches($scriptService, 'await ExecuteProject\(').Count -eq 1) '그룹 항목을 실행하는 곳이 한 곳이 아닙니다(Service\ScriptService.cs). 정한 시각에 멈추지 않는 항목이 생깁니다.'
+Test-Name ($scriptService -match 'catch \(NormalEndException\)\s*\{\s*throw;') 'NormalEndException 이 그룹을 멈추지 않습니다(Service\ScriptService.cs). 정한 시각의 그룹이 실패해도 작업을 이어 갑니다.'
+Test-Name ((Read-Text "$app\ViewModel\Pages\ScriptControlViewModel.cs").Contains('User\ScriptGroup')) '그룹 파일의 폴더가 바뀌었습니다(ViewModel\Pages\ScriptControlViewModel.cs). 정한 시각에 실행할 그룹을 읽지 못합니다.'
+Test-Name ((Read-Text "$app\Core\Script\ScriptExecution.cs") -match 'when \(ct\.IsCancellationRequested\)\s*\{\s*throw new OperationCanceledException') '스크립트가 취소될 때 끝나는 방식이 바뀌었습니다(Core\Script\ScriptExecution.cs). 정한 시각에 멈추고 다시 시작하는지 확인해야 합니다.'
+
 # overlay 는 새 파일만 둔다. 원본에 같은 경로가 생기면 원본 파일을 덮어쓴다.
 $overlayRoot = Join-Path $Root 'overlay'
 foreach ($file in Get-ChildItem $overlayRoot -Recurse -File) {
