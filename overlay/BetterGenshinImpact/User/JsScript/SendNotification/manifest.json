@@ -1,0 +1,9 @@
+{
+  "manifest_version": 1,
+  "name": "알림 보내기",
+  "version": "1.0",
+  "description": "프로그램의 알림 설정(디스코드 등)으로 메시지를 보냅니다. 알림 화면의 'JS 알림 허용 여부'를 켜야 합니다. 한국어판 전용입니다.",
+  "authors": [{ "name": "BetterGI 한국어판" }],
+  "settings_ui": "settings.json",
+  "main": "main.js"
+}
