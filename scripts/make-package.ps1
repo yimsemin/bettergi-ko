@@ -37,7 +37,7 @@ Copy-Item overlay\BetterGenshinImpact\User\I18n\*.json "$app\User\I18n" -Force
 Remove-Item $publish -Recurse -Force
 
 # 설정 파일은 zip에 넣지 않는다. 이미 쓰는 폴더에 덮어써도 개인 설정이 유지되게 하기 위해서다.
-# 대신 한국어 화면과 업데이트 알림 끄기만 설정하는 cmd를 넣는다.
+# 대신 처음 한 번 실행할 설정 cmd를 넣는다.
 $config = Join-Path $app 'User\config.json'
 if (Test-Path $config) { Remove-Item $config -Force }
 Copy-Item "$PSScriptRoot\ko-setup.ps1" $app -Force
