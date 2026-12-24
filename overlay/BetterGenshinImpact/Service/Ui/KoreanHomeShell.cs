@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using BetterGenshinImpact.Core.Config;
 using BetterGenshinImpact.Helpers;
 using BetterGenshinImpact.Service.Instance;
 using BetterGenshinImpact.View;
@@ -31,6 +32,9 @@ internal static class KoreanHomeShell
     {
         // 클라우드 원신 창은 원본 시작 화면에 게임 화면이 나오므로 그대로 둔다.
         if (InstanceBootstrap.Current.Context.IsWebView) return;
+
+        // 중국 서버의 리딤코드는 한국에서 쓰는 계정에 맞지 않으므로 새 코드 알림을 끈다. 원본은 창이 열린 뒤에 확인한다.
+        if (App.GetService<AllConfig>() is { } config) config.CommonConfig.RedeemCodeCnFeedsNotificationEnabled = false;
         try
         {
             Attach(((MainWindow)sender).RootNavigation, App.GetService<KoreanHomeViewModel>()!);
