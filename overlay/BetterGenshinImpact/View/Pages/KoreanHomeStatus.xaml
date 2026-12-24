@@ -38,7 +38,7 @@
                      VerticalAlignment="Bottom"
                      AutomationProperties.Name="진행 정도"
                      Maximum="1"
-                     Visibility="{Binding IsActive, Converter={StaticResource Show}}"
+                     Visibility="{Binding HasProgress, Converter={StaticResource Show}}"
                      Value="{Binding Progress, Mode=OneWay}" />
         <DockPanel Margin="16,12">
             <Border Width="40"
@@ -163,6 +163,21 @@
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="{Binding StatusText}"
                            TextWrapping="Wrap" />
+                <TextBlock x:Name="ChildRunText"
+                           Margin="0,3,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding ChildRunLine}"
+                           TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ChildRunLine}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </StackPanel>
         </DockPanel>
         </Grid>

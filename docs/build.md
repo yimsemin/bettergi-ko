@@ -62,7 +62,7 @@ uv run --no-project --with pillow branding/make-logo.py
 
 ## 판정 규칙과 실행 순서 검사
 
-화면 글자 판정, 파티 이름 비교, 정한 시각에 멈추고 다시 시작하는 순서, 생일 목록과 건너뛰기, 홈의 실행 상태 표시를 게임 없이 검사한다.
+화면 글자 판정, 파티 이름 비교, 정한 시각에 멈추고 다시 시작하는 순서, 생일 목록과 건너뛰기, 홈의 실행 상태 표시와 분리 데스크톱의 상태를 게임 없이 검사한다.
 
 ```powershell
 dotnet run --project tests/korean-game

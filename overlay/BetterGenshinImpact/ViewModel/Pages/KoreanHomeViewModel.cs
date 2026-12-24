@@ -57,6 +57,10 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private string _stopKey = "";
     [ObservableProperty] private bool _needsStopKey;
     [ObservableProperty] private double _progress;
+    [ObservableProperty] private bool _hasProgress;
+    [ObservableProperty] private string _childRunLine = "";
+    private readonly bool _isChildSession = InstanceBootstrap.Current.Context.InstanceType == BetterGiInstanceType.ChildSession;
+    private DateTime _childRunClosed = DateTime.UtcNow;
 
     // 왼쪽
     [ObservableProperty] private bool _isPicking;
@@ -104,7 +108,15 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private void OnTick()
     {
         if (Application.Current.MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized }) Refresh();
-        else _tracker.Observe(_engine.IsBusy, _engine.IsPaused);
+        else
+        {
+            _tracker.Observe(_engine.IsBusy, _engine.IsPaused);
+            if (!_isChildSession) return;
+
+            // 분리 데스크톱에서는 창이 안 보여도 본창에 상태를 알린다.
+            _run = _tracker.Current;
+            RefreshStatus();
+        }
     }
 
     private ScriptGroup? Selected => _scheduler.SelectedScriptGroup;
@@ -195,6 +207,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     private void RefreshStatus()
     {
+        if (ShowChildRun()) return;
         Phase = _run.Phase;
         IsActive = _run.IsActive;
         IsEnded = _run.Phase is HomeRunPhase.Finished or HomeRunPhase.Stopped or HomeRunPhase.Failed;
@@ -222,6 +235,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
         if (_run.Queue.Count > 1) parts.Add($"그룹 {_run.Queue.ToList().IndexOf(_run.Group) + 1}/{_run.Queue.Count}");
         if (_run.Interlude != null) parts.Insert(0, _run.Interlude);
+        var place = string.Join(" · ", parts);
         parts.Add(time);
         var progress = string.Join(" · ", parts);
 
@@ -238,6 +252,32 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             _ when NeedsStopKey => ("정지 단축키를 정해 주세요", "실행 중에는 프로그램이 마우스를 쓰므로 키로 멈출 수 있어야 합니다."),
             _ => ("대기 중", "그룹의 ‘실행’을 누르면 게임 연결부터 자동으로 진행합니다."),
         };
+        HasProgress = IsActive;
+        if (_isChildSession)
+        {
+            var now = DateTime.UtcNow;
+            var text = !IsActive ? StatusText
+                : _run.Phase != HomeRunPhase.Connecting ? place
+                : _run.Group.Length > 0 ? "게임에 연결하고 있습니다." : "";
+            ChildRunStore.Write(new ChildRunStatus(Phase, StatusTitle, text, Progress, now - _run.Elapsed, now));
+        }
+    }
+
+    // 본창에서 실행한 것이 없으면 상태 상자에 분리 데스크톱의 상태를 보이고, 있으면 그 아래 한 줄로 붙인다.
+    private bool ShowChildRun()
+    {
+        var child = IsChildSessionVisible
+            ? ChildRunView.Create(ChildRunStore.Read(), DateTime.UtcNow, _childRunClosed, HomeText.Duration)
+            : null;
+        var inBox = child != null && _run.Phase == HomeRunPhase.Idle;
+        ChildRunLine = child != null && !inBox ? child.Line : "";
+        if (!inBox) return false;
+
+        (Phase, StatusTitle, StatusText, Progress) = (child!.Phase, child.Title, child.Text, child.Progress);
+        HasProgress = child.IsActive;
+        IsEnded = !child.IsActive;
+        IsActive = CanResume = NeedsStopKey = false;
+        return true;
     }
 
     private string FailText(ScriptGroupProject? item)
@@ -402,6 +442,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [RelayCommand]
     private void CloseResult()
     {
+        if (_run.Phase == HomeRunPhase.Idle) _childRunClosed = DateTime.UtcNow;
         _tracker.Clear();
         Refresh();
     }

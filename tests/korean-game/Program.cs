@@ -236,6 +236,27 @@ await Expect("멈추지 않는 작업은 알리고 기다린다", "작업 끝 �
 }, onStuck: () => stuck = true));
 Check("멈추지 않는다고 알렸다", stuck);
 
+// 본창에 보이는 분리 데스크톱의 실행 상태
+var childNow = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+var child = new ChildRunStatus(HomeRunPhase.Running, "가 실행 중", "나 · 작업 3/5", 0.4, childNow.AddMinutes(-84), childNow);
+ChildRunView? Seen(ChildRunStatus? status, int seconds, int closed = -60) => ChildRunView.Create(status,
+    childNow.AddSeconds(seconds), childNow.AddSeconds(closed), time => $"{(int)time.TotalMinutes}분 {time.Seconds}초");
+Check("진행 상황과 걸린 시간", Seen(child, 0) == new ChildRunView(HomeRunPhase.Running, "분리 데스크톱: 가 실행 중", "나 · 작업 3/5 · 84분 0초", 0.4));
+Check("새로 알리기 전에도 시간이 간다", Seen(child, 3)?.Text == "나 · 작업 3/5 · 84분 3초");
+Check("한동안 알리지 않으면 끊긴 것으로 본다", Seen(child, 30) is { IsActive: true }
+    && Seen(child, 31) is { IsActive: false, Phase: HomeRunPhase.Failed, Title: "분리 데스크톱: 연결이 끊겼습니다" });
+Check("끊겼다는 알림도 닫을 수 있다", Seen(child, 40, closed: 35) == null);
+Check("본창을 나중에 켜도 실행 중이면 보인다", Seen(child, 1, closed: 1) is { IsActive: true });
+var childEnded = child with { Phase = HomeRunPhase.Finished, Title = "가 완료", Text = "걸린 시간 1시간 24분" };
+Check("끝난 결과는 닫을 때까지 그대로 보인다", Seen(childEnded, 9999) is { IsActive: false, Text: "걸린 시간 1시간 24분" });
+Check("닫은 결과와 본창을 켜기 전의 결과는 보이지 않는다", Seen(childEnded, 5, closed: 0) == null);
+Check("실행한 것이 없으면 보이지 않는다", Seen(null, 0) == null && Seen(child with { Phase = HomeRunPhase.Idle }, 0) == null);
+Check("바뀌면 바로, 아니면 몇 초마다 알린다", child.ShouldReplace(null)
+    && !(child with { Updated = childNow.AddSeconds(4) }).ShouldReplace(child)
+    && (child with { Updated = childNow.AddSeconds(5) }).ShouldReplace(child)
+    && (child with { Text = "다" }).ShouldReplace(child)
+    && !(childEnded with { Updated = childNow.AddHours(1) }).ShouldReplace(childEnded));
+
 // 홈의 실행 상태
 var clock = new DateTime(2026, 1, 1, 12, 0, 0);
 var home = new HomeRunTracker(() => clock);
