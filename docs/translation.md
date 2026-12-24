@@ -1,4 +1,4 @@
-# 한국어 번역 상태
+# 번역
 
 ## 번역 대상 기준
 
@@ -9,7 +9,7 @@
 | 사용자가 쓰는 화면의 이름·설정·설명 | 사용자가 보지 않는 화면(안 쓰는 기능, 개발·시험용) |
 | 확인 창, 알림, 오류 안내처럼 읽고 다음 행동을 정하는 문구 | 로그. 사용자가 읽고 조치해야 하는 중요한 것만 예외다 |
 
-화면을 쓰는지 모르면 먼저 번역하지 않고, 사용자가 그 화면을 쓰게 될 때 번역한다. 이미 있는 번역은 지우지 않는다.
+쓰지 않던 화면은 사용자가 쓰게 될 때 번역한다. 이미 있는 번역은 지우지 않는다.
 
 ## 번역표
 
@@ -17,7 +17,7 @@
 - [`User/I18n/ko.extra.json`](../overlay/BetterGenshinImpact/User/I18n/ko.extra.json): 원본에 중국어가 직접 적힌 문구와 스크립트의 이름·설명·선택지. 여러 줄 문구는 줄마다 찾으며, 끼워지는 값은 키에 `{0}`, `{1}`로 적는다. 화면 글자만 바꾸므로 저장되는 값은 원문이고, 반영하려면 프로그램을 다시 시작한다.
 - 게임 화면과 일치해야 하는 문구(파티 이름, 줍기 목록 예시 등)는 중국어로 남긴다.
 
-번역표에 없는 문구는 `uv run --no-project scripts/ko-untranslated.py --list <경로 일부>`로 본다(화면에 안 나오는 문구도 섞여 있다). 이 수를 0으로 만드는 것은 목표가 아니다.
+번역표에 없는 문구는 `uv run --no-project scripts/ko-untranslated.py --list <경로 일부>`로 본다(화면에 안 나오는 문구도 섞여 있다).
 
 ## 디스코드 등으로 가는 알림 본문
 
@@ -29,7 +29,7 @@
 
 ## 스크립트를 받거나 업데이트한 뒤
 
-에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다. 받은 스크립트의 추가·업데이트 전체 절차는 [스크립트 관리](scripts.md#절차)에 있다.
+에이전트(Claude, Codex)에게 "스크립트 번역해줘"라고 요청한다. 절차는 [ko-translate-scripts 스킬](../.agents/skills/ko-translate-scripts/SKILL.md)에 있다. 추가·업데이트 전체 절차는 [스크립트 관리](scripts.md#절차)에 있다. 번역할 것이 있는지만 보려면 다음을 실행한다.
 
 ```powershell
 uv run --no-project scripts/ko-scripts.py check
@@ -51,7 +51,7 @@ uv run --no-project scripts/ko-monsters.py
 
 ## 검사
 
-번역 누락, 원본에서 사라진 키, `{0}` 자리표시자와 줄 수 불일치를 검사한다. 이어서 [`ko-untranslated.py`](../scripts/ko-untranslated.py)가 화면·코드에 직접 적힌 중국어를 검사한다. 이 검사가 실패로 처리하는 곳은 스크립트의 `COVERED`에 적은 화면(지금은 분리 데스크톱)뿐이다. 번역 대상인 화면을 모두 번역하면 `COVERED`에 더한다. 안 쓰는 화면은 더하지 않는다. 원본을 병합한 뒤 실행한다.
+번역 누락, 원본에서 사라진 키, `{0}` 자리표시자와 줄 수 불일치를 검사한다. 이어서 [`ko-untranslated.py`](../scripts/ko-untranslated.py)가 화면·코드에 직접 적힌 중국어를 검사한다. 이 검사가 실패로 처리하는 곳은 스크립트의 `COVERED`에 적은 화면(지금은 분리 데스크톱)뿐이다. 번역 대상인 화면을 모두 번역하면 `COVERED`에 더한다. 안 쓰는 화면은 더하지 않는다. 원본을 업데이트한 뒤 실행한다.
 
 ```powershell
 powershell -File scripts/check-i18n.ps1
