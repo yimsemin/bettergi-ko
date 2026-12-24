@@ -257,7 +257,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             var hasWork = group.Projects.Any(item => item.Status == "Enabled");
             var order = _picked.IndexOf(group.Name);
             row.Name = group.Name;
-            row.Summary = HomeText.Summary(group);
             row.RunningText = !running ? "" : _run.Phase == HomeRunPhase.Paused ? "일시정지" : "실행 중";
             row.IsRunVisible = !IsPicking && !_run.IsActive;
             row.IsRunEnabled = hasWork;

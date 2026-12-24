@@ -223,12 +223,10 @@
                                                   IsChecked="{Binding IsPicked, Mode=TwoWay}"
                                                   IsEnabled="{Binding IsPickable}"
                                                   Visibility="{Binding IsPicking, Converter={StaticResource Show}}" />
-                                        <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
-                                            <TextBlock FontWeight="SemiBold"
-                                                       Text="{Binding Name}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Style="{StaticResource Sub}" Text="{Binding Summary}" />
-                                        </StackPanel>
+                                        <TextBlock Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>

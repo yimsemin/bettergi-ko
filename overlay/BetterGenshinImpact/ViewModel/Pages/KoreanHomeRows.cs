@@ -21,7 +21,6 @@ public partial class HomeGroupRow(ScriptGroup group, Action<HomeGroupRow> pickCh
     public override string ToString() => Name;
 
     [ObservableProperty] private string _name = "";
-    [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _runningText = "";
     [ObservableProperty] private bool _isRunVisible;
     [ObservableProperty] private bool _isRunEnabled;
@@ -123,14 +122,6 @@ public static partial class HomeText
 
         if (item.RunNum > 1) parts.Add($"{item.RunNum}번 반복");
         return string.Join(" · ", parts);
-    }
-
-    public static string Summary(ScriptGroup group)
-    {
-        if (group.Projects.Count == 0) return "작업 없음";
-        var names = string.Join(", ", group.Projects
-            .Where(item => item.Status == "Enabled" && !IsHelper(item)).Select(Title).Distinct());
-        return names.Length > 0 && names != group.Name ? names : $"작업 {group.Projects.Count}개";
     }
 
     /// <summary>받침에 맞춰 '이'나 '가'를 붙인다.</summary>
