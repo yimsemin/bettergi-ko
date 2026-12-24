@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,8 +34,7 @@ internal static class KoreanHomeShell
         // 클라우드 원신 창은 원본 시작 화면에 게임 화면이 나오므로 그대로 둔다.
         if (InstanceBootstrap.Current.Context.IsWebView) return;
 
-        // 중국 서버의 리딤코드는 한국에서 쓰는 계정에 맞지 않으므로 새 코드 알림을 끈다. 원본은 창이 열린 뒤에 확인한다.
-        if (App.GetService<AllConfig>() is { } config) config.CommonConfig.RedeemCodeCnFeedsNotificationEnabled = false;
+        if (App.GetService<AllConfig>() is { } config) TurnOffRedeemCodePrompts(config);
         try
         {
             Attach(((MainWindow)sender).RootNavigation, App.GetService<KoreanHomeViewModel>()!);
@@ -43,6 +43,25 @@ internal static class KoreanHomeShell
         {
             // 실패하면 원본 메뉴가 보이는 채로 쓴다.
             Debug.WriteLine($"한국어판 홈 연결 실패: {exception}");
+        }
+    }
+
+    private static void TurnOffRedeemCodePrompts(AllConfig config)
+    {
+        // 중국 서버의 리딤코드는 한국에서 쓰는 계정에 맞지 않으므로 새 코드 알림을 끈다. 원본은 창이 열린 뒤에 확인한다.
+        config.CommonConfig.RedeemCodeCnFeedsNotificationEnabled = false;
+
+        // 복사한 글자가 리딤코드처럼 생기면 뜨는 창은 처음 한 번만 끈다. 그 뒤에 사용자가 켜면 그대로 둔다.
+        var marker = Global.Absolute(@"User\korean-clipboard-code-off.txt");
+        if (File.Exists(marker)) return;
+        config.AutoRedeemCodeConfig.ClipboardListenerEnabled = false;
+        try
+        {
+            File.WriteAllText(marker, "‘클립보드의 리딤 코드 가져오기’를 처음 한 번 껐다는 표시입니다. 지우면 다음에 켤 때 다시 끕니다.");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // 표시를 남기지 못하면 다음에 한 번 더 끌 뿐이다.
         }
     }
 
