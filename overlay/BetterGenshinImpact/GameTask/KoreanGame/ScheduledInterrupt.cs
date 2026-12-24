@@ -10,24 +10,12 @@ namespace BetterGenshinImpact.GameTask.KoreanGame;
 /// </summary>
 public static class ScheduledInterrupt
 {
-    /// <summary>정한 시각이 지난 뒤에도 이 시간 안에 작업을 시작하면 끼워 넣은 일부터 한다.</summary>
-    public static readonly TimeSpan LateStart = TimeSpan.FromMinutes(30);
-
     /// <summary>멈추라고 한 뒤 이 시간이 지나도 작업이 끝나지 않으면 알린다.</summary>
     public static readonly TimeSpan StuckAfter = TimeSpan.FromMinutes(2);
 
-    /// <summary>다음에 멈출 때. 방금 지난 시각을 아직 처리하지 않았으면 그 시각을 돌려준다.</summary>
-    /// <param name="handled">마지막으로 처리를 마친 시각. 없으면 null</param>
-    public static DateTime NextDue(DateTime now, TimeSpan timeOfDay, DateTime? handled)
-    {
-        var last = now.Date + timeOfDay;
-        if (last > now) last = last.AddDays(-1);
-        return now - last < LateStart && !(handled >= last) ? last : last.AddDays(1);
-    }
-
     /// <param name="item">실행할 작업. 받은 토큰이 취소되면 멈춰야 한다</param>
     /// <param name="interrupt">끼워 넣은 일. 하던 작업을 멈추고 왔으면 true 를 받는다</param>
-    /// <param name="nextDue">다음에 멈출 때</param>
+    /// <param name="nextDue">다음에 멈출 때. 작업하는 동안에도 거듭 물으므로 답이 바뀌어도 된다</param>
     /// <param name="markHandled">끼워 넣은 일을 끝까지 마친 때 부른다</param>
     /// <param name="canStop">false 면 작업을 도중에 멈추지 않는다</param>
     /// <param name="isPaused">사용자가 일시정지했으면 true. 재개할 때까지 멈추는 것을 미룬다</param>
@@ -61,8 +49,8 @@ public static class ScheduledInterrupt
             var fired = false;
             var watch = Task.Run(async () =>
             {
-                // 절전에서 깨어나거나 시계가 바뀌어도 맞도록 짧게 나누어 PC 시각을 다시 본다.
-                while (now() < due || isPaused())
+                // 절전에서 깨어나거나 시계나 설정이 바뀌어도 맞도록 짧게 나누어 다시 본다.
+                while (now() < (due = nextDue()) || isPaused())
                 {
                     await Task.Delay(poll ?? TimeSpan.FromSeconds(1), finished.Token);
                 }

@@ -28,6 +28,17 @@ function Get-UpstreamSource {
     return $dir
 }
 
+# 프로그램이 쓰지 않는 파일을 배포 폴더에서 뺀다. 원본은 글자 인식에 V6 모델만 쓰고, 한국어판은 V5 한국어 모델을 더 쓴다.
+function Remove-UnusedFiles([string]$App) {
+    $ocr = Join-Path $App 'Assets\Model\PaddleOCR'
+    $unused = @("$ocr\Det\V4", "$ocr\Det\V5", "$ocr\Rec\V4", "$App\DirectML.Debug.dll")
+    $unused += @(Get-ChildItem "$ocr\Rec\V5" -Directory -ErrorAction SilentlyContinue | Where-Object Name -notlike 'korean_*' | ForEach-Object FullName)
+    $unused += @(Get-ChildItem "$App\Microsoft.Web.WebView2.*.xml" -ErrorAction SilentlyContinue | ForEach-Object FullName)
+    foreach ($path in $unused) {
+        if (Test-Path $path) { Remove-Item $path -Recurse -Force }
+    }
+}
+
 # 원본 사본에 overlay 와 patches 를 얹어 .cache\work 를 새로 만든다.
 function New-WorkTree {
     $source = Get-UpstreamSource
@@ -37,6 +48,8 @@ function New-WorkTree {
     if ($LASTEXITCODE -ge 8) { throw "원본 복사 실패 (robocopy $LASTEXITCODE)" }
     robocopy "$Root\overlay" $work /E /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "overlay 복사 실패 (robocopy $LASTEXITCODE)" }
+    # 앱 아이콘은 이진 파일이라 patch 로 바꿀 수 없어 원본 그림 자리에 덮어쓴다.
+    Copy-Item "$Root\branding\logo.png", "$Root\branding\logo.ico" "$work\BetterGenshinImpact\Resources\Images" -Force
 
     # 상위 저장소를 찾지 못하게 해 git apply 가 일반 patch 도구로 동작하게 한다.
     $env:GIT_CEILING_DIRECTORIES = Join-Path $Root '.cache'

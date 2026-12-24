@@ -51,12 +51,22 @@ foreach ($window in $windows) {
 $settingItem = Read-Text "$app\Model\SettingItem.cs"
 Test-Name ($settingItem -match 'new TextBox\s*\{[^}]*\bName = Name\b') '설정 입력 칸에 설정 이름이 붙지 않습니다(Model\SettingItem.cs). 몬스터 고르기가 동작하지 않습니다.'
 
-# '정한 시각에 다른 그룹 실행'은 그룹의 항목이 모두 RunMulti 의 한 곳에서 실행되고, NormalEndException 이 그룹을 멈춘다고 본다.
+# '생일 편지를 한국어로 받기'는 그룹의 항목이 모두 RunMulti 의 한 곳에서 실행되고, NormalEndException 이 그룹을 멈춘다고 본다.
 $scriptService = Read-Text "$app\Service\ScriptService.cs"
-Test-Name ([regex]::Matches($scriptService, 'await ExecuteProject\(').Count -eq 1) '그룹 항목을 실행하는 곳이 한 곳이 아닙니다(Service\ScriptService.cs). 정한 시각에 멈추지 않는 항목이 생깁니다.'
-Test-Name ($scriptService -match 'catch \(NormalEndException\)\s*\{\s*throw;') 'NormalEndException 이 그룹을 멈추지 않습니다(Service\ScriptService.cs). 정한 시각의 그룹이 실패해도 작업을 이어 갑니다.'
-Test-Name ((Read-Text "$app\ViewModel\Pages\ScriptControlViewModel.cs").Contains('User\ScriptGroup')) '그룹 파일의 폴더가 바뀌었습니다(ViewModel\Pages\ScriptControlViewModel.cs). 정한 시각에 실행할 그룹을 읽지 못합니다.'
-Test-Name ((Read-Text "$app\Core\Script\ScriptExecution.cs") -match 'when \(ct\.IsCancellationRequested\)\s*\{\s*throw new OperationCanceledException') '스크립트가 취소될 때 끝나는 방식이 바뀌었습니다(Core\Script\ScriptExecution.cs). 정한 시각에 멈추고 다시 시작하는지 확인해야 합니다.'
+Test-Name ([regex]::Matches($scriptService, 'await ExecuteProject\(').Count -eq 1) '그룹 항목을 실행하는 곳이 한 곳이 아닙니다(Service\ScriptService.cs). 생일 편지를 기다리지 않는 항목이 생깁니다.'
+Test-Name ($scriptService -match 'catch \(NormalEndException\)\s*\{\s*throw;') 'NormalEndException 이 그룹을 멈추지 않습니다(Service\ScriptService.cs). 게임 언어를 바꾸지 못해도 작업을 이어 갑니다.'
+Test-Name ((Read-Text "$app\Core\Script\ScriptExecution.cs") -match 'when \(ct\.IsCancellationRequested\)\s*\{\s*throw new OperationCanceledException') '스크립트가 취소될 때 끝나는 방식이 바뀌었습니다(Core\Script\ScriptExecution.cs). 생일 편지를 기다린 뒤 다시 시작하는지 확인해야 합니다.'
+
+# 홈은 원본 시작 화면이 열린 뒤 그 자리에 들어가고, 창의 둘째 줄에 있는 왼쪽 메뉴를 접는다.
+Test-Name ((Read-Text "$app\Service\ApplicationHostService.cs").Contains('Navigate(typeof(HomePage))')) '시작 화면을 여는 방식이 바뀌었습니다(Service\ApplicationHostService.cs). 홈이 첫 화면으로 열리는지 확인해야 합니다.'
+Test-Name ((Read-Text "$app\View\MainWindow.xaml") -match '<ui:NavigationView x:Name="RootNavigation"\s+Grid\.Column="0"\s+Grid\.Row="1"') '왼쪽 메뉴의 자리가 바뀌었습니다(View\MainWindow.xaml). 홈의 메뉴 숨김과 ''홈으로'' 줄을 확인해야 합니다.'
+foreach ($image in 'logo.png', 'logo.ico') {
+    Test-Name (Test-Path "$app\Resources\Images\$image") "앱 아이콘의 위치가 바뀌었습니다: Resources\Images\$image"
+}
+
+# 배포할 때 빼는 글자 인식 모델(upstream.ps1 의 Remove-UnusedFiles)을 원본이 다시 쓰는지 본다.
+$oldModels = Get-ChildItem $app -Recurse -Filter *.cs | Select-String -Pattern 'PaddleOCR\\(Det|Rec)\\V[45]'
+Test-Name (-not $oldModels) '원본이 PaddleOCR V4·V5 모델을 씁니다. scripts\upstream.ps1 의 Remove-UnusedFiles 에서 그 모델을 남겨야 합니다.'
 
 # overlay 는 새 파일만 둔다. 원본에 같은 경로가 생기면 원본 파일을 덮어쓴다.
 $overlayRoot = Join-Path $Root 'overlay'

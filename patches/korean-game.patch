@@ -42,19 +42,7 @@ index f73c86c..38fb009 100644
                      stopwatch.Start();
  
 -                    await ExecuteProject(runtime, project, ct);
-+                    await ExecuteProjectOnSchedule(runtime, project, ct); // 한국어판: 정한 시각에 다른 그룹 실행
++                    await ExecuteProjectWithBirthdayMail(runtime, project, ct); // 한국어판: 생일 편지를 한국어로 받기
  
                      //多次执行时及时中断
                      if (project.RunNum > 1 && ShouldSkipTask(project))
-diff --git a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
-index c7d4d8e..5a47eff 100644
---- a/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
-+++ b/BetterGenshinImpact/View/Pages/View/ScriptGroupConfigView.xaml
-@@ -33,6 +33,7 @@
-                     HorizontalScrollBarVisibility="Auto"
-                     VerticalScrollBarVisibility="Auto">
-         <StackPanel Height="Auto" MaxWidth="700" Margin="{StaticResource PagePadding}">
-+            <local:ScheduledGroupView xmlns:local="clr-namespace:BetterGenshinImpact.View.Pages.View" /> <!-- 한국어판: 정한 시각에 다른 그룹 실행 -->
- 
-             <ui:CardExpander Margin="0,0,0,12"
-                              ContentPadding="0"

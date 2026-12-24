@@ -10,5 +10,7 @@
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\KoreanScreenRules.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\PartyNameMatcher.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\ScheduledInterrupt.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\BirthdayMailTime.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\HomeRunTracker.cs" />
   </ItemGroup>
 </Project>

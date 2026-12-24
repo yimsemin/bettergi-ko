@@ -6,6 +6,13 @@
 
 `scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI_v<원본 버전>-ko.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면을 가져오고 업데이트 프로그램(`BetterGI.update.exe`)은 뺀다. `스크립트_받기.cmd`를 함께 넣는다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
 
+프로그램이 쓰지 않는 파일은 뺀다(약 77MB). 빼는 목록은 `scripts/upstream.ps1`의 `Remove-UnusedFiles`에 있고, 원본이 그 모델을 다시 쓰는지는 [원본 의존 검사](update-upstream.md#올리기)가 본다.
+
+- 예전 글자 인식 모델(PaddleOCR V4, 한국어를 뺀 V5)
+- 한국어·중국어를 뺀 .NET 언어 파일, 개발용 파일(`DirectML.Debug.dll`, WebView2 설명 파일)
+
+실행 파일은 압축하지 않는다. 압축하면 294MB가 122MB로 줄지만 켜 둔 동안 메모리를 약 100MB 더 쓴다(2026-12-24 측정).
+
 ## 개발 환경 준비
 
 새 PC에서 저장소를 받은 뒤 한 번 한다. 필요한 도구는 [외부 의존성](dependencies.md#개발-도구)에 있다.
@@ -39,13 +46,23 @@ powershell -File scripts/make-package.ps1
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
 - **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 어떤 스크립트를 어느 버전으로 받는지는 [스크립트 관리](scripts.md)가 정한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
 
+## 앱 아이콘
+
+`branding/`의 `logo.png`와 `logo.ico`가 조립할 때 원본 아이콘을 대신한다. 원본의 키라라와 짝이 되는 카치나이며 ChatGPT로 만든 그림이다. 모양을 바꾸려면 배경이 투명한 정사각형 그림으로 `logo-source.png`를 바꾸고, `make-logo.py`에서 작은 아이콘에 쓸 얼굴 자리를 맞춘 뒤 다시 만든다.
+
+```powershell
+uv run --no-project --with pillow branding/make-logo.py
+```
+
 ## 안 쓰는 메뉴 숨기기
+
+왼쪽 메뉴는 접혀 있고 [홈](guide.md#홈)의 `전체 메뉴 보기`로 편다. 펼쳤을 때도 안 보이게 할 메뉴를 여기서 고른다.
 
 프로그램을 한 번 켜면 `User/korean-menu.json`이 생긴다. 숨길 메뉴의 값을 `true`로 바꾸고 다시 시작한다. 파일을 지우면 모두 다시 보인다.
 
 ## 판정 규칙과 실행 순서 검사
 
-화면 글자 판정, 파티 이름 비교, 정한 시각에 멈추고 다시 시작하는 순서를 게임 없이 검사한다.
+화면 글자 판정, 파티 이름 비교, 정한 시각에 멈추고 다시 시작하는 순서, 홈의 실행 상태 표시를 게임 없이 검사한다.
 
 ```powershell
 dotnet run --project tests/korean-game

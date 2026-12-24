@@ -1,0 +1,170 @@
+<UserControl x:Class="BetterGenshinImpact.View.Pages.KoreanHomeStatus"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <!-- 한국어판: 실행 상태 상자. 홈과 원본 화면 위쪽에 함께 쓴다. DataContext 는 KoreanHomeViewModel 이다. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Show" />
+    </UserControl.Resources>
+    <Border MinHeight="76"
+            BorderThickness="1"
+            CornerRadius="8">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Phase}" Value="Connecting">
+                        <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Phase}" Value="Running">
+                        <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Phase}" Value="Paused">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Phase}" Value="Failed">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+        <ProgressBar Height="3"
+                     MinHeight="3"
+                     Margin="8,0"
+                     VerticalAlignment="Bottom"
+                     AutomationProperties.Name="진행 정도"
+                     Maximum="1"
+                     Visibility="{Binding IsActive, Converter={StaticResource Show}}"
+                     Value="{Binding Progress, Mode=OneWay}" />
+        <DockPanel Margin="16,12">
+            <Border Width="40"
+                    Height="40"
+                    Margin="0,0,14,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                    CornerRadius="20"
+                    DockPanel.Dock="Left">
+                <ui:SymbolIcon FontSize="20">
+                    <ui:SymbolIcon.Style>
+                        <Style TargetType="ui:SymbolIcon">
+                            <Setter Property="Symbol" Value="Play24" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NeedsStopKey}" Value="True">
+                                    <Setter Property="Symbol" Value="Keyboard24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Connecting">
+                                    <Setter Property="Symbol" Value="PlugConnected24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Running">
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Paused">
+                                    <Setter Property="Symbol" Value="Pause24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Finished">
+                                    <Setter Property="Symbol" Value="Checkmark24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Stopped">
+                                    <Setter Property="Symbol" Value="Stop24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Phase}" Value="Failed">
+                                    <Setter Property="Symbol" Value="ErrorCircle24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+            </Border>
+            <StackPanel VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Visibility="{Binding IsActive, Converter={StaticResource Show}}">
+                    <ui:Button x:Name="PauseButton"
+                               Margin="16,0,0,0"
+                               AutomationProperties.Name="{Binding PauseText}"
+                               Command="{Binding TogglePauseCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding PauseText}" />
+                            <TextBlock Margin="8,0,0,0"
+                                       Opacity="0.65"
+                                       Text="{Binding PauseKey}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PauseKey}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button x:Name="StopButton"
+                               Margin="8,0,0,0"
+                               AutomationProperties.Name="정지"
+                               Command="{Binding StopCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="정지" />
+                            <TextBlock Margin="8,0,0,0"
+                                       Opacity="0.65"
+                                       Text="{Binding StopKey}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StopKey}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:Button>
+                </StackPanel>
+                <ui:Button x:Name="SetStopKeyButton"
+                           Margin="16,0,0,0"
+                           Command="{Binding OpenHotKeyCommand}"
+                           Content="단축키 정하기"
+                           Visibility="{Binding NeedsStopKey, Converter={StaticResource Show}}" />
+                <ui:Button Margin="16,0,0,0"
+                           Appearance="Primary"
+                           Command="{Binding ResumeCommand}"
+                           Content="멈춘 작업부터 실행"
+                           Visibility="{Binding CanResume, Converter={StaticResource Show}}" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding IsEnded, Converter={StaticResource Show}}">
+                    <ui:Button Margin="8,0,0,0"
+                               Command="{Binding OpenLogCommand}"
+                               Content="로그 보기" />
+                    <ui:Button Margin="8,0,0,0"
+                               Appearance="Transparent"
+                               BorderThickness="0"
+                               Command="{Binding CloseResultCommand}"
+                               Content="닫기" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock AutomationProperties.LiveSetting="Polite"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Text="{Binding StatusTitle}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Margin="0,3,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding StatusText}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>
