@@ -4,7 +4,7 @@
 
 ## 배포 파일의 구성
 
-`scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI_v<원본 버전>-ko.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면을 가져오고 업데이트 프로그램(`BetterGI.update.exe`)은 뺀다. `스크립트_받기.cmd`를 함께 넣는다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
+`scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI_v<원본 버전>-ko.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면을 가져오고 업데이트 프로그램(`BetterGI.update.exe`)은 뺀다. `스크립트_받기.cmd`와 기본 그룹(`starter-groups/`)을 함께 넣는다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
 
 프로그램이 쓰지 않는 파일은 뺀다(약 77MB). 빼는 목록은 `scripts/upstream.ps1`의 `Remove-UnusedFiles`에 있고, 원본이 그 모델을 다시 쓰는지는 [원본 의존 검사](update-upstream.md#올리기)가 본다.
 
@@ -44,7 +44,7 @@ powershell -File scripts/make-package.ps1
 - **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다. ZIP의 `User/AutoFight` 기본 파일도 덮어쓴다.
 - **번역만 갱신:** `ko.extra.json` 하나를 `User\I18n\`에 덮어쓰고 BetterGI를 다시 시작한다.
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
-- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 어떤 스크립트를 어느 버전으로 받는지는 [스크립트 관리](scripts.md)가 정한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
+- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 이미 있는 스크립트는 건너뛴다. 작업 그룹이 하나도 없으면 [기본 그룹](guide.md#파티-만들기)을 만들고, 하나라도 있으면 그룹은 건드리지 않는다. 어떤 스크립트를 어느 버전으로 받는지는 [스크립트 관리](scripts.md)가 정한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
 
 ## 앱 아이콘
 

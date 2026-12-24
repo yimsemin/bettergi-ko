@@ -44,15 +44,22 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         [
             new("•", "원신은 1920×1080 창 모드, HDR 끄기, 키 설정 기본값으로 둡니다."),
             new("•", "실행 중에는 게임 창을 앞에 둡니다. PC를 같이 쓰려면 ‘분리 데스크톱’에서 실행합니다."),
-            new("•", "폐지런의 성유물 처리 방식은 保留(보관)로 둡니다. 다른 값은 성유물을 분해하거나 파괴합니다."),
+            new("•", "폐지런의 성유물 처리 방식은 ‘보관’으로 둡니다. 다른 값은 성유물을 분해하거나 파괴합니다."),
             new("•", "프로그램 업데이트는 설치하지 않습니다. 중국어 원본으로 바뀝니다."),
         ]),
-        new("첫 그룹 만들기", SymbolRegular.TaskListLtr24,
+        new("파티 만들기", SymbolRegular.People24,
         [
-            new("1", "홈에서 ‘새 그룹’을 만듭니다."),
-            new("2", "‘작업 추가’로 게임 언어 전환 → 파티 전환 → 하고 싶은 작업 → 게임 언어 전환 순서로 넣습니다."),
-            new("3", "작업의 ‘설정’에서 맨 앞 언어 전환은 간체 중국어, 맨 뒤는 한국어로 고르고, 파티 이름은 게임에 적힌 그대로 씁니다."),
-            new("4", "‘실행’을 누르고 처음 10분은 잘 움직이는지 지켜봅니다."),
+            new("•", "원신에서 쓸 그룹의 파티만 아래 이름 그대로 만듭니다."),
+            new("•", "오토토벌런(필드 토벌, 낚시): 1번 소년 체형, 4번 실드. 예: 카즈하, 콜롬비나, 린네아, 이네파"),
+            new("•", "오토광물런(광물 대량 채굴): 린네아나 노엘, 4번 실드. 예: 마비카, 콜롬비나, 린네아, 이네파"),
+            new("•", "오토폐지런(폐지런): 1번은 잘 안 죽는 캐릭터. 예: 데히야, 카즈하"),
+            new("•", "오토파밍(벌목): 아무 캐릭터나 됩니다. 소도구 ‘나무왕의 가호’를 장착합니다."),
+        ]),
+        new("첫 실행", SymbolRegular.TaskListLtr24,
+        [
+            new("1", "홈에서 그룹을 고르고 ‘실행’을 누릅니다. 처음 10분은 잘 움직이는지 지켜봅니다."),
+            new("2", "기본 그룹이 없으면 BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행합니다."),
+            new("3", "그룹을 직접 만들 때는 게임 언어 전환(간체 중국어) → 파티 전환 → 하고 싶은 작업 → 게임 언어 전환(한국어) 순서로 넣습니다."),
         ]),
         new("막혔을 때", SymbolRegular.QuestionCircle24,
         [
@@ -88,7 +95,7 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         [
             new("정지 키", stopKey.Length > 0 ? stopKey : "‘현재 스크립트/개별 작업 중지’에 키를 정하세요. 예: F10",
                 stopKey.Length > 0, "단축키", Home.OpenHotKeyCommand),
-            new("스크립트", scripts > 0 ? $"{scripts}개 받음" : "폐지런, 필드 토벌 같은 작업을 먼저 받으세요.",
+            new("스크립트", scripts > 0 ? $"{scripts}개 받음" : "프로그램 폴더의 ‘스크립트_받기.cmd’로 받으면 기본 그룹도 만들어집니다.",
                 scripts > 0, "스크립트 받기", OpenScriptRepoCommand),
             new("알림", sends ? "켜짐" : "선택 사항입니다. 디스코드 등으로 시작과 끝을 알립니다.",
                 sends ? true : null, "알림", Home.OpenNotificationCommand),

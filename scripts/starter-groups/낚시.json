@@ -1,0 +1,72 @@
+{
+  "index": 4,
+  "name": "낚시",
+  "config": {},
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토토벌런"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "提瓦特自动钓鱼（全流程+自选）",
+      "folderName": "AutoFishingTeyvat",
+      "jsScriptSettingsObject": {
+        "path_sort_material": "无(默认)",
+        "path_sort_area": [],
+        "path_sort_fish": [],
+        "path_sort_bait": [],
+        "block_gcm": false,
+        "block_fight": false,
+        "block_tsurumi": false,
+        "tsurumi_method": "1.打开背包替换[默认]（会顶替快捷更换列表的最后一项）",
+        "path_continue": "无(默认)",
+        "time_out_throw": "10",
+        "time_out_whole": "300",
+        "notification": true,
+        "auto_pick": false,
+        "auto_skip": false,
+        "fishing_cd": true,
+        "archive_force": "",
+        "route_stop_count": "0",
+        "time_kill_hour": "无",
+        "time_kill_minute": "无",
+        "path_select": "无(默认)",
+        "path_time": "全天(默认)"
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

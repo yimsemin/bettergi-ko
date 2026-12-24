@@ -1,0 +1,58 @@
+{
+  "index": 5,
+  "name": "벌목",
+  "config": {},
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토파밍"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "自动伐木-地图追踪版",
+      "folderName": "AutoWoodcutting-Pathing",
+      "jsScriptSettingsObject": {
+        "username": "default",
+        "woodInventory": false,
+        "woodInventoryNumber": "2000",
+        "targetInventoryNumber": "9999",
+        "woodsMultiCheckbox": [],
+        "numbers": "2000",
+        "theBoonOfTheElderTree": true
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

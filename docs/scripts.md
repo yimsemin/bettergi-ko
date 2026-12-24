@@ -9,7 +9,7 @@ BetterGI에서 쓰는 JS 스크립트를 추가·업데이트·번역할 때의 
 | 받은 것 | 폐지런, 필드 토벌처럼 스크립트 저장소([babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list))에서 구독해 받는다. 파일은 고치지 않고, 번역은 번역표로 한다. | 저장소(`Repos/`) |
 | 자체 제작 | 게임 언어 전환, 파티 전환, 디스코드 알림 보내기, 시각까지 대기 | `overlay/BetterGenshinImpact/User/JsScript/<폴더>` |
 
-무엇이 있고 어떻게 쓰는지는 [로드맵](roadmap.md#그룹에-넣는-작업)과 [사용 가이드](guide.md#다른-스크립트)에 있다.
+무엇이 있고 어떻게 쓰는지는 [로드맵](roadmap.md#그룹에-넣는-작업)과 [사용 가이드](guide.md#스크립트별-안내)에 있다.
 
 ## 기록은 한 곳에만 둔다
 
@@ -47,7 +47,8 @@ uv run --no-project scripts/ko-scripts.py status
    uv run --no-project scripts/ko-scripts.py pin
    ```
 
-6. 새 스크립트를 처음 넣었다면 사용 가이드, 로드맵, 검증 기록에 한 줄씩 더한다.
+6. `README.md`와 설정이 바뀌었는지 보고 [스크립트별 안내](guide.md#스크립트별-안내)를 고친다. 새 스크립트는 같은 다섯 항목을 모두 채우고(해당 없으면 `없음`), 로드맵과 검증 기록에도 한 줄씩 더한다.
+7. 설정 이름이나 선택지가 바뀌었으면 기본 그룹(`scripts/starter-groups/`)의 값도 고친다. 기본 그룹에는 제작자 기본값을 쓰고, 다르게 두는 값은 [스크립트별 안내](guide.md#스크립트별-안내)에 까닭이 있는 것만 둔다.
 
 ### 자체 제작 스크립트를 고칠 때
 
