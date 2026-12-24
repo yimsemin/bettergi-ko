@@ -46,6 +46,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 스크립트(프로그램에서 구독) | [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list), [CNB 미러](https://cnb.cool/bettergi/bettergi-scripts-list) | 프로그램은 받는 시점의 최신본을 쓴다. 우리가 채택한 버전은 [scripts-upstream.json](../scripts-upstream.json)에 기록한다([스크립트 관리](scripts.md)) |
 | 플러그인(OCR 등) 목록 | [babalae/bettergi-plugins](https://github.com/babalae/bettergi-plugins)의 `store` 브랜치, CNB 미러 | 고정 여부 확인 안 함 |
 | 리딤코드, 공지, 업데이트 확인 | `cnb.cool`, GitHub, `hui-config.oss-cn-hangzhou.aliyuncs.com`, `mirrorchyan.com` | 해당 없음 |
+| 캐릭터 생일([홈의 표시](guide.md#생일-편지를-한국어로-받기)) | [gi.yatta.moe](https://gi.yatta.moe) `/api/v2/kr/avatar`. 팬이 운영하는 비공식 사이트 | 일주일에 한 번 받아 `User/korean-birthdays.json`에 둔다. 캐시된 옛 목록을 피하려고 주소에 날짜를 붙인다 |
 | 지도 지점, 계정 기록 | 미호요 API | 해당 없음 |
 
 ## 확인한 스크립트 받기

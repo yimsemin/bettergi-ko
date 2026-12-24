@@ -79,6 +79,47 @@ Check("1:09까지는 바로, 1:10부터는 다음 날", Due(T(24, 1, 9)) == T(24
 Check("이미 처리했으면 되풀이하지 않는다", Due(T(24, 1, 5), T(24, 0, 50)) == T(25, 0, 50));
 Check("다음 날에는 다시 처리한다", Due(T(25, 0, 55), T(24, 0, 50)) == T(25, 0, 50));
 
+// '이번만 건너뛰기'
+static DateTime SkipDue(DateTime now, DateTime? handled = null) => BirthdayMailTime.NextStart(now, handled, new DateTime(2026, 12, 24));
+Check("건너뛴 날은 그다음 날로 넘긴다", SkipDue(T(23, 20, 0)) == T(25, 0, 50) && SkipDue(T(24, 0, 50)) == T(25, 0, 50));
+Check("건너뛴 날이 지나면 저절로 멈춘다", SkipDue(T(24, 1, 10)) == T(25, 0, 50) && SkipDue(T(25, 0, 55)) == T(25, 0, 50));
+Check("건너뛰지 않으면 그대로다", BirthdayMailTime.NextStart(T(23, 20, 0), null, null) == T(24, 0, 50));
+
+// 생일 목록과 홈에 보일 문구
+static long Unix(DateTime time) => new DateTimeOffset(time).ToUnixTimeSeconds();
+static string Avatars(params string[] items) => "{\"data\":{\"items\":{" + string.Join(",",
+    items.Concat(Enumerable.Repeat("{\"name\":\"나무\",\"birthday\":[6,1]}", 100)).Select((item, i) => $"\"{i}\":{item}")) + "}}}";
+var calendar = BirthdayCalendar.Parse(Avatars(
+    "{\"name\":\"여행자\",\"birthday\":[0,0]}",
+    "{\"name\":\"모름\"}",
+    "{\"name\":\"가\",\"birthday\":[12,24],\"release\":1601251200}",
+    "{\"name\":\"나\",\"birthday\":[12,29],\"release\":null}",
+    "{\"name\":\"나\",\"birthday\":[12,29]}",
+    "{\"name\":\"다\",\"birthday\":[12,29]}",
+    "{\"name\":\"윤\",\"birthday\":[2,29]}",
+    $"{{\"name\":\"아직\",\"birthday\":[12,26],\"release\":{Unix(new DateTime(2027, 3, 1))}}}"), T(23, 20, 0));
+string Notice(DateTime now, bool skipped = false) => BirthdayNotice.Create(calendar, now, skipped) is var n ? $"{n.Text}|{n.Button}" : "";
+Check("생일 전날 저녁", Notice(T(23, 20, 0)) == "오늘 밤 생일: 가|");
+Check("기다리는 중에는 그날 생일", Notice(T(24, 1, 5)) == "오늘 밤 생일: 가|");
+Check("지나면 다음 생일과 건너뛰기", Notice(T(24, 1, 10)) == "오늘 밤 생일 없음 · 다음: 12월 29일 나, 다|이번만 건너뛰기");
+Check("출시 전 캐릭터는 보이지 않는다", Notice(T(25, 20, 0)).Contains("다음: 12월 29일"));
+Check("일주일이 지나면 새로 받는다", !calendar.NeedsRefresh(T(29, 23, 0)) && calendar.NeedsRefresh(T(30, 0, 0)));
+Check("제때 받지 못한 목록은 받은 날을 보인다", !Notice(T(30, 20, 0)).Contains("받은 목록")
+                                        && Notice(T(31, 20, 0)).Contains("(12월 23일에 받은 목록)"));
+Check("건너뛰면 되돌리기", Notice(T(24, 20, 0), true) == "오늘 밤은 멈추지 않습니다|되돌리기");
+Check("건너뛴 날에 생일이 있으면 알린다", Notice(T(23, 20, 0), true) == "오늘 밤 생일: 가 · 멈추지 않습니다|되돌리기");
+Check("6주가 지난 목록은 쓰지 않는다", Notice(T(23, 20, 0).AddDays(42)).StartsWith("오늘 밤 생일 없음")
+                                && Notice(T(23, 20, 0).AddDays(43)) == "생일을 확인하지 못했습니다|");
+Check("목록이 없으면 건너뛰기를 권하지 않는다", BirthdayNotice.Create(null, T(23, 20, 0), false) == new BirthdayNotice("생일을 확인하지 못했습니다", ""));
+Check("해를 넘겨 다음 생일을 찾는다", calendar.NextAfter(new DateTime(2026, 12, 30))?.Date == new DateTime(2027, 2, 28));
+Check("윤년에는 2월 29일만", calendar.NamesOn(new DateTime(2028, 2, 29)).Count == 1 && calendar.NamesOn(new DateTime(2028, 2, 28)).Count == 0);
+static bool Rejects(string json)
+{
+    try { BirthdayCalendar.Parse(json, T(23, 20, 0)); return false; }
+    catch (FormatException) { return true; }
+}
+Check("형식이 바뀐 목록은 받지 않는다", Rejects("<html>") && Rejects("[]") && Rejects("{\"data\":{\"items\":{}}}") && Rejects("{\"data\":null}"));
+
 // 정한 시각에 멈추기: 실행 순서. 시계는 시험이 직접 움직인다.
 async Task<string> Run(DateTime start, Func<Action<DateTime>, CancellationToken, int, Task> item, bool canStop = true,
     Func<bool>? paused = null, Action? onStuck = null, Func<Task>? interrupt = null, CancellationToken ct = default)

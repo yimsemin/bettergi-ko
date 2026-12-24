@@ -77,7 +77,7 @@ public partial class ScriptService
             stopped => WaitForBirthdayMail(runtime, project, stopped, ct),
             // 실행하는 동안 설정을 켜거나 꺼도 바로 따른다.
             () => BirthdayMailConfig.Instance.Enabled
-                ? BirthdayMailTime.NextStart(DateTime.Now, _birthdayMailHandled)
+                ? BirthdayMailTime.NextStart(DateTime.Now, _birthdayMailHandled, BirthdayMailConfig.Instance.Skipped)
                 : DateTime.MaxValue,
             due => _birthdayMailHandled = due,
             canStop: !DoNotStop.Contains(project.FolderName),

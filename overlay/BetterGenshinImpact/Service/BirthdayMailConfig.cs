@@ -20,7 +20,7 @@ public sealed class BirthdayMailConfig : ObservableObject
     private DateTime _read;
     private Data _data = new();
 
-    private sealed record Data(bool Enabled = false, bool Notify = true);
+    private sealed record Data(bool Enabled = false, bool Notify = true, DateTime? Skipped = null);
 
     public bool Enabled
     {
@@ -33,6 +33,13 @@ public sealed class BirthdayMailConfig : ObservableObject
     {
         get => Current().Notify;
         set => Save(Current() with { Notify = value });
+    }
+
+    /// <summary>'이번만 건너뛰기'를 누른 날(편지가 오는 날짜). 그날이 지나면 저절로 효력이 없어진다.</summary>
+    public DateTime? Skipped
+    {
+        get => Current().Skipped;
+        set => Save(Current() with { Skipped = value });
     }
 
     /// <summary>파일이 바뀌었으면 화면에 알린다.</summary>

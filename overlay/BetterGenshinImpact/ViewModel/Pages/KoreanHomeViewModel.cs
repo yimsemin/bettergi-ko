@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using BetterGenshinImpact.Core.Config;
 using BetterGenshinImpact.Core.Script.Group;
+using BetterGenshinImpact.GameTask.KoreanGame;
 using BetterGenshinImpact.Service;
 using BetterGenshinImpact.Service.ChildSession;
 using BetterGenshinImpact.Service.Instance;
@@ -78,6 +79,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private bool _isMenuVisible;
 
     public BirthdayMailConfig BirthdayMail => BirthdayMailConfig.Instance;
+    [ObservableProperty] private string _birthdayText = "";
+    [ObservableProperty] private string _birthdayButton = "";
 
     /// <summary>분리 데스크톱 안에서 켠 BetterGI에서는 다시 열 수 없다.</summary>
     public bool IsChildSessionVisible { get; } = InstanceBootstrap.Current.Context.IsRoot;
@@ -144,7 +147,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         _refreshing = true;
         try
         {
-            BirthdayMail.Refresh();
+            RefreshBirthday();
             _tracker.Observe(_engine.IsBusy, _engine.IsPaused);
             _run = _tracker.Current;
             if (_run.Group != _followed)
@@ -168,6 +171,26 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         {
             _refreshing = false;
         }
+    }
+
+    private void RefreshBirthday()
+    {
+        BirthdayMail.Refresh();
+        var notice = BirthdayMail.Enabled
+            ? BirthdayNotice.Create(BirthdayCalendarStore.Get(), DateTime.Now, IsBirthdaySkipped)
+            : new BirthdayNotice("0시 50분에 멈추고 1시 10분까지 한국어로 기다린 뒤 이어 갑니다.", "");
+        (BirthdayText, BirthdayButton) = (notice.Text, notice.Button);
+    }
+
+    private static DateTime BirthdayNight => BirthdayMailTime.NextStart(DateTime.Now, null).Date;
+
+    private bool IsBirthdaySkipped => BirthdayMail.Skipped == BirthdayNight;
+
+    [RelayCommand]
+    private void ToggleBirthdaySkip()
+    {
+        BirthdayMail.Skipped = IsBirthdaySkipped ? null : BirthdayNight;
+        RefreshBirthday();
     }
 
     private void RefreshStatus()

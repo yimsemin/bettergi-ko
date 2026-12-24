@@ -15,4 +15,12 @@ public static class BirthdayMailTime
         var today = now.Date + Start;
         return now < now.Date + End && !(handled >= today) ? today : today.AddDays(1);
     }
+
+    /// <summary>NextStart 와 같되, 건너뛰기로 한 날이면 그다음 날로 넘긴다.</summary>
+    /// <param name="skipped">'이번만 건너뛰기'를 누른 날. 없으면 null</param>
+    public static DateTime NextStart(DateTime now, DateTime? handled, DateTime? skipped)
+    {
+        var next = NextStart(now, handled);
+        return next.Date == skipped?.Date ? next.AddDays(1) : next;
+    }
 }
