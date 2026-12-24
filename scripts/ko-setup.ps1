@@ -1,4 +1,4 @@
-﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. 다른 설정은 건드리지 않는다.
+﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. JS 알림 허용 여부는 저장된 값이 없을 때만 켠다. 다른 설정은 건드리지 않는다.
 # 이전 판에서 남은 업데이트 프로그램은 지우지 않고 이름을 바꿔 실행되지 않게 한다.
 # 배포 zip의 "한국어로_설정.cmd"가 실행한다.
 $ErrorActionPreference = 'Stop'
@@ -6,12 +6,8 @@ $config = Join-Path $PSScriptRoot 'User\config.json'
 $utf8 = New-Object Text.UTF8Encoding($false)
 $noticeOff = '999.0.0'
 
-# 문자열 값 하나만 바꾼다. 키가 없으면 지정한 객체의 첫 줄에 넣는다.
-function Set-JsonText([string]$json, [string]$key, [string]$value, [string]$parent) {
-    $pattern = [regex]('("' + $key + '"\s*:\s*)(?:"(?:[^"\\]|\\.)*"|null)')
-    if ($pattern.IsMatch($json)) { return $pattern.Replace($json, ('${1}"' + $value + '"'), 1) }
-
-    $entry = '"' + $key + '": "' + $value + '"'
+# 지정한 객체의 첫 줄에 항목을 넣는다. 객체가 없으면 만든다.
+function Add-JsonEntry([string]$json, [string]$entry, [string]$parent) {
     $open = if ($parent) { [regex]::Match($json, '"' + $parent + '"\s*:\s*\{') } else { [regex]::Match($json, '\{') }
     if (-not $open.Success) {
         $entry = '"' + $parent + '": { ' + $entry + ' }'
@@ -20,6 +16,13 @@ function Set-JsonText([string]$json, [string]$key, [string]$value, [string]$pare
     $at = $open.Index + $open.Length
     $comma = if ($json.Substring($at).TrimStart().StartsWith('}')) { '' } else { ',' }
     return $json.Insert($at, "`r`n  $entry$comma")
+}
+
+# 문자열 값 하나만 바꾼다. 키가 없으면 넣는다.
+function Set-JsonText([string]$json, [string]$key, [string]$value, [string]$parent) {
+    $pattern = [regex]('("' + $key + '"\s*:\s*)(?:"(?:[^"\\]|\\.)*"|null)')
+    if ($pattern.IsMatch($json)) { return $pattern.Replace($json, ('${1}"' + $value + '"'), 1) }
+    return Add-JsonEntry $json ('"' + $key + '": "' + $value + '"') $parent
 }
 
 try {
@@ -57,6 +60,9 @@ try {
     $after = Set-JsonText $after 'notShowNewVersionNoticeEndVersion' $noticeOff ''
     # 직접 바꾼 이름은 두고, 원본 기본값일 때만 바꾼다.
     $after = $after.Replace('"discordWebhookUsername": "BetterGI·更好的原神"', '"discordWebhookUsername": "BetterGI·Ko"')
+    # 저장된 값이 있으면 사용자가 끈 것일 수 있어 그대로 둔다.
+    $jsNotice = $after -notmatch '"jsNotificationEnabled"\s*:'
+    if ($jsNotice) { $after = Add-JsonEntry $after '"jsNotificationEnabled": true' 'notificationConfig' }
 
     if ($after -ceq $before) {
         '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
@@ -71,9 +77,10 @@ try {
     ''
     '- 화면 언어: 한국어'
     '- 업데이트 알림: 끔'
-    '- 디스코드 알림 이름: 원본 기본값이었다면 BetterGI·Ko'
     '  이유: 알림을 따라 업데이트하면 원본(중국어판)이 설치되어 한국어 화면이 사라질 수 있습니다.'
     '  새 버전은 한국어판 zip을 이 폴더에 덮어써 적용하세요.'
+    '- 디스코드 알림 이름: 원본 기본값이었다면 BetterGI·Ko'
+    if ($jsNotice) { '- JS 알림 허용 여부: 켬' }
     if ($exists) {
         ''
         '다른 설정은 그대로입니다. 바꾸기 전 설정은 User\config.json.bak에 있습니다.'

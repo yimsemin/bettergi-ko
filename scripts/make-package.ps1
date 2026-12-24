@@ -27,7 +27,7 @@ $app = $exe.DirectoryName
 # 이전에 실행해 생긴 개인 설정이 섞이지 않도록 매번 빈 폴더에 빌드한다.
 $publish = Join-Path $PWD 'dist\publish'
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
-Invoke-Checked '빌드' { dotnet publish "$source\BetterGenshinImpact\BetterGenshinImpact.csproj" -c Release -p:PublishProfile=FolderProfile "-p:Version=$version" -p:DebugType=none "-p:PublishDir=$publish\" -nologo -v:q -clp:ErrorsOnly }
+Invoke-Checked '빌드' { dotnet publish "$source\BetterGenshinImpact\BetterGenshinImpact.csproj" -c Release -p:PublishProfile=FolderProfile "-p:Version=$version" -p:DebugType=none "-p:SatelliteResourceLanguages=ko%3Bzh-Hans" "-p:PublishDir=$publish\" -nologo -v:q -clp:ErrorsOnly }
 # 원본 배포 과정과 같이 개발용 파일은 뺀다.
 Get-ChildItem $publish -Recurse -Include *.pdb, *.lib, *ffmpeg*.dll | Remove-Item -Force
 Copy-Item "$publish\*" $app -Recurse -Force
@@ -35,9 +35,10 @@ Copy-Item "$publish\*" $app -Recurse -Force
 New-Item -ItemType Directory -Force "$app\User\I18n" | Out-Null
 Copy-Item overlay\BetterGenshinImpact\User\I18n\*.json "$app\User\I18n" -Force
 Remove-Item $publish -Recurse -Force
+Remove-UnusedFiles $app
 
 # 설정 파일은 zip에 넣지 않는다. 이미 쓰는 폴더에 덮어써도 개인 설정이 유지되게 하기 위해서다.
-# 대신 한국어 화면과 업데이트 알림 끄기만 설정하는 cmd를 넣는다.
+# 대신 처음 한 번 실행할 설정 cmd를 넣는다.
 $config = Join-Path $app 'User\config.json'
 if (Test-Path $config) { Remove-Item $config -Force }
 Copy-Item "$PSScriptRoot\ko-setup.ps1" $app -Force
@@ -68,7 +69,7 @@ Copy-Item LICENSE $app -Force
 # GPL-3.0: 수정분 소스를 함께 담는다(원본 소스는 태그 주소로 안내한다).
 $mine = Join-Path $app '한국어판_소스'
 New-Item -ItemType Directory -Force $mine | Out-Null
-Copy-Item overlay, patches, scripts $mine -Recurse -Force
+Copy-Item overlay, patches, branding, scripts $mine -Recurse -Force
 Copy-Item upstream.json, scripts-upstream.json $mine -Force
 Get-ChildItem $mine -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 $notice = @(

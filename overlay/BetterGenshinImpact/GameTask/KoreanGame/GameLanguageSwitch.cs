@@ -36,6 +36,9 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
 
     private readonly ILogger<GameLanguageSwitch> _logger = App.GetLogger<GameLanguageSwitch>();
 
+    /// <summary>바꾸기 전의 게임 언어. 화면에서 읽지 못했으면 null</summary>
+    public string? PreviousLanguage { get; private set; }
+
     /// <param name="language">"간체 중국어"·"简体中文" 또는 "한국어"</param>
     /// <param name="closeGameOnFail">끝내 확인하지 못하면 게임도 끈다. 다른 언어인 채로 우편을 받지 않게 할 때 쓴다.</param>
     public async Task SwitchTo(string language, bool closeGameOnFail = false)
@@ -117,6 +120,7 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
             return "언어 설정 화면을 확인하지 못했습니다";
         }
 
+        PreviousLanguage ??= current!.Value.Name;
         if (current!.Value.Name == target && KoreanScreenRules.UiLanguageOf(currentTab!.Value) == target)
         {
             return "";

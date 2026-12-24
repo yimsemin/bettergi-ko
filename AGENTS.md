@@ -11,6 +11,7 @@
 |---|---|
 | `overlay/` | 원본에 더하는 파일. 원본과 같은 경로를 쓴다 |
 | `patches/` | 원본 파일의 수정분. [원본과의 차이](docs/update-upstream.md#원본과의-차이) |
+| `branding/` | 앱 아이콘 원본(`logo-source.png`)과 변환 스크립트 |
 | `scripts/` | 조립, 빌드, 포장, 번역 도구 |
 | `docs/` | 문서 |
 | `dist/`, `packages/`, `.cache/` | 결과물과 캐시(Git 제외) |

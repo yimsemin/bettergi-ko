@@ -1,8 +1,25 @@
 diff --git a/BetterGenshinImpact/App.xaml.cs b/BetterGenshinImpact/App.xaml.cs
-index bb38116c..0e012e01 100644
+index bb38116..d331e0a 100644
 --- a/BetterGenshinImpact/App.xaml.cs
 +++ b/BetterGenshinImpact/App.xaml.cs
-@@ -581,6 +581,7 @@ public partial class App : Application
+@@ -266,7 +266,7 @@ public partial class App : Application
+                 // 窗口、任务栏、Alt+Tab 与托盘共用同一份实例视觉身份。
+                 services.AddSingleton(_ => InstanceVisualIdentity.Create(
+                     instanceContext,
+-                    $"BetterGI · 更好的原神 · {Global.Version}{(RuntimeHelper.IsDebug ? " · Dev" : string.Empty)}"));
++                    "BetterGI - KO"));
+                 // 独立任务：启动时扫描主程序集中带 [SoloTaskInfo] 的任务类
+                 services.AddSingleton(_ => new SoloTaskRegistry([typeof(App).Assembly]));
+                 // 可插拔机制：扫描主程序集中的可插拔能力和内置实现，把每个可插拔能力接口注册为代理；
+@@ -308,6 +308,7 @@ public partial class App : Application
+ 
+                 // Views
+                 services.AddView<HomePage, HomePageViewModel>();
++                BetterGenshinImpact.Service.Ui.HomeServices.AddKoreanHome(services); // 한국어판: 홈 화면
+                 services.AddView<ScriptControlPage, ScriptControlViewModel>();
+                 services.AddView<TriggerSettingsPage, TriggerSettingsPageViewModel>();
+                 services.AddView<MacroSettingsPage, MacroSettingsPageViewModel>();
+@@ -581,6 +582,7 @@ public partial class App : Application
          // Wine 平台适配
          WinePlatformAddon.ApplyApplicationConfig();
          base.OnStartup(e);

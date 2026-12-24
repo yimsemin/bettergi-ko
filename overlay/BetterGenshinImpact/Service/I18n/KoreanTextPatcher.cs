@@ -81,7 +81,7 @@ public static class KoreanTextPatcher
             var visited = new HashSet<DependencyObject>();
             foreach (var window in Application.Current.Windows.OfType<Window>().ToList())
             {
-                if (window.IsVisible && window.GetType().Name != "MaskWindow")
+                if (window.IsVisible && window.WindowState != WindowState.Minimized && window.GetType().Name != "MaskWindow")
                 {
                     Patch(window, visited);
                 }

@@ -1,0 +1,19 @@
+<UserControl x:Class="BetterGenshinImpact.View.Pages.KoreanHomeBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:BetterGenshinImpact.View.Pages"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <!-- 한국어판: 원본 화면 위에 붙는 줄. 홈으로 돌아가는 단추와 실행 중일 때의 상태를 보인다. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Show" />
+    </UserControl.Resources>
+    <StackPanel Margin="16,4,16,8">
+        <ui:Button x:Name="HomeButton"
+                   HorizontalAlignment="Left"
+                   Command="{Binding GoHomeCommand}"
+                   Content="홈으로"
+                   Icon="{ui:SymbolIcon ArrowLeft24}" />
+        <local:KoreanHomeStatus Margin="0,8,0,0" Visibility="{Binding IsActive, Converter={StaticResource Show}}" />
+    </StackPanel>
+</UserControl>

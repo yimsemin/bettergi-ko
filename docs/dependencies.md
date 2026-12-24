@@ -31,7 +31,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 
 | 대상 | 내용 |
 |---|---|
-| Git 저장소 | 이 프로젝트의 파일(`overlay/`, `patches/`, `scripts/`, 문서, 고정 정보)만 있다. 위의 외부 소스와 데이터는 들어 있지 않다. |
+| Git 저장소 | 이 프로젝트의 파일(`overlay/`, `patches/`, `branding/`, `scripts/`, 문서, 고정 정보)만 있다. 위의 외부 소스와 데이터는 들어 있지 않다. |
 | 설치용 ZIP | 원본 배포본(지도·모델 데이터 포함)과 이 프로젝트의 수정분을 합친 것이다. 라이선스가 표시되지 않은 데이터를 담고 있다. |
 | GitHub 릴리스 | 파일을 올리면 그 파일이 공개된다. 저장소와 별개다. |
 
@@ -46,6 +46,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 스크립트(프로그램에서 구독) | [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list), [CNB 미러](https://cnb.cool/bettergi/bettergi-scripts-list) | 프로그램은 받는 시점의 최신본을 쓴다. 우리가 채택한 버전은 [scripts-upstream.json](../scripts-upstream.json)에 기록한다([스크립트 관리](scripts.md)) |
 | 플러그인(OCR 등) 목록 | [babalae/bettergi-plugins](https://github.com/babalae/bettergi-plugins)의 `store` 브랜치, CNB 미러 | 고정 여부 확인 안 함 |
 | 리딤코드, 공지, 업데이트 확인 | `cnb.cool`, GitHub, `hui-config.oss-cn-hangzhou.aliyuncs.com`, `mirrorchyan.com` | 해당 없음 |
+| 캐릭터 생일([홈의 표시](guide.md#생일-편지를-한국어로-받기)) | [gi.yatta.moe](https://gi.yatta.moe) `/api/v2/kr/avatar`. 팬이 운영하는 비공식 사이트 | 일주일에 한 번 받아 `User/korean-birthdays.json`에 둔다. 캐시된 옛 목록을 피하려고 주소에 날짜를 붙인다 |
 | 지도 지점, 계정 기록 | 미호요 API | 해당 없음 |
 
 ## 확인한 스크립트 받기
@@ -58,6 +59,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 |---|---|---|
 | 몬스터 이름 | [gi.yatta.moe](https://gi.yatta.moe) `/api/v2/{chs,kr}/monster` | `scripts/ko-monsters.py` |
 | 게임 용어 대응표(`.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
+| 이미지 변환 라이브러리 `Pillow`(실행할 때 `uv`가 받음, 버전 고정 안 함) | [pypi.org](https://pypi.org/project/pillow/) | `branding/make-logo.py` ([앱 아이콘](build.md#앱-아이콘)) |
 
 개발 PC에 필요한 것: Windows, PowerShell, Git, .NET 10 SDK, 로그인한 `gh`, `uv`, 인터넷.
 

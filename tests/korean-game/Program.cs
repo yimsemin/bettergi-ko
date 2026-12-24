@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BetterGenshinImpact.GameTask.KoreanGame;
+using BetterGenshinImpact.Service.Ui;
 using Rules = BetterGenshinImpact.GameTask.KoreanGame.KoreanScreenRules;
 
 var failed = 0;
@@ -68,16 +69,56 @@ Check("다른 모델의 읽은 글자 중 하나만 맞아도 된다", Party("�
 Check("빈 이름은 맞지 않는다", !Party("", "얼음여") && !Party("  ", ""));
 Check("영문·한자 이름", Party("Farm", "Farm") && Party("锄地", "锄地"));
 
-// 정한 시각에 멈추기: 다음에 멈출 때
+// 생일 편지: 다음에 멈출 때
 static DateTime T(int day, int hour, int minute) => new(2026, 12, day, hour, minute, 0);
-static DateTime Due(DateTime now, DateTime? handled = null) => ScheduledInterrupt.NextDue(now, new TimeSpan(0, 50, 0), handled);
+static DateTime Due(DateTime now, DateTime? handled = null) => BirthdayMailTime.NextStart(now, handled);
 Check("전날 저녁에 시작하면 다음 날 0:50", Due(T(23, 20, 0)) == T(24, 0, 50));
 Check("0:49에 시작하면 오늘 0:50", Due(T(24, 0, 49)) == T(24, 0, 50));
 Check("1:05에 시작하면 지난 0:50을 바로 처리", Due(T(24, 1, 5)) == T(24, 0, 50));
-Check("1:19까지는 바로, 1:20부터는 다음 날", Due(T(24, 1, 19)) == T(24, 0, 50) && Due(T(24, 1, 20)) == T(25, 0, 50));
-Check("이미 처리했으면 되풀이하지 않는다", Due(T(24, 1, 10), T(24, 0, 50)) == T(25, 0, 50));
+Check("1:09까지는 바로, 1:10부터는 다음 날", Due(T(24, 1, 9)) == T(24, 0, 50) && Due(T(24, 1, 10)) == T(25, 0, 50));
+Check("이미 처리했으면 되풀이하지 않는다", Due(T(24, 1, 5), T(24, 0, 50)) == T(25, 0, 50));
 Check("다음 날에는 다시 처리한다", Due(T(25, 0, 55), T(24, 0, 50)) == T(25, 0, 50));
-Check("자정 직전 시각은 자정을 넘겨도 바로 처리", ScheduledInterrupt.NextDue(T(24, 0, 10), new TimeSpan(23, 50, 0), null) == T(23, 23, 50));
+
+// '이번만 건너뛰기'
+static DateTime SkipDue(DateTime now, DateTime? handled = null) => BirthdayMailTime.NextStart(now, handled, new DateTime(2026, 12, 24));
+Check("건너뛴 날은 그다음 날로 넘긴다", SkipDue(T(23, 20, 0)) == T(25, 0, 50) && SkipDue(T(24, 0, 50)) == T(25, 0, 50));
+Check("건너뛴 날이 지나면 저절로 멈춘다", SkipDue(T(24, 1, 10)) == T(25, 0, 50) && SkipDue(T(25, 0, 55)) == T(25, 0, 50));
+Check("건너뛰지 않으면 그대로다", BirthdayMailTime.NextStart(T(23, 20, 0), null, null) == T(24, 0, 50));
+
+// 생일 목록과 홈에 보일 문구
+static long Unix(DateTime time) => new DateTimeOffset(time).ToUnixTimeSeconds();
+static string Avatars(params string[] items) => "{\"data\":{\"items\":{" + string.Join(",",
+    items.Concat(Enumerable.Repeat("{\"name\":\"나무\",\"birthday\":[6,1]}", 100)).Select((item, i) => $"\"{i}\":{item}")) + "}}}";
+var calendar = BirthdayCalendar.Parse(Avatars(
+    "{\"name\":\"여행자\",\"birthday\":[0,0]}",
+    "{\"name\":\"모름\"}",
+    "{\"name\":\"가\",\"birthday\":[12,24],\"release\":1601251200}",
+    "{\"name\":\"나\",\"birthday\":[12,29],\"release\":null}",
+    "{\"name\":\"나\",\"birthday\":[12,29]}",
+    "{\"name\":\"다\",\"birthday\":[12,29]}",
+    "{\"name\":\"윤\",\"birthday\":[2,29]}",
+    $"{{\"name\":\"아직\",\"birthday\":[12,26],\"release\":{Unix(new DateTime(2027, 3, 1))}}}"), T(23, 20, 0));
+string Notice(DateTime now, bool skipped = false) => BirthdayNotice.Create(calendar, now, skipped) is var n ? $"{n.Text}|{n.Button}" : "";
+Check("생일 전날 저녁", Notice(T(23, 20, 0)) == "오늘 밤 생일: 가|");
+Check("기다리는 중에는 그날 생일", Notice(T(24, 1, 5)) == "오늘 밤 생일: 가|");
+Check("지나면 다음 생일과 건너뛰기", Notice(T(24, 1, 10)) == "오늘 밤 생일 없음 · 다음: 12월 29일 나, 다|이번만 건너뛰기");
+Check("출시 전 캐릭터는 보이지 않는다", Notice(T(25, 20, 0)).Contains("다음: 12월 29일"));
+Check("일주일이 지나면 새로 받는다", !calendar.NeedsRefresh(T(29, 23, 0)) && calendar.NeedsRefresh(T(30, 0, 0)));
+Check("제때 받지 못한 목록은 받은 날을 보인다", !Notice(T(30, 20, 0)).Contains("받은 목록")
+                                        && Notice(T(31, 20, 0)).Contains("(12월 23일에 받은 목록)"));
+Check("건너뛰면 되돌리기", Notice(T(24, 20, 0), true) == "오늘 밤은 멈추지 않습니다|되돌리기");
+Check("건너뛴 날에 생일이 있으면 알린다", Notice(T(23, 20, 0), true) == "오늘 밤 생일: 가 · 멈추지 않습니다|되돌리기");
+Check("6주가 지난 목록은 쓰지 않는다", Notice(T(23, 20, 0).AddDays(42)).StartsWith("오늘 밤 생일 없음")
+                                && Notice(T(23, 20, 0).AddDays(43)) == "생일을 확인하지 못했습니다|");
+Check("목록이 없으면 건너뛰기를 권하지 않는다", BirthdayNotice.Create(null, T(23, 20, 0), false) == new BirthdayNotice("생일을 확인하지 못했습니다", ""));
+Check("해를 넘겨 다음 생일을 찾는다", calendar.NextAfter(new DateTime(2026, 12, 30))?.Date == new DateTime(2027, 2, 28));
+Check("윤년에는 2월 29일만", calendar.NamesOn(new DateTime(2028, 2, 29)).Count == 1 && calendar.NamesOn(new DateTime(2028, 2, 28)).Count == 0);
+static bool Rejects(string json)
+{
+    try { BirthdayCalendar.Parse(json, T(23, 20, 0)); return false; }
+    catch (FormatException) { return true; }
+}
+Check("형식이 바뀐 목록은 받지 않는다", Rejects("<html>") && Rejects("[]") && Rejects("{\"data\":{\"items\":{}}}") && Rejects("{\"data\":null}"));
 
 // 정한 시각에 멈추기: 실행 순서. 시계는 시험이 직접 움직인다.
 async Task<string> Run(DateTime start, Func<Action<DateTime>, CancellationToken, int, Task> item, bool canStop = true,
@@ -169,6 +210,7 @@ using (var user = new CancellationTokenSource())
 
 var pausedUntil = DateTime.MaxValue;
 var askedWhilePaused = false;
+var pausedNow = true;
 await Expect("일시정지 중에는 미루고 재개하면 실행", "작업 멈추고 그룹 작업 끝", Run(T(23, 20, 0), UntilDue, paused: () =>
 {
     if (!askedWhilePaused) pausedUntil = DateTime.Now.AddMilliseconds(50);
@@ -176,6 +218,14 @@ await Expect("일시정지 중에는 미루고 재개하면 실행", "작업 멈
     return DateTime.Now < pausedUntil;
 }));
 Check("일시정지를 확인했다", askedWhilePaused);
+await Expect("1시 10분을 넘겨 재개하면 멈추지 않는다", "작업 끝", Run(T(23, 20, 0), async (set, token, _) =>
+{
+    set(T(24, 0, 55));
+    await Task.Delay(50, token);
+    set(T(24, 1, 30));
+    pausedNow = false;
+    await Task.Delay(50, token);
+}, paused: () => pausedNow));
 
 var stuck = false;
 await Expect("멈추지 않는 작업은 알리고 기다린다", "작업 끝 멈추고 그룹 작업 끝", Run(T(23, 20, 0), async (set, _, run) =>
@@ -185,6 +235,73 @@ await Expect("멈추지 않는 작업은 알리고 기다린다", "작업 끝 �
     await Task.Delay(300);
 }, onStuck: () => stuck = true));
 Check("멈추지 않는다고 알렸다", stuck);
+
+// 본창에 보이는 분리 데스크톱의 실행 상태
+var childNow = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+var child = new ChildRunStatus(HomeRunPhase.Running, "가 실행 중", "나 · 작업 3/5", 0.4, childNow.AddMinutes(-84), childNow);
+ChildRunView? Seen(ChildRunStatus? status, int seconds, int closed = -60) => ChildRunView.Create(status,
+    childNow.AddSeconds(seconds), childNow.AddSeconds(closed), time => $"{(int)time.TotalMinutes}분 {time.Seconds}초");
+Check("진행 상황과 걸린 시간", Seen(child, 0) == new ChildRunView(HomeRunPhase.Running, "분리 데스크톱: 가 실행 중", "나 · 작업 3/5 · 84분 0초", 0.4));
+Check("새로 알리기 전에도 시간이 간다", Seen(child, 3)?.Text == "나 · 작업 3/5 · 84분 3초");
+Check("한동안 알리지 않으면 끊긴 것으로 본다", Seen(child, 30) is { IsActive: true }
+    && Seen(child, 31) is { IsActive: false, Phase: HomeRunPhase.Failed, Title: "분리 데스크톱: 연결이 끊겼습니다" });
+Check("끊겼다는 알림도 닫을 수 있다", Seen(child, 40, closed: 35) == null);
+Check("본창을 나중에 켜도 실행 중이면 보인다", Seen(child, 1, closed: 1) is { IsActive: true });
+var childEnded = child with { Phase = HomeRunPhase.Finished, Title = "가 완료", Text = "걸린 시간 1시간 24분" };
+Check("끝난 결과는 닫을 때까지 그대로 보인다", Seen(childEnded, 9999) is { IsActive: false, Text: "걸린 시간 1시간 24분" });
+Check("닫은 결과와 본창을 켜기 전의 결과는 보이지 않는다", Seen(childEnded, 5, closed: 0) == null);
+Check("실행한 것이 없으면 보이지 않는다", Seen(null, 0) == null && Seen(child with { Phase = HomeRunPhase.Idle }, 0) == null);
+Check("바뀌면 바로, 아니면 몇 초마다 알린다", child.ShouldReplace(null)
+    && !(child with { Updated = childNow.AddSeconds(4) }).ShouldReplace(child)
+    && (child with { Updated = childNow.AddSeconds(5) }).ShouldReplace(child)
+    && (child with { Text = "다" }).ShouldReplace(child)
+    && !(childEnded with { Updated = childNow.AddHours(1) }).ShouldReplace(childEnded));
+
+// 홈의 실행 상태
+var clock = new DateTime(2026, 1, 1, 12, 0, 0);
+var home = new HomeRunTracker(() => clock);
+home.Begin(["가", "나"]);
+Check("홈에서 시작하면 연결 중", home.Current is { Phase: HomeRunPhase.Connecting, Group: "가" });
+home.Observe(busy: false, paused: false);
+Check("연결 전에는 엔진이 비어 있어도 끝난 것으로 보지 않는다", home.Current.IsActive);
+home.ItemStarted("가", 2);
+clock = clock.AddMinutes(3);
+home.Observe(busy: true, paused: true);
+Check("단축키로 멈춘 것도 일시정지로 보인다", home.Current is { Phase: HomeRunPhase.Paused, Index: 2 });
+home.Observe(busy: true, paused: false);
+home.ItemFailed("가", 2);
+home.ItemStarted("나", 0);
+home.Complete(cancelled: false, error: null);
+clock = clock.AddMinutes(5);
+Check("오류가 난 작업을 남기고 끝난다", home.Current is { Phase: HomeRunPhase.Finished, Group: "나" } ended
+    && ended.Failed.SequenceEqual([("가", 2)]) && ended.Elapsed == TimeSpan.FromMinutes(3));
+home.Clear();
+Check("결과를 닫으면 대기", home.Current is { Phase: HomeRunPhase.Idle, Failed.Count: 0 });
+
+home.Observe(busy: true, paused: false);
+home.ItemStarted("다", 0);
+Check("다른 화면에서 시작한 실행도 보인다", home.Current is { Phase: HomeRunPhase.Running, Group: "다" });
+home.StopRequested();
+home.Observe(busy: false, paused: false);
+Check("다른 화면에서 시작해 정지한 실행", home.Current.Phase == HomeRunPhase.Stopped);
+home.Observe(busy: true, paused: false);
+home.Observe(busy: false, paused: false);
+Check("그룹이 아닌 작업은 결과를 남기지 않는다", home.Current.Phase == HomeRunPhase.Idle);
+
+home.Begin(["가"]);
+home.ItemStarted("가", 1);
+home.GroupStopped("이유");
+home.Complete(cancelled: false, error: null);
+Check("그룹이 스스로 멈추면 실패와 이유", home.Current is { Phase: HomeRunPhase.Failed, Message: "이유", Index: 1 });
+home.Begin(["가"]);
+home.Complete(cancelled: false, error: null);
+Check("한 작업도 시작하지 못하면 완료가 아니다", home.Current.Phase == HomeRunPhase.Failed);
+
+var shared = new object();
+HomeRunItem[] rows = [new("언어", "언어", new object()), new("파티", "파티", null), new("파티", "파티", null), new("언어", "언어", shared)];
+Check("같은 스크립트는 설정으로 구분", HomeRunTracker.FindIndex(rows, new("언어", "언어", shared), -1) == 3);
+Check("설정이 없으면 다음 자리", HomeRunTracker.FindIndex(rows, new("파티", "파티", null), 1) == 2);
+Check("그룹에 없는 작업", HomeRunTracker.FindIndex(rows, new("없음", "없음", null), 0) == -1);
 
 Console.WriteLine(failed == 0 ? "검사 통과" : $"검사 실패 {failed}건");
 return failed == 0 ? 0 : 1;
