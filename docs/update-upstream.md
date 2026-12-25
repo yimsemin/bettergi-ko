@@ -67,7 +67,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/PartySwitch.cs`, `PartyNameMatcher.cs`, `User/JsScript/PartySwitch/` | 한국어 이름으로 파티 전환. 원본의 파티 화면 판정(`Bv.IsInPartyViewUi`), `PartyBtnChooseView` 이미지, `ReturnMainUiTask`에 기댄다 | 선택 |
-| `overlay/BetterGenshinImpact/GameTask/KoreanGame/DailyRewards.cs`, `DailyRewardText.cs`, `User/JsScript/DailyRoutine/` | 매일 하는 일. 원본 `GameTask/Common/Job`의 작업을 직접 부르고, 돌려주는 중국어 결과를 비교한다. 빼면 이 작업을 쓸 수 없다 | 선택 |
+| `overlay/BetterGenshinImpact/GameTask/KoreanGame/DailyRewards.cs`, `DailyRewardText.cs`, `User/JsScript/`의 `CraftResin/`, `EncounterPoints/`, `GuildRewards/`, `BattlePass/`, `SereniteaPot/`, `ClaimMail/` | 보상 받기 작업. 원본 `GameTask/Common/Job`의 작업을 직접 부르고, 돌려주는 중국어 결과를 비교한다. 빼면 이 작업들을 쓸 수 없다 | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/SendNotification/` | 디스코드 알림 보내기. 원본의 `notification.send`에 기댄다 | 선택 |
 | `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.BirthdayMail.cs`, `Service/BirthdayMailConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기. 원본 수정은 한 줄이고, 설정은 `User/korean-birthday-mail.json`에 저장한다([점검](#생일-편지를-한국어로-받기-점검)) | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/WaitUntil/` | 정한 시각까지 대기 | 선택 |

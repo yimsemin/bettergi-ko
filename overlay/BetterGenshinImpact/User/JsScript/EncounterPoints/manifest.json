@@ -1,0 +1,12 @@
+{
+  "manifest_version": 1,
+  "name": "탐사 포인트",
+  "version": "1.0",
+  "description": "모험 지침서에서 쌓인 탐사 포인트를 받습니다. 간체 중국어 게임에서 돌립니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js"
+}

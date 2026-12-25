@@ -1,0 +1,12 @@
+{
+  "manifest_version": 1,
+  "name": "기행 보상",
+  "version": "1.0",
+  "description": "기행 보상을 받습니다. 직접 고르는 보상은 남깁니다. 간체 중국어 게임에서 돌립니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js"
+}

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 1,
+  "name": "농축 레진 합성",
+  "version": "1.0",
+  "description": "합성대에서 농축 레진을 만듭니다. 간체 중국어 게임에서 돌립니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js",
+  "settings_ui": "settings.json"
+}

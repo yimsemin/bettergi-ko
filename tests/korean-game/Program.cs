@@ -272,12 +272,11 @@ Check("켜져 있을 때만 일을 시킨다", childAlive.IsConnected(childNow.A
 var order = ChildRunCommand.Create(ChildRunAction.Stop, childNow);
 Check("오래된 일은 하지 않는다", !order.IsExpired(childNow.AddSeconds(10)) && order.IsExpired(childNow.AddSeconds(11)));
 
-// '매일 하는 일'의 결과와 홈에 보일 켠 항목
-Check("처음 값", DailyRewardText.Summary(null) == "폰타인 길드 · 기행 · 주전자");
-Check("우편만", DailyRewardText.Summary(new Dictionary<string, object?> { ["guild"] = false, ["partyName"] = "호감도", ["battlePass"] = false, ["mail"] = true, ["sereniteaPot"] = false }) == "우편");
-Check("모두 켬", DailyRewardText.Summary(new Dictionary<string, object?> { ["country"] = "수메르", ["partyName"] = " 호감도 ", ["craftCount"] = "5", ["mail"] = true })
-    == "파티 호감도 · 수메르 길드 · 농축 레진 5개 · 기행 · 우편 · 주전자");
-Check("모두 끔", DailyRewardText.Summary(new Dictionary<string, object?> { ["guild"] = false, ["craftCount"] = "합성 안 함", ["battlePass"] = false, ["sereniteaPot"] = false }) == "켠 항목이 없습니다");
+// 보상 받기 작업의 결과와 홈에 보일 설정
+Check("길드 처음 값", DailyRewardText.Summary("GuildRewards", null) == "폰타인 길드");
+Check("길드 파티", DailyRewardText.Summary("GuildRewards", new Dictionary<string, object?> { ["partyName"] = " 호감도 ", ["country"] = "수메르" }) == "파티 호감도 · 수메르 길드");
+Check("합성은 길 있는 나라에서", DailyRewardText.Summary("CraftResin", new Dictionary<string, object?> { ["country"] = "수메르", ["craftCount"] = "5" }) == "폰타인에서 5개");
+Check("설정 없는 작업", DailyRewardText.Summary("BattlePass", null) == "");
 Check("만들 것이 없으면 실패가 아니다", DailyRewardText.Crafted(0).Contains("만들지 않음") && DailyRewardText.Crafted(2) == "2개" && DailyRewardText.Crafted(null) == "");
 Check("원본의 결과", DailyRewardText.Result("没有邮件奖励。") == "받을 것 없음" && DailyRewardText.Result("?") == "" && DailyRewardText.IsMissed("已打开邮件页，但未找到全部领取按钮。"));
 

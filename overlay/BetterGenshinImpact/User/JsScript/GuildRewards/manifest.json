@@ -1,0 +1,13 @@
+{
+  "manifest_version": 1,
+  "name": "일일 의뢰 보상과 탐사 파견",
+  "version": "1.0",
+  "description": "캐서린에게 일일 의뢰 보상을 받고 탐사 파견을 다시 보냅니다. 호감도를 받을 파티로 먼저 바꿀 수 있습니다. 간체 중국어 게임에서 돌립니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js",
+  "settings_ui": "settings.json"
+}

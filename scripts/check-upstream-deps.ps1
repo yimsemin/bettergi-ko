@@ -64,12 +64,12 @@ foreach ($image in 'logo.png', 'logo.ico') {
     Test-Name (Test-Path "$app\Resources\Images\$image") "앱 아이콘의 위치가 바뀌었습니다: Resources\Images\$image"
 }
 
-# '매일 하는 일'은 원본이 돌려주는 중국어 결과를 그대로 비교한다.
+# 보상 받기 작업은 원본이 돌려주는 중국어 결과를 그대로 비교한다.
 $jobs = (Get-ChildItem "$app\GameTask\Common\Job" -Filter *.cs | ForEach-Object { Read-Text $_.FullName }) -join "`n"
 $results = [regex]::Matches((Read-Text "$overlay\GameTask\KoreanGame\DailyRewardText.cs"), '"([^"]*\p{IsCJKUnifiedIdeographs}[^"]*)"') |
     ForEach-Object { $_.Groups[1].Value }
 foreach ($result in $results) {
-    Test-Name ($jobs.Contains("`"$result`"")) "매일 하는 일의 결과 문구가 원본에 없습니다: $result (GameTask\Common\Job)"
+    Test-Name ($jobs.Contains("`"$result`"")) "보상 받기의 결과 문구가 원본에 없습니다: $result (GameTask\Common\Job)"
 }
 
 # 홈의 남은 시간은 스크립트 로그를 원본 형식 이름으로 골라 읽는다.

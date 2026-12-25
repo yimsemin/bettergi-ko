@@ -68,9 +68,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private bool _childShown;
     private ChildRunCommand? _sent;
     [ObservableProperty] private bool _isChildConnected;
-    [ObservableProperty] private bool _runInChild = true;
-    [ObservableProperty] private bool _isChildOn;
-    [ObservableProperty] private string _runInChildText = "";
 
     // 분리 데스크톱: 본창이 시킨 일의 결과
     private ChildRunReply? _reply;
@@ -345,14 +342,13 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     private bool IsChildActive => IsChildConnected && _child is { IsActive: true };
 
-    private bool UsesChild => IsChildConnected && RunInChild;
+    // 분리 데스크톱이 켜져 있으면 실행은 그 안에서만 한다. 안의 BetterGI를 찾지 못해도 이 화면의 게임에서 돌리지 않는다.
+    private bool ChildOwnsRun => IsChildSessionVisible && (IsChildConnected || _childSession.HasActiveChildSession());
 
     // 그룹과 작업 줄에 표시할 실행
     private HomeRunSnapshot Shown => _childShown && IsChildConnected && _child is { } child
         ? new HomeRunSnapshot(child.Phase, child.Queue, child.Group, child.Index, null, [], "", TimeSpan.Zero)
         : _run;
-
-    partial void OnRunInChildChanged(bool value) => Refresh();
 
     private void RefreshChild()
     {
@@ -360,8 +356,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var now = DateTime.UtcNow;
         _child = ChildRunStore.Read();
         IsChildConnected = _child?.IsConnected(now) == true;
-        IsChildOn = IsChildConnected || _childSession.ChildSessionId != null;
-        RunInChildText = IsChildConnected ? "분리 데스크톱에서 실행" : "분리 데스크톱에서 실행 (연결 안 됨)";
         if (_sent == null) return;
         if (_child?.Reply is { } reply && reply.Id == _sent.Id)
         {
@@ -466,7 +460,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         _picked.RemoveAll(name => FindGroup(name) == null);
         HasNoGroups = groups.Count == 0;
         var shown = Shown;
-        var busy = _run.IsActive || UsesChild && IsChildActive;
+        var busy = _run.IsActive || IsChildActive;
         CanPick = !busy && groups.Count > 1;
         if (busy) IsPicking = false;
         CanReorder = !busy && !IsPicking;
@@ -570,14 +564,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     private Task RunAsync(IReadOnlyList<ScriptGroup> groups, ScriptGroupProject? from = null)
     {
-        // 분리 데스크톱이 켜져 있는데 그 안의 BetterGI를 찾지 못하면, 쓰고 있는 화면에서 게임이 돌지 않게 멈춘다.
-        if (IsChildSessionVisible && RunInChild && !IsChildConnected && _childSession.HasActiveChildSession())
-        {
-            ShowToast("분리 데스크톱의 BetterGI가 꺼져 있어 실행하지 않았습니다. 그 창에서 켜 주세요. 이 화면에서 돌리려면 ‘분리 데스크톱에서 실행’을 끄세요.");
-            return Task.CompletedTask;
-        }
-
-        if (!UsesChild || groups.Count == 0) return RunHereAsync(groups, from);
+        if (!ChildOwnsRun || groups.Count == 0) return RunHereAsync(groups, from);
+        if (!IsChildConnected) return RefuseHere();
         if (_run.IsActive || IsChildActive)
         {
             ShowToast("이미 실행 중인 작업이 있습니다.");
@@ -586,6 +574,12 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
         Send(ChildRunAction.Run, groups.Select(group => group.Name).ToArray(), from == null ? -1 : groups[0].Projects.IndexOf(from));
         CancelPick();
+        return Task.CompletedTask;
+    }
+
+    private Task RefuseHere()
+    {
+        ShowToast("분리 데스크톱의 BetterGI가 꺼져 있어 실행하지 않았습니다. 그 창에서 켜 주세요.");
         return Task.CompletedTask;
     }
 
@@ -624,6 +618,9 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             Send(ChildRunAction.Resume);
             return Task.CompletedTask;
         }
+
+        // 분리 데스크톱을 열기 전에 이 화면에서 멈춘 작업도 이어서 돌리지 않는다.
+        if (ChildOwnsRun) return RefuseHere();
 
         var rest = _run.Queue.SkipWhile(name => name != _run.Group).Select(FindGroup).OfType<ScriptGroup>().ToList();
         return RunHereAsync(rest, StoppedItem);

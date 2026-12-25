@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
-/// <summary>한국어판: '매일 하는 일'의 결과와 켠 항목을 짧은 한국어로 적는다.</summary>
+/// <summary>한국어판: 보상 받기 작업의 결과와 설정을 짧은 한국어로 적는다.</summary>
 public static class DailyRewardText
 {
     // 원본이 돌려주는 결과. 바뀌면 scripts/check-upstream-deps.ps1 이 알린다.
@@ -31,25 +31,24 @@ public static class DailyRewardText
         _ => $"{count}개",
     };
 
-    /// <summary>홈의 작업 이름 아래에 보일 켠 항목. 설정을 열지 않았으면 처음 값으로 본다.</summary>
-    public static string Summary(IDictionary<string, object?>? settings)
+    /// <summary>홈의 작업 이름 아래에 보일 설정. 설정을 열지 않았으면 처음 값으로 본다.</summary>
+    public static string Summary(string folder, IDictionary<string, object?>? settings)
     {
         string Get(string key, string initial) => settings != null && settings.TryGetValue(key, out var value) && value != null
             ? value.ToString()!.Trim()
             : initial;
-        bool IsOn(string key, bool initial) => Get(key, initial.ToString()).ToLowerInvariant() == "true";
 
-        var parts = new List<string>();
-        if (IsOn("guild", true))
+        var country = Get("country", "폰타인");
+        switch (folder)
         {
-            if (Get("partyName", "") is { Length: > 0 } party) parts.Add($"파티 {party}");
-            parts.Add($"{Get("country", "폰타인")} 길드");
+            case "GuildRewards":
+                return Get("partyName", "") is { Length: > 0 } party ? $"파티 {party} · {country} 길드" : $"{country} 길드";
+            case "CraftResin":
+                // 합성대로 가는 길이 없는 나라는 스크립트가 폰타인으로 바꾼다.
+                var bench = country is "수메르" or "노드크라이" ? "폰타인" : country;
+                return $"{bench}에서 {Get("craftCount", "1")}개";
+            default:
+                return "";
         }
-
-        if (int.TryParse(Get("craftCount", ""), out var count) && count > 0) parts.Add($"농축 레진 {count}개");
-        if (IsOn("battlePass", true)) parts.Add("기행");
-        if (IsOn("mail", false)) parts.Add("우편");
-        if (IsOn("sereniteaPot", true)) parts.Add("주전자");
-        return parts.Count > 0 ? string.Join(" · ", parts) : "켠 항목이 없습니다";
     }
 }
