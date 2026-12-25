@@ -160,13 +160,6 @@
                                            Command="{Binding CancelPickCommand}"
                                            Content="취소" />
                             </StackPanel>
-                            <CheckBox x:Name="RunInChildCheck"
-                                      MinWidth="0"
-                                      Margin="0,8,0,0"
-                                      Content="{Binding RunInChildText}"
-                                      IsChecked="{Binding RunInChild, Mode=TwoWay}"
-                                      ToolTip="끄면 이 화면의 게임에서 실행합니다"
-                                      Visibility="{Binding IsChildOn, Converter={StaticResource Show}}" />
                         </StackPanel>
                     </Border>
                     <Grid>
@@ -506,59 +499,71 @@
                 Margin="0,12,0,0"
                 Padding="16,8"
                 Style="{StaticResource Card}">
-            <DockPanel>
-                <ui:SymbolIcon Margin="0,0,12,0" DockPanel.Dock="Left" FontSize="20" Symbol="Mail24" />
-                <ui:ToggleSwitch x:Name="BirthdayMailSwitch"
-                                 MinWidth="0"
-                                 Margin="16,0,0,0"
-                                 VerticalAlignment="Center"
-                                 AutomationProperties.Name="생일 편지를 한국어로 받기"
-                                 DockPanel.Dock="Right"
-                                 IsChecked="{Binding BirthdayMail.Enabled, Mode=TwoWay}" />
-                <CheckBox x:Name="BirthdayMailNotify"
-                          MinWidth="0"
-                          Margin="16,0,0,0"
-                          VerticalAlignment="Center"
-                          Content="알림 보내기"
-                          DockPanel.Dock="Right"
-                          IsChecked="{Binding BirthdayMail.Notify, Mode=TwoWay}"
-                          ToolTip="기다리기 시작할 때와 이어 갈 때 ‘알림’에서 정한 곳으로 보냅니다"
-                          Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}" />
-                <ui:Button x:Name="BirthdaySkipButton"
-                           Margin="16,0,0,0"
-                           VerticalAlignment="Center"
-                           Command="{Binding ToggleBirthdaySkipCommand}"
-                           Content="{Binding BirthdayButton}"
-                           DockPanel.Dock="Right">
-                    <ui:Button.Style>
-                        <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding BirthdayButton}" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ui:Button.Style>
-                </ui:Button>
-                <ui:Button x:Name="PlayerBirthdayButton"
-                           Margin="16,0,0,0"
-                           VerticalAlignment="Center"
-                           Command="{Binding SetPlayerBirthdayCommand}"
-                           Content="{Binding PlayerBirthdayText}"
-                           DockPanel.Dock="Right"
-                           ToolTip="넣어 두면 플레이어 생일도 ‘오늘 밤 생일’에 보입니다"
-                           Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}" />
-                <StackPanel VerticalAlignment="Center"
-                            Background="Transparent"
-                            ToolTip="0시 50분에 멈추고 1시 10분까지 한국어로 기다린 뒤 이어 갑니다.">
-                    <TextBlock Text="생일 편지를 한국어로 받기" TextWrapping="Wrap" />
-                    <TextBlock x:Name="BirthdayMailText"
-                               Style="{StaticResource Sub}"
-                               Text="{Binding BirthdayText}"
-                               TextTrimming="None"
-                               TextWrapping="Wrap" />
-                </StackPanel>
-            </DockPanel>
+            <!-- 설명은 단추에 밀려 두 줄이 되지 않도록 아래 줄 전체를 쓴다. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ui:SymbolIcon Grid.RowSpan="2" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="20" Symbol="Mail24" />
+                <DockPanel Grid.Column="1" MinHeight="32">
+                    <ui:ToggleSwitch x:Name="BirthdayMailSwitch"
+                                     MinWidth="0"
+                                     Margin="16,0,0,0"
+                                     VerticalAlignment="Center"
+                                     AutomationProperties.Name="생일 편지를 한국어로 받기"
+                                     DockPanel.Dock="Right"
+                                     IsChecked="{Binding BirthdayMail.Enabled, Mode=TwoWay}" />
+                    <CheckBox x:Name="BirthdayMailNotify"
+                              MinWidth="0"
+                              Margin="16,0,0,0"
+                              VerticalAlignment="Center"
+                              Content="알림"
+                              DockPanel.Dock="Right"
+                              IsChecked="{Binding BirthdayMail.Notify, Mode=TwoWay}"
+                              ToolTip="기다리기 시작할 때와 이어 갈 때 ‘알림’에서 정한 곳으로 보냅니다"
+                              Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}" />
+                    <ui:Button x:Name="BirthdaySkipButton"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               Command="{Binding ToggleBirthdaySkipCommand}"
+                               Content="{Binding BirthdayButton}"
+                               DockPanel.Dock="Right">
+                        <ui:Button.Style>
+                            <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BirthdayButton}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+                    <ui:Button x:Name="PlayerBirthdayButton"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               Command="{Binding SetPlayerBirthdayCommand}"
+                               Content="{Binding PlayerBirthdayText}"
+                               DockPanel.Dock="Right"
+                               ToolTip="넣어 두면 플레이어 생일도 ‘오늘 밤 생일’에 보입니다"
+                               Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}" />
+                    <TextBlock VerticalAlignment="Center"
+                               Text="생일 편지를 한국어로 받기"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="0시 50분에 멈추고 1시 10분까지 한국어로 기다린 뒤 이어 갑니다." />
+                </DockPanel>
+                <TextBlock x:Name="BirthdayMailText"
+                           Grid.Row="1"
+                           Grid.Column="1"
+                           Style="{StaticResource Sub}"
+                           Text="{Binding BirthdayText}"
+                           TextTrimming="None"
+                           TextWrapping="Wrap" />
+            </Grid>
         </Border>
 
         <!-- 아래: 가끔 여는 화면 -->

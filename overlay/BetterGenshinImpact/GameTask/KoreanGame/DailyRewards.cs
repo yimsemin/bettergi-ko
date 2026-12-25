@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
 /// <summary>
-/// 한국어판: '매일 하는 일' 스크립트가 dailyRewards 로 부른다. genshin 으로 부르면 버려지는 원본의 결과를 한국어로 돌려준다.
+/// 한국어판: 보상 받기 스크립트가 dailyRewards 로 부른다. genshin 으로 부르면 버려지는 원본의 결과를 한국어로 돌려준다.
 /// 실패하면 한국어 이유로 예외를 던진다.
 /// </summary>
 public class DailyRewards(GameRuntime runtime, AllConfig config, CancellationToken ct)

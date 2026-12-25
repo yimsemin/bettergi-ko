@@ -127,7 +127,7 @@ public static partial class HomeText
 
         if (item.Status != "Enabled") return "꺼짐 · 건너뜁니다";
         var parts = new List<string>();
-        if (item.FolderName == "DailyRoutine") parts.Add(DailyRewardText.Summary(item.JsScriptSettingsObject));
+        if (DailyRewardText.Summary(item.FolderName, item.JsScriptSettingsObject) is { Length: > 0 } summary) parts.Add(summary);
         if (Helpers.TryGetValue(item.FolderName, out var key)
             && item.JsScriptSettingsObject is IDictionary<string, object?> settings
             && settings.TryGetValue(key, out var value) && value?.ToString() is { Length: > 0 } text)
