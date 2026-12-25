@@ -1,0 +1,72 @@
+diff --git a/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs b/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
+index b4b5e49..cdc4d45 100644
+--- a/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
++++ b/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
+@@ -402,7 +402,7 @@ public sealed class ChildSessionService : IDisposable
+                 expectedSessionId is { } targetSessionId
+                     ? ChildSessionNativeMethods.TerminateChildSession(targetSessionId)
+                     : ChildSessionNativeMethods.TerminateChildSession());
+-            _desktopWindow?.Hide();
++            CloseDesktopWindow(); // 한국어판: 숨기지 않고 닫아 작업 표시줄에 창이 남지 않게 한다
+             RefreshState(terminatedSessionId is null
+                 ? "当前没有桌面分身会话，桌面分身窗口已隐藏"
+                 : $"桌面分身会话 {terminatedSessionId.Value} 已注销，桌面分身窗口已隐藏");
+@@ -519,6 +519,23 @@ public sealed class ChildSessionService : IDisposable
+         RefreshState(operationMessage);
+     }
+ 
++    // 한국어판: 창을 닫고 버린다. 다음에 열 때 새로 만든다.
++    private void CloseDesktopWindow()
++    {
++        if (_desktopWindow is not { } window)
++        {
++            return;
++        }
++
++        window.IsVisibleChanged -= OnDesktopWindowVisibilityChanged;
++        window.RdpHost.ConnectionFailed -= OnRdpConnectionFailed;
++        window.RdpHost.LoginCompleted -= OnRdpLoginCompleted;
++        _desktopWindow = null;
++        window.AllowClose = true;
++        // 창의 닫기 처리 안에서 불려도 되도록 다음 차례에 닫는다.
++        window.Dispatcher.BeginInvoke(new Action(window.Close));
++    }
++
+     private ChildSessionWindow EnsureDesktopWindow()
+     {
+         if (_desktopWindow is not null)
+diff --git a/BetterGenshinImpact/View/Windows/ChildSessionWindow.xaml.cs b/BetterGenshinImpact/View/Windows/ChildSessionWindow.xaml.cs
+index 202f7ec..cc22578 100644
+--- a/BetterGenshinImpact/View/Windows/ChildSessionWindow.xaml.cs
++++ b/BetterGenshinImpact/View/Windows/ChildSessionWindow.xaml.cs
+@@ -75,6 +75,7 @@ public partial class ChildSessionWindow : FluentWindow
+     {
+         RdpFormsHost.Child = null;
+         RdpHost.Dispose();
++        _viewModel.Detach(); // 한국어판: 닫은 창이 서비스 알림을 계속 받지 않게 한다
+         base.OnClosed(e);
+     }
+ 
+diff --git a/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs b/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs
+index 19ecb8b..8dace5f 100644
+--- a/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs
++++ b/BetterGenshinImpact/ViewModel/Windows/ChildSessionWindowViewModel.cs
+@@ -205,6 +205,18 @@ public partial class ChildSessionWindowViewModel : ViewModel
+         _childSessionService.SmallWindowPosition = value;
+     }
+ 
++    // 한국어판: 창을 닫으면 구독을 푼다. 창을 열 때마다 새 ViewModel이 생긴다.
++    public void Detach()
++    {
++        _notificationTimer.Stop();
++        _notificationTimer.Tick -= OnNotificationTimerTick;
++        _childSessionService.StateChanged -= OnChildSessionStateChanged;
++        _childSessionService.ConnectionFailed -= OnChildSessionConnectionFailed;
++        _childSessionService.SystemShortcutsReconnectCompleted -=
++            OnSystemShortcutsReconnectCompleted;
++        _childSessionService.AudioReconnectCompleted -= OnAudioReconnectCompleted;
++    }
++
+     public async Task LogoffAndHideAsync()
+     {
+         if (IsSessionClosing)

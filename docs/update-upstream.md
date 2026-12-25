@@ -63,6 +63,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs` | 알림 본문과 테스트 알림 번역 두 줄(`KoreanTextPatcher.TranslateNotification`) | 선택 |
 | `patches/korean-ui.patch` · `Service/Notification/NotificationConfig.cs` | 디스코드 알림 기본 이름 한 줄(`BetterGI·Ko`) | 선택 |
 | `patches/korean-ui.patch` · `Service/ChildSession/`, `View/Controls/ChildSession/`, `ViewModel/Windows/ChildSessionWindowViewModel.cs` | Windows가 그리는 분리 데스크톱 창의 문구 번역 | 선택 |
+| `patches/korean-window.patch` · `Service/ChildSession/ChildSessionService.cs`, `View/Windows/ChildSessionWindow.xaml.cs`, `ViewModel/Windows/ChildSessionWindowViewModel.cs` | 분리 데스크톱을 로그오프하면 창을 숨기지 않고 닫는다([알려진 문제](roadmap.md#알려진-문제)). 빼면 원본처럼 창을 숨긴다 | 선택 |
 | `patches/korean-game.patch` · `Core/Script/EngineExtend.cs` | 스크립트에 `gameLanguageSwitch`, `partySwitch`, `dailyRewards` 등록 | 필수 |
 | `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
