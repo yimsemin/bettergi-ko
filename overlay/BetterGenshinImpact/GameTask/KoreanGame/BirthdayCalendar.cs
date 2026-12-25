@@ -81,16 +81,16 @@ public sealed record BirthdayCalendar(DateTime Fetched, IReadOnlyList<CharacterB
 /// <param name="Button">단추 이름. 없으면 빈 문자열</param>
 public sealed record BirthdayNotice(string Text, string Button)
 {
-    public static BirthdayNotice Create(BirthdayCalendar? calendar, DateTime now, bool skipped)
+    /// <param name="player">사용자가 넣은 플레이어 생일. 넣지 않았으면 null</param>
+    public static BirthdayNotice Create(BirthdayCalendar? calendar, DateTime now, bool skipped, CharacterBirthday? player = null)
     {
         const string undo = "되돌리기";
         var night = BirthdayMailTime.NextStart(now, null).Date;
-        if (calendar == null || !calendar.IsUsable(now))
-        {
-            return skipped ? new("오늘 밤은 멈추지 않습니다", undo) : new("생일을 확인하지 못했습니다", "");
-        }
+        var known = calendar?.IsUsable(now) == true;
+        if (!known) calendar = new BirthdayCalendar(now, []);
+        if (player != null) calendar = calendar! with { Characters = [.. calendar.Characters, player] };
 
-        var names = calendar.NamesOn(night);
+        var names = calendar!.NamesOn(night);
         // 건너뛰기로 한 뒤에 받은 새 목록에 생일이 있을 수 있다.
         if (names.Count > 0)
         {
@@ -99,6 +99,7 @@ public sealed record BirthdayNotice(string Text, string Button)
         }
 
         if (skipped) return new("오늘 밤은 멈추지 않습니다", undo);
+        if (!known) return new("생일을 확인하지 못했습니다", "");
         var text = "오늘 밤 생일 없음";
         if (calendar.NextAfter(night) is { } next) text += $" · 다음: {next.Date:M월 d일} {string.Join(", ", next.Names)}";
         // 제때 새로 받지 못한 목록

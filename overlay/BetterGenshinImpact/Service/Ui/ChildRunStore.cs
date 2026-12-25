@@ -6,24 +6,26 @@ using Newtonsoft.Json;
 namespace BetterGenshinImpact.Service.Ui;
 
 /// <summary>
-/// 한국어판: 분리 데스크톱의 실행 상태를 두 창이 함께 쓰는 User 폴더의 파일로 전한다.
-/// 분리 데스크톱의 BetterGI가 쓰고 본창이 읽는다. 화면 스레드에서만 부른다.
+/// 한국어판: 분리 데스크톱의 실행 상태와 본창이 시키는 일을 두 창이 함께 쓰는 User 폴더의 파일로 전한다.
+/// 상태는 분리 데스크톱의 BetterGI가 쓰고 본창이 읽으며, 시키는 일은 그 반대다. 화면 스레드에서만 부른다.
 /// </summary>
 public static class ChildRunStore
 {
     private static string FilePath => Global.Absolute(@"User\korean-child-run.json");
 
+    private static string CommandPath => Global.Absolute(@"User\korean-child-command.json");
+
     private static ChildRunStatus? _status;
     private static DateTime _read;
+    private static Guid _taken;
 
     public static void Write(ChildRunStatus status)
     {
         if (!status.ShouldReplace(_status)) return;
+        status = status.Following(_status);
         try
         {
-            var temporary = FilePath + ".tmp";
-            File.WriteAllText(temporary, JsonConvert.SerializeObject(status));
-            File.Move(temporary, FilePath, true);
+            Replace(FilePath, status);
             _status = status;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -47,5 +49,39 @@ public static class ChildRunStore
         }
 
         return _status;
+    }
+
+    /// <summary>쓰지 못하면 IOException 이나 UnauthorizedAccessException 을 던진다.</summary>
+    public static void Send(ChildRunCommand command) => Replace(CommandPath, command);
+
+    /// <summary>아직 하지 않은 일을 꺼낸다. 오래된 것은 버린다.</summary>
+    public static ChildRunCommand? Take(DateTime now)
+    {
+        try
+        {
+            if (!File.Exists(CommandPath)) return null;
+            var command = JsonConvert.DeserializeObject<ChildRunCommand>(File.ReadAllText(CommandPath));
+            // 지우지 못해도 같은 일을 두 번 하지 않는다.
+            var isNew = command != null && command.Id != _taken && !command.IsExpired(now);
+            if (command != null) _taken = command.Id;
+            File.Delete(CommandPath);
+            return isNew ? command : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // 쓰는 중이면 다음에 다시 읽는다.
+            return null;
+        }
+    }
+
+    private static void Replace(string path, object value)
+    {
+        var temporary = path + ".tmp";
+        File.WriteAllText(temporary, JsonConvert.SerializeObject(value));
+        File.Move(temporary, path, true);
     }
 }

@@ -2,12 +2,13 @@ diff --git a/BetterGenshinImpact/Core/Script/EngineExtend.cs b/BetterGenshinImpa
 index 92843c9..949e392 100644
 --- a/BetterGenshinImpact/Core/Script/EngineExtend.cs
 +++ b/BetterGenshinImpact/Core/Script/EngineExtend.cs
-@@ -127,6 +127,8 @@ public class EngineExtend
+@@ -127,6 +127,9 @@ public class EngineExtend
          engine.AddHostObject("keyMouseScript", new KeyMouseScript(runtime, workDir, ct));
          engine.AddHostObject("pathingScript", new AutoPathingScript(runtime, allConfig, workDir, config, ct, repositoryResources));
          engine.AddHostObject("genshin", new Dependence.Genshin(runtime, allConfig, ct, screenshots));
 +        engine.AddHostObject("gameLanguageSwitch", new GameTask.KoreanGame.GameLanguageSwitch(runtime, ct)); // 한국어판: 확인하는 게임 언어 전환
 +        engine.AddHostObject("partySwitch", new GameTask.KoreanGame.PartySwitch(runtime, ct)); // 한국어판: 한국어 이름으로 파티 전환
++        engine.AddHostObject("dailyRewards", new GameTask.KoreanGame.DailyRewards(runtime, allConfig, ct)); // 한국어판: 매일 하는 일
          engine.AddHostObject("characterDevelopmentTask", new CharacterDevelopmentTask(runtime, ct));
          engine.AddHostObject("log", new Log());
          engine.AddHostObject("file", new LimitedFile(workDir)); // 限制文件访问

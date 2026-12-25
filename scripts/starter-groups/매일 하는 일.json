@@ -1,0 +1,64 @@
+{
+  "index": 6,
+  "name": "매일 하는 일",
+  "config": {},
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "매일 하는 일",
+      "folderName": "DailyRoutine",
+      "jsScriptSettingsObject": {
+        "guild": true,
+        "country": "폰타인",
+        "partyName": "",
+        "craftCount": "합성 안 함",
+        "battlePass": true,
+        "mail": false,
+        "sereniteaPot": true
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "매일 하는 일",
+      "folderName": "DailyRoutine",
+      "jsScriptSettingsObject": {
+        "guild": false,
+        "country": "폰타인",
+        "partyName": "",
+        "craftCount": "합성 안 함",
+        "battlePass": false,
+        "mail": true,
+        "sereniteaPot": false
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

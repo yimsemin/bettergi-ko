@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using BetterGenshinImpact.Core.Config;
 using BetterGenshinImpact.Core.Script.Group;
+using BetterGenshinImpact.GameTask.AutoFight;
+using BetterGenshinImpact.GameTask.KoreanGame;
 using BetterGenshinImpact.Service.I18n;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Wpf.Ui.Controls;
@@ -75,6 +77,18 @@ public static partial class HomeText
         ["WaitUntil"] = "until",
     };
 
+    public const string Off = "끔";
+
+    // 전투가 있는 스크립트. 지도 경로(Pathing) 작업에도 전투가 있을 수 있다.
+    private static readonly string[] Fighters = ["AutoHoeingOneDragon", "AbundantOre", "AAA-Artifacts-Bulk-Supply", "AutoFishingTeyvat"];
+
+    /// <summary>그룹의 전투에 쓰이는 설정. 전투가 없거나 그룹 설정을 쓰지 않으면 null</summary>
+    public static AutoFightConfig? FightConfig(ScriptGroup? group) =>
+        group?.Config.PathingConfig is { Enabled: true, AutoFightEnabled: true, JsScriptUseEnabled: true } config
+        && group.Projects.Any(item => item.Type == "Pathing" || Fighters.Contains(item.FolderName))
+            ? config.AutoFightConfig
+            : null;
+
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
 
     public static SymbolRegular Icon(ScriptGroupProject item) => item.FolderName switch
@@ -113,6 +127,7 @@ public static partial class HomeText
 
         if (item.Status != "Enabled") return "꺼짐 · 건너뜁니다";
         var parts = new List<string>();
+        if (item.FolderName == "DailyRoutine") parts.Add(DailyRewardText.Summary(item.JsScriptSettingsObject));
         if (Helpers.TryGetValue(item.FolderName, out var key)
             && item.JsScriptSettingsObject is IDictionary<string, object?> settings
             && settings.TryGetValue(key, out var value) && value?.ToString() is { Length: > 0 } text)
@@ -134,6 +149,9 @@ public static partial class HomeText
     public static string Duration(TimeSpan time) => time.TotalHours >= 1
         ? $"{(int)time.TotalHours}시간 {time.Minutes}분"
         : $"{time.Minutes}분 {time.Seconds}초";
+
+    /// <summary>남은 시간과 헷갈리지 않게 적은 걸린 시간</summary>
+    public static string Passed(TimeSpan time) => $"{Duration(time)} 지남";
 
     [GeneratedRegex(@"\s*[(（][^()（）]*[\u4E00-\u9FFF][^()（）]*[)）]\s*$")]
     private static partial Regex ChineseSuffix();

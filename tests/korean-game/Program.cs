@@ -111,6 +111,12 @@ Check("건너뛴 날에 생일이 있으면 알린다", Notice(T(23, 20, 0), tru
 Check("6주가 지난 목록은 쓰지 않는다", Notice(T(23, 20, 0).AddDays(42)).StartsWith("오늘 밤 생일 없음")
                                 && Notice(T(23, 20, 0).AddDays(43)) == "생일을 확인하지 못했습니다|");
 Check("목록이 없으면 건너뛰기를 권하지 않는다", BirthdayNotice.Create(null, T(23, 20, 0), false) == new BirthdayNotice("생일을 확인하지 못했습니다", ""));
+var player = new CharacterBirthday("플레이어", 12, 26, null);
+Check("플레이어 생일도 알리고 건너뛰기를 권하지 않는다", BirthdayNotice.Create(calendar, T(25, 20, 0), false, player) == new BirthdayNotice("오늘 밤 생일: 플레이어", "")
+    && BirthdayNotice.Create(calendar, T(24, 20, 0), false, player).Text == "오늘 밤 생일 없음 · 다음: 12월 26일 플레이어");
+Check("목록이 없어도 플레이어 생일은 안다", BirthdayNotice.Create(null, T(25, 20, 0), false, player).Text == "오늘 밤 생일: 플레이어"
+    && BirthdayNotice.Create(null, T(23, 20, 0), false, player) == new BirthdayNotice("생일을 확인하지 못했습니다", "")
+    && BirthdayNotice.Create(null, T(23, 20, 0), true, player).Button == "되돌리기");
 Check("해를 넘겨 다음 생일을 찾는다", calendar.NextAfter(new DateTime(2026, 12, 30))?.Date == new DateTime(2027, 2, 28));
 Check("윤년에는 2월 29일만", calendar.NamesOn(new DateTime(2028, 2, 29)).Count == 1 && calendar.NamesOn(new DateTime(2028, 2, 28)).Count == 0);
 static bool Rejects(string json)
@@ -255,7 +261,39 @@ Check("바뀌면 바로, 아니면 몇 초마다 알린다", child.ShouldReplace
     && !(child with { Updated = childNow.AddSeconds(4) }).ShouldReplace(child)
     && (child with { Updated = childNow.AddSeconds(5) }).ShouldReplace(child)
     && (child with { Text = "다" }).ShouldReplace(child)
-    && !(childEnded with { Updated = childNow.AddHours(1) }).ShouldReplace(childEnded));
+    && (childEnded with { Updated = childNow.AddSeconds(5) }).ShouldReplace(childEnded)
+    && (child with { Index = 3 }).ShouldReplace(child) && (child with { Queue = ["가"] }).ShouldReplace(child));
+var childAlive = (childEnded with { Updated = childNow.AddHours(1), Changed = childNow.AddHours(1) }).Following(childEnded);
+Check("끝난 뒤 계속 알려도 닫은 결과는 다시 나타나지 않는다", Seen(childAlive, 3600, closed: 5) == null
+    && Seen(childAlive, 3600, closed: -5) is { Phase: HomeRunPhase.Finished });
+Check("새 결과는 닫은 뒤에도 보인다", Seen((childEnded with { Text = "새 결과", Updated = childNow.AddMinutes(2), Changed = childNow.AddMinutes(2) })
+    .Following(childEnded), 120, closed: 5) is { Text: "새 결과" });
+Check("켜져 있을 때만 일을 시킨다", childAlive.IsConnected(childNow.AddHours(1)) && !childEnded.IsConnected(childNow.AddSeconds(31)));
+var order = ChildRunCommand.Create(ChildRunAction.Stop, childNow);
+Check("오래된 일은 하지 않는다", !order.IsExpired(childNow.AddSeconds(10)) && order.IsExpired(childNow.AddSeconds(11)));
+
+// '매일 하는 일'의 결과와 홈에 보일 켠 항목
+Check("처음 값", DailyRewardText.Summary(null) == "폰타인 길드 · 기행 · 주전자");
+Check("우편만", DailyRewardText.Summary(new Dictionary<string, object?> { ["guild"] = false, ["partyName"] = "호감도", ["battlePass"] = false, ["mail"] = true, ["sereniteaPot"] = false }) == "우편");
+Check("모두 켬", DailyRewardText.Summary(new Dictionary<string, object?> { ["country"] = "수메르", ["partyName"] = " 호감도 ", ["craftCount"] = "5", ["mail"] = true })
+    == "파티 호감도 · 수메르 길드 · 농축 레진 5개 · 기행 · 우편 · 주전자");
+Check("모두 끔", DailyRewardText.Summary(new Dictionary<string, object?> { ["guild"] = false, ["craftCount"] = "합성 안 함", ["battlePass"] = false, ["sereniteaPot"] = false }) == "켠 항목이 없습니다");
+Check("만들 것이 없으면 실패가 아니다", DailyRewardText.Crafted(0).Contains("만들지 않음") && DailyRewardText.Crafted(2) == "2개" && DailyRewardText.Crafted(null) == "");
+Check("원본의 결과", DailyRewardText.Result("没有邮件奖励。") == "받을 것 없음" && DailyRewardText.Result("?") == "" && DailyRewardText.IsMissed("已打开邮件页，但未找到全部领取按钮。"));
+
+// 스크립트가 로그에 남긴 진행 상황. 앞의 둘은 실제 로그의 형식이다.
+Check("필드 토벌의 남은 시간", RunProgress.Parse("当前进度：第 1 组第 7/40 个  H003至冬曙光车站.json已完成，该组预计剩余: 0 时 37 分 55 秒")
+    == new RunProgress(7, 40, new TimeSpan(0, 37, 55)));
+Check("폐지런의 경로 수", RunProgress.Parse("当前进度：429须弥-花海锋刃林泽3.json为assets/ArtifactsPath/普通98点2号线/执行第12/33个") == new RunProgress(12, 33, null));
+Check("남은 시간을 못 구하면 경로 수만", RunProgress.Parse("当前进度：第 1 组第 1/40 个  가.json已完成，该组预计剩余: NaN 时 NaN 分 NaN 秒") == new RunProgress(1, 40, null)
+    && RunProgress.Parse("当前进度：第 1 组第 1/40 个  가.json已完成，该组预计剩余: Infinity 时 0 分 0 秒") == new RunProgress(1, 40, null));
+Check("다른 로그와 한 개짜리 묶음은 무시", RunProgress.Parse("开始处理第 1 组第 7/40 个가.json") == null
+    && RunProgress.Parse("当前进度：가.json为나第1/1个") == null && RunProgress.Parse("当前进度：120/480个") == null);
+var seven = new RunProgress(7, 40, new TimeSpan(0, 37, 55));
+Check("진행 상황 문구", seven.ToText(T(25, 13, 0), T(25, 13, 38), false) == "경로 7/40 · 이 작업 약 38분 남음(13:38쯤)"
+    && seven.ToText(T(25, 13, 0), T(25, 14, 5), true) == "경로 7/40 · 이 작업 약 1시간 5분 남음"
+    && seven.ToText(T(25, 13, 0), T(25, 12, 50), false) == "경로 7/40 · 이 작업 곧 끝남"
+    && seven.ToText(T(25, 13, 0), null, false) == "경로 7/40");
 
 // 홈의 실행 상태
 var clock = new DateTime(2026, 1, 1, 12, 0, 0);
@@ -289,7 +327,26 @@ home.Observe(busy: false, paused: false);
 Check("그룹이 아닌 작업은 결과를 남기지 않는다", home.Current.Phase == HomeRunPhase.Idle);
 
 home.Begin(["가"]);
+home.ItemStarted("가", 0);
+Check("알리기 전에는 진행 정도가 없다", home.Current is { Progress: "", Fraction: null });
+clock = clock.AddMinutes(10);
+home.ReportProgress(new RunProgress(1, 4, TimeSpan.FromMinutes(30)));
+Check("걸린 시간과 남은 시간으로 진행 정도를 센다", home.Current is { Fraction: 0.25 });
+clock = clock.AddMinutes(10);
+Check("다시 알리기 전에도 나아간다", home.Current is { Fraction: 0.5 } half && half.Progress.Contains("약 20분 남음("));
+home.Observe(busy: true, paused: true);
+clock = clock.AddMinutes(60);
+Check("일시정지하는 동안에는 그대로다", home.Current is { Fraction: 0.5 } held && held.Progress.EndsWith("약 20분 남음"));
+home.Observe(busy: true, paused: false);
+clock = clock.AddMinutes(10);
+Check("재개하면 멈춘 만큼 늦어진다", home.Current is { Fraction: 0.75 } resumed && resumed.Progress.Contains("약 10분 남음("));
+home.SetInterlude("편지");
+Check("끼워 넣은 일을 하면 지운다", home.Current is { Progress: "", Fraction: null });
+home.SetInterlude(null);
+home.ReportProgress(new RunProgress(2, 4, null));
+Check("남은 시간을 모르면 경로 수만", home.Current is { Progress: "경로 2/4", Fraction: null });
 home.ItemStarted("가", 1);
+Check("다음 작업으로 가면 지운다", home.Current is { Progress: "", Fraction: null });
 home.GroupStopped("이유");
 home.Complete(cancelled: false, error: null);
 Check("그룹이 스스로 멈추면 실패와 이유", home.Current is { Phase: HomeRunPhase.Failed, Message: "이유", Index: 1 });

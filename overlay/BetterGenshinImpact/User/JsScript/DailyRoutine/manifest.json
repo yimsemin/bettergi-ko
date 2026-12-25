@@ -1,0 +1,9 @@
+{
+  "manifest_version": 1,
+  "name": "매일 하는 일",
+  "version": "1.0",
+  "description": "호감도 파티로 바꾼 뒤 모험가 길드 보상, 탐사 파견, 농축 레진 합성, 기행, 우편, 속세의 주전자 보상을 차례로 처리합니다. 한 단계가 실패해도 다음으로 넘어가고 끝에 알립니다. 간체 중국어 게임에서 돌립니다. 한국어판 전용입니다.",
+  "authors": [{ "name": "BetterGI 한국어판" }],
+  "settings_ui": "settings.json",
+  "main": "main.js"
+}

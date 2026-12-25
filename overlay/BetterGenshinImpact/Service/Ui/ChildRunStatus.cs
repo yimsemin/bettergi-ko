@@ -1,14 +1,26 @@
 using System;
+using System.Linq;
 
 namespace BetterGenshinImpact.Service.Ui;
 
 /// <summary>한국어판: 분리 데스크톱의 BetterGI가 본창에 알려 주는 실행 상태. 시각은 모두 UTC다.</summary>
 /// <param name="Title">홈의 상태 상자 제목</param>
 /// <param name="Text">상태 상자 설명. 실행 중이면 걸린 시간은 뺀다.</param>
-/// <param name="Updated">마지막으로 알린 시각</param>
+/// <param name="Updated">마지막으로 알린 시각. 실행하지 않을 때도 켜져 있으면 계속 알린다.</param>
 public sealed record ChildRunStatus(HomeRunPhase Phase, string Title, string Text, double Progress, DateTime Started, DateTime Updated)
 {
-    // 실행 중에는 달라진 것이 없어도 알려서 살아 있음을 보인다.
+    /// <summary>시각을 뺀 내용이 마지막으로 바뀐 때</summary>
+    public DateTime Changed { get; init; } = Updated;
+
+    public string[] Queue { get; init; } = [];
+    public string Group { get; init; } = "";
+    public int Index { get; init; } = -1;
+    public bool CanResume { get; init; }
+
+    /// <summary>본창이 마지막으로 시킨 일의 결과</summary>
+    public ChildRunReply? Reply { get; init; }
+
+    // 달라진 것이 없어도 알려서 살아 있음을 보인다.
     private static readonly TimeSpan Heartbeat = TimeSpan.FromSeconds(5);
 
     // 화면이 잠깐 멈추거나 절전에서 깨어난 것을 끊긴 것으로 보지 않도록 넉넉히 둔다.
@@ -16,12 +28,22 @@ public sealed record ChildRunStatus(HomeRunPhase Phase, string Title, string Tex
 
     public bool IsActive => Phase is HomeRunPhase.Connecting or HomeRunPhase.Running or HomeRunPhase.Paused;
 
-    public bool IsLost(DateTime now) => IsActive && (now - Updated).Duration() > LostAfter;
+    /// <summary>분리 데스크톱의 BetterGI가 켜져 있어 일을 시킬 수 있는가</summary>
+    public bool IsConnected(DateTime now) => (now - Updated).Duration() <= LostAfter;
+
+    public bool IsLost(DateTime now) => IsActive && !IsConnected(now);
+
+    private bool IsSame(ChildRunStatus other) =>
+        (Phase, Title, Text, Progress, Group, Index, CanResume, Reply)
+        == (other.Phase, other.Title, other.Text, other.Progress, other.Group, other.Index, other.CanResume, other.Reply)
+        && Queue.SequenceEqual(other.Queue);
+
+    /// <summary>내용이 그대로면 바뀐 때를 이어받는다.</summary>
+    public ChildRunStatus Following(ChildRunStatus? last) => last != null && IsSame(last) ? this with { Changed = last.Changed } : this;
 
     /// <summary>앞서 알린 것에 이어 다시 알려야 하는가</summary>
     public bool ShouldReplace(ChildRunStatus? last) =>
-        last == null || (Phase, Title, Text, Progress) != (last.Phase, last.Title, last.Text, last.Progress)
-                     || IsActive && (Updated - last.Updated).Duration() >= Heartbeat;
+        last == null || !IsSame(last) || (Updated - last.Updated).Duration() >= Heartbeat;
 }
 
 /// <summary>한국어판: 본창의 홈에 보일 분리 데스크톱의 실행 상태</summary>
@@ -40,7 +62,7 @@ public sealed record ChildRunView(HomeRunPhase Phase, string Title, string Text,
     {
         if (status == null || status.Phase == HomeRunPhase.Idle) return null;
         var lost = status.IsLost(now);
-        if ((lost || !status.IsActive) && status.Updated <= closed) return null;
+        if (lost ? status.Updated <= closed : !status.IsActive && status.Changed <= closed) return null;
         if (lost)
         {
             return new(HomeRunPhase.Failed, $"{Name}: 연결이 끊겼습니다",

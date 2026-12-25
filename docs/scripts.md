@@ -7,7 +7,7 @@ BetterGI에서 쓰는 JS 스크립트를 추가·업데이트·번역할 때의 
 | 종류 | 설명 | 원본(기준)이 있는 곳 |
 |---|---|---|
 | 받은 것 | 폐지런, 필드 토벌처럼 스크립트 저장소([babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list))에서 구독해 받는다. 파일은 고치지 않고, 번역은 번역표로 한다. | 저장소(`Repos/`) |
-| 자체 제작 | 게임 언어 전환, 파티 전환, 디스코드 알림 보내기, 시각까지 대기 | `overlay/BetterGenshinImpact/User/JsScript/<폴더>` |
+| 자체 제작 | 게임 언어 전환, 파티 전환, 디스코드 알림 보내기, 시각까지 대기, 매일 하는 일 | `overlay/BetterGenshinImpact/User/JsScript/<폴더>` |
 
 무엇이 있고 어떻게 쓰는지는 [로드맵](roadmap.md#그룹에-넣는-작업)과 [사용 가이드](guide.md#스크립트별-안내)에 있다.
 

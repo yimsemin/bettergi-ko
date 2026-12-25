@@ -4,7 +4,8 @@
   "config": {
     "pathingConfig": {
       "autoFightConfig": {
-        "pickDropsAfterFightEnabled": false,
+        "pickDropsAfterFightEnabled": true,
+        "pickDropsAfterFightSeconds": 10,
         "guardianAvatar": "4"
       }
     }

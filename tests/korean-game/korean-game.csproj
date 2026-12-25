@@ -14,5 +14,8 @@
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\BirthdayCalendar.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\HomeRunTracker.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\ChildRunStatus.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\ChildRunCommand.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\RunProgress.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\DailyRewardText.cs" />
   </ItemGroup>
 </Project>
