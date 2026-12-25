@@ -1,0 +1,61 @@
+{
+  "index": 3,
+  "name": "폐지런",
+  "config": {},
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토폐지런"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "AAA狗粮批发",
+      "folderName": "AAA-Artifacts-Bulk-Supply",
+      "jsScriptSettingsObject": {
+        "artifactPartyName": "",
+        "setTimeMode": "不调节时间",
+        "minIntervalTime": "1",
+        "maxWaitingTime": "0",
+        "decomposeMode": "保留",
+        "keep4Star": true,
+        "accountName": "默认账户",
+        "TMthreshold": "0.9",
+        "findFInterval": "100",
+        "pickup_Mode": "模板匹配拾取"
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

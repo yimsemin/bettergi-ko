@@ -1,0 +1,64 @@
+{
+  "index": 2,
+  "name": "광물 대량 채굴",
+  "config": {
+    "pathingConfig": {
+      "autoFightConfig": {
+        "pickDropsAfterFightEnabled": false,
+        "guardianAvatar": "4"
+      }
+    }
+  },
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토광물런"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "矿产资源批发",
+      "folderName": "AbundantOre",
+      "jsScriptSettingsObject": {
+        "target_amount": "480",
+        "fight_option": "只跳过与精英怪战斗的路线",
+        "exclude_regions": ["须弥"],
+        "exclude_ore_types": [],
+        "route_optimization": "根据运行记录优化",
+        "curiosity_factor": "0"
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

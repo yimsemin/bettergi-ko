@@ -37,14 +37,26 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
 
     private readonly ILogger<PartySwitch> _logger = App.GetLogger<PartySwitch>();
 
+    /// <summary>파티를 바꾸고, 못 바꾸면 설정 그룹을 멈춘다.</summary>
     /// <param name="partyName">파티 화면에 적힌 파티 이름. 한글·한자·영문 모두 된다.</param>
     public async Task SwitchTo(string partyName)
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        var reason = await TrySwitchTo(partyName);
+        if (reason.Length > 0)
+        {
+            Fail(partyName ?? "", reason);
+        }
+    }
+
+    /// <summary>파티를 바꾸고, 못 바꿔도 멈추지 않는다. 성공하면 빈 문자열, 아니면 이유를 돌려준다.</summary>
+    public async Task<string> TrySwitchTo(string partyName)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
         var target = Normalize(partyName ?? "");
         if (target.Length == 0)
         {
-            Fail(partyName ?? "", "파티 이름이 비어 있습니다");
+            return "파티 이름이 비어 있습니다";
         }
 
         var reason = "";
@@ -59,17 +71,9 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
             _logger.LogDebug(e, "파티 전환 중 예외");
         }
 
-        if (reason.Length == 0)
-        {
-            return;
-        }
-
-        if (seen.Count > 0)
-        {
-            reason += $" (읽은 이름: {string.Join(", ", seen)})";
-        }
-
-        Fail(partyName!, reason);
+        return reason.Length > 0 && seen.Count > 0
+            ? $"{reason} (읽은 이름: {string.Join(", ", seen)})"
+            : reason;
     }
 
     // 성공하면 빈 문자열, 아니면 이유를 돌려준다.

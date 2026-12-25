@@ -64,6 +64,19 @@ foreach ($image in 'logo.png', 'logo.ico') {
     Test-Name (Test-Path "$app\Resources\Images\$image") "앱 아이콘의 위치가 바뀌었습니다: Resources\Images\$image"
 }
 
+# '매일 하는 일'은 원본이 돌려주는 중국어 결과를 그대로 비교한다.
+$jobs = (Get-ChildItem "$app\GameTask\Common\Job" -Filter *.cs | ForEach-Object { Read-Text $_.FullName }) -join "`n"
+$results = [regex]::Matches((Read-Text "$overlay\GameTask\KoreanGame\DailyRewardText.cs"), '"([^"]*\p{IsCJKUnifiedIdeographs}[^"]*)"') |
+    ForEach-Object { $_.Groups[1].Value }
+foreach ($result in $results) {
+    Test-Name ($jobs.Contains("`"$result`"")) "매일 하는 일의 결과 문구가 원본에 없습니다: $result (GameTask\Common\Job)"
+}
+
+# 홈의 남은 시간은 스크립트 로그를 원본 형식 이름으로 골라 읽는다.
+$logSource = [regex]::Match((Read-Text "$overlay\Service\Ui\RunProgressListener.cs"), 'ScriptLog = "([\w.]+)\.(\w+)"')
+$scriptLog = Read-Text "$app\Core\Script\Dependence\Log.cs"
+Test-Name ($logSource.Success -and $scriptLog.Contains("namespace $($logSource.Groups[1].Value);") -and $scriptLog.Contains("ILogger<$($logSource.Groups[2].Value)>")) '스크립트 로그의 이름이 바뀌었습니다(Core\Script\Dependence\Log.cs). 홈에 경로 수와 남은 시간이 보이지 않습니다.'
+
 # 배포할 때 빼는 글자 인식 모델(upstream.ps1 의 Remove-UnusedFiles)을 원본이 다시 쓰는지 본다.
 $oldModels = Get-ChildItem $app -Recurse -Filter *.cs | Select-String -Pattern 'PaddleOCR\\(Det|Rec)\\V[45]'
 Test-Name (-not $oldModels) '원본이 PaddleOCR V4·V5 모델을 씁니다. scripts\upstream.ps1 의 Remove-UnusedFiles 에서 그 모델을 남겨야 합니다.'

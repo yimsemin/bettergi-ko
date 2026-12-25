@@ -1,11 +1,24 @@
 ﻿# 확인한 버전의 스크립트를 받아 User\JsScript에 넣는다. 버전은 scripts-upstream.json에 고정한다.
 # 배포 zip의 "스크립트_받기.cmd"가 실행한다. Git 없이 동작하며 원격 저장소에서 읽기만 한다.
-# 이미 있는 스크립트 폴더는 건드리지 않는다.
+# 이미 있는 스크립트 폴더는 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣는다.
 # -Overwrite: 있는 것도 다시 받는다. 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
 # -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
 param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+
+# 처음 쓰는 사람을 위한 기본 그룹. 그룹이 하나라도 있으면 아무것도 하지 않는다.
+function Add-StarterGroups {
+    $groupRoot = Join-Path $AppDir 'User\ScriptGroup'
+    if (Get-ChildItem -LiteralPath $groupRoot -Filter *.json -File -ErrorAction SilentlyContinue) { return }
+    New-Item -ItemType Directory -Force $groupRoot | Out-Null
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'starter-groups') -Filter *.json -File) {
+        Copy-Item -LiteralPath $file.FullName -Destination $groupRoot
+        "기본 그룹을 만들었습니다: $($file.BaseName)"
+    }
+    '게임에서 파티를 만든 뒤 실행하세요. 파티 이름은 프로그램의 [사용 안내]에 있습니다.'
+    if (Get-Process BetterGI -ErrorAction SilentlyContinue) { 'BetterGI를 껐다 켜면 그룹이 보입니다.' }
+}
 
 $staging = $null
 try {
@@ -27,6 +40,7 @@ try {
     }
     if (-not $wanted) {
         '받을 스크립트가 없습니다.'
+        Add-StarterGroups
         exit 0
     }
     if ($Overwrite -and (Get-Process BetterGI -ErrorAction SilentlyContinue)) {
@@ -97,6 +111,7 @@ try {
             "  이전 폴더: $backup"
         }
     }
+    Add-StarterGroups
     '완료했습니다.'
 }
 catch {

@@ -28,6 +28,12 @@ public sealed record HomeRunSnapshot(
     TimeSpan Elapsed)
 {
     public bool IsActive => Phase is HomeRunPhase.Connecting or HomeRunPhase.Running or HomeRunPhase.Paused;
+
+    /// <summary>지금 하는 작업이 알린 진행 상황. 알리지 않으면 빈 문자열</summary>
+    public string Progress { get; init; } = "";
+
+    /// <summary>지금 하는 작업의 진행 정도(0~1). 남은 시간을 모르면 null</summary>
+    public double? Fraction { get; init; }
 }
 
 /// <summary>한국어판: 그룹의 항목 하나를 찾을 때 쓰는 값. Settings 는 같은 객체인지로만 비교한다.</summary>
@@ -53,6 +59,10 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     private bool _sawItem;
     private DateTime _started;
     private DateTime? _ended;
+    private RunProgress? _progress;
+    private DateTime _itemStarted;
+    private DateTime? _finish;
+    private DateTime? _pausedAt;
 
     public HomeRunSnapshot Current
     {
@@ -62,9 +72,34 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             {
                 var phase = _phase is HomeRunPhase.Running or HomeRunPhase.Connecting && _paused ? HomeRunPhase.Paused : _phase;
                 var elapsed = _phase == HomeRunPhase.Idle ? TimeSpan.Zero : (_ended ?? now()) - _started;
-                return new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed);
+                var snapshot = new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed);
+                if (_progress == null || !snapshot.IsActive) return snapshot;
+                var at = _pausedAt ?? now();
+                double? fraction = _finish is not { } finish ? null
+                    : finish <= at ? 1
+                    : Math.Clamp((at - _itemStarted) / (finish - _itemStarted), 0, 1);
+                return snapshot with { Progress = _progress.ToText(at, _finish, _pausedAt != null), Fraction = fraction };
             }
         }
+    }
+
+    /// <summary>실행하는 작업이 진행 상황을 알렸다.</summary>
+    public void ReportProgress(RunProgress progress)
+    {
+        lock (_lock)
+        {
+            if (_phase != HomeRunPhase.Running || _interlude != null) return;
+            _progress = progress;
+            _finish = (_pausedAt ?? now()) + progress.Remaining;
+        }
+    }
+
+    private void ClearProgress()
+    {
+        _progress = null;
+        _finish = null;
+        _itemStarted = now();
+        _pausedAt = _paused ? _itemStarted : null;
     }
 
     /// <summary>홈에서 실행을 눌렀다. 끝나면 Complete 를 부른다.</summary>
@@ -87,6 +122,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             if (_phase is not (HomeRunPhase.Connecting or HomeRunPhase.Running)) Reset(HomeRunPhase.Running);
             _phase = HomeRunPhase.Running;
             _sawItem = true;
+            ClearProgress();
             _group = group;
             _index = index;
             if (!_queue.Contains(group)) _queue.Add(group);
@@ -116,6 +152,8 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     {
         lock (_lock)
         {
+            // 끼워 넣은 일이 끝나면 작업을 처음부터 다시 한다.
+            if (_interlude != text) ClearProgress();
             _interlude = text;
         }
     }
@@ -135,6 +173,15 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         lock (_lock)
         {
             _paused = paused && busy;
+            if (_paused) _pausedAt ??= now();
+            else if (_pausedAt is { } since)
+            {
+                // 멈춰 있던 만큼 끝나는 시각도 늦어진다.
+                _itemStarted += now() - since;
+                _finish += now() - since;
+                _pausedAt = null;
+            }
+
             if (_startedHere) return;
             if (busy)
             {
@@ -203,6 +250,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _paused = false;
         _startedHere = false;
         _sawItem = false;
+        ClearProgress();
         _stoppedByUser = false;
         _started = now();
         _ended = null;

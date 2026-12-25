@@ -14,6 +14,7 @@ using BetterGenshinImpact.Core.Script.Group;
 using BetterGenshinImpact.GameTask.KoreanGame;
 using BetterGenshinImpact.Service;
 using BetterGenshinImpact.Service.ChildSession;
+using BetterGenshinImpact.Service.ExternalAccess.Logging;
 using BetterGenshinImpact.Service.Instance;
 using BetterGenshinImpact.Service.Ui;
 using BetterGenshinImpact.View.Pages;
@@ -62,6 +63,18 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private readonly bool _isChildSession = InstanceBootstrap.Current.Context.InstanceType == BetterGiInstanceType.ChildSession;
     private DateTime _childRunClosed = DateTime.UtcNow;
 
+    // 본창: 분리 데스크톱의 BetterGI가 알린 상태와, 시키고 답을 기다리는 일
+    private ChildRunStatus? _child;
+    private bool _childShown;
+    private ChildRunCommand? _sent;
+    [ObservableProperty] private bool _isChildConnected;
+    [ObservableProperty] private bool _runInChild = true;
+    [ObservableProperty] private bool _isChildOn;
+    [ObservableProperty] private string _runInChildText = "";
+
+    // 분리 데스크톱: 본창이 시킨 일의 결과
+    private ChildRunReply? _reply;
+
     // 왼쪽
     [ObservableProperty] private bool _isPicking;
     [ObservableProperty] private bool _canPick;
@@ -76,6 +89,9 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private bool _hasNoItems;
     [ObservableProperty] private bool _isEditable;
     [ObservableProperty] private bool _isLocked;
+    [ObservableProperty] private bool _hasDropScan;
+    [ObservableProperty] private string? _dropScan;
+    public ObservableCollection<string> DropScanChoices { get; } = [HomeText.Off, "5초", "10초", "15초", "20초"];
 
     [ObservableProperty] private string _toast = "";
     [ObservableProperty] private bool _canUndo;
@@ -85,12 +101,13 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     public BirthdayMailConfig BirthdayMail => BirthdayMailConfig.Instance;
     [ObservableProperty] private string _birthdayText = "";
     [ObservableProperty] private string _birthdayButton = "";
+    [ObservableProperty] private string _playerBirthdayText = "";
 
     /// <summary>분리 데스크톱 안에서 켠 BetterGI에서는 다시 열 수 없다.</summary>
     public bool IsChildSessionVisible { get; } = InstanceBootstrap.Current.Context.IsRoot;
 
     public KoreanHomeViewModel(ScriptControlViewModel scheduler, AllConfig config, IHomeEngine engine,
-        ChildSessionService childSession, INavigationService navigation)
+        ChildSessionService childSession, INavigationService navigation, ExternalLogHub logs)
     {
         _scheduler = scheduler;
         _config = config;
@@ -98,6 +115,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         _childSession = childSession;
         _navigation = navigation;
         _run = _tracker.Current;
+        RunProgressListener.Start(logs);
         _scheduler.PropertyChanged += OnSchedulerChanged;
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => OnTick(),
             Application.Current.Dispatcher);
@@ -107,6 +125,11 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     // 창이 안 보일 때는 실행 상태만 따라간다.
     private void OnTick()
     {
+        if (_isChildSession && ChildRunStore.Take(DateTime.UtcNow) is { } command)
+        {
+            _reply = new ChildRunReply(command.Id, Obey(command));
+        }
+
         if (Application.Current.MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized }) Refresh();
         else
         {
@@ -123,9 +146,14 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     public override void OnNavigatedTo()
     {
-        // 분리 데스크톱의 BetterGI가 바꾼 그룹도 보이도록 다시 읽는다. 읽으면 선택이 풀려 이름으로 되돌린다.
-        var name = Selected?.Name;
         HideToast();
+        ReloadGroups();
+    }
+
+    // 다른 창의 BetterGI가 바꾼 그룹도 보이도록 다시 읽는다. 읽으면 선택이 풀려 이름으로 되돌린다.
+    private void ReloadGroups()
+    {
+        var name = Selected?.Name;
         if (!_run.IsActive || _scheduler.ScriptGroups.Count == 0) _scheduler.OnNavigatedTo();
         Select(FindGroup(name) ?? _scheduler.ScriptGroups.FirstOrDefault());
     }
@@ -173,6 +201,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
                 _scheduler.SelectedScriptGroup = FindGroup(selected.Name) ?? _scheduler.ScriptGroups.FirstOrDefault();
             }
 
+            RefreshChild();
             RefreshStatus();
             RefreshGroups();
             RefreshItems();
@@ -189,9 +218,36 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     {
         BirthdayMail.Refresh();
         var notice = BirthdayMail.Enabled
-            ? BirthdayNotice.Create(BirthdayCalendarStore.Get(), DateTime.Now, IsBirthdaySkipped)
+            ? BirthdayNotice.Create(BirthdayCalendarStore.Get(), DateTime.Now, IsBirthdaySkipped, BirthdayMail.Player)
             : new BirthdayNotice("0시 50분에 멈추고 1시 10분까지 한국어로 기다린 뒤 이어 갑니다.", "");
         (BirthdayText, BirthdayButton) = (notice.Text, notice.Button);
+        PlayerBirthdayText = BirthdayMail.Player is { } player ? $"내 생일 {player.Month}월 {player.Day}일" : "내 생일 넣기";
+    }
+
+    [RelayCommand]
+    private void SetPlayerBirthday()
+    {
+        var (month, day) = BirthdayMail.Player is { } player ? (player.Month, player.Day) : (0, 0);
+        var question = "게임에 넣은 플레이어 생일";
+        while (true)
+        {
+            var months = new ComboBox { ItemsSource = Enumerable.Range(0, 13).Select(i => i == 0 ? "없음" : $"{i}월"), SelectedIndex = month, Width = 110 };
+            var days = new ComboBox
+            {
+                ItemsSource = Enumerable.Range(1, 31).Select(i => $"{i}일"), SelectedIndex = Math.Max(day, 1) - 1, Width = 110,
+                Margin = new Thickness(8, 0, 0, 0),
+            };
+            var panel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+            panel.Children.Add(months);
+            panel.Children.Add(days);
+            if (PromptDialog.Prompt(question, "내 생일", panel, new Size(400, 230)).Length == 0) return;
+            (month, day) = (months.SelectedIndex, days.SelectedIndex + 1);
+            if (month == 0 || day <= DateTime.DaysInMonth(2024, month)) break;
+            question = $"{month}월에는 {day}일이 없습니다. 다시 골라 주세요.";
+        }
+
+        BirthdayMail.Player = month == 0 ? null : new CharacterBirthday("", month, day, null);
+        RefreshBirthday();
     }
 
     private static DateTime BirthdayNight => BirthdayMailTime.NextStart(DateTime.Now, null).Date;
@@ -219,24 +275,22 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var item = group != null && _run.Index >= 0 && _run.Index < group.Projects.Count ? group.Projects[_run.Index] : null;
         CanResume = _run.Phase is HomeRunPhase.Failed or HomeRunPhase.Stopped && item is { Status: "Enabled" };
         NeedsStopKey = _run.Phase == HomeRunPhase.Idle && StopKey.Length == 0;
-        Progress = 0;
+        // 0.01 단위로만 바꾸어 분리 데스크톱의 상태 파일을 자주 쓰지 않는다.
+        Progress = Math.Round(_run.Fraction ?? 0, 2);
         var time = HomeText.Duration(_run.Elapsed);
         var parts = new List<string>();
         if (item != null)
         {
             var enabled = group!.Projects.Where(project => project.Status == "Enabled").ToList();
             parts.Add(HomeText.Title(item));
-            if (enabled.Contains(item))
-            {
-                parts.Add($"작업 {enabled.IndexOf(item) + 1}/{enabled.Count}");
-                Progress = (double)enabled.IndexOf(item) / enabled.Count;
-            }
+            if (enabled.Contains(item)) parts.Add($"작업 {enabled.IndexOf(item) + 1}/{enabled.Count}");
         }
 
         if (_run.Queue.Count > 1) parts.Add($"그룹 {_run.Queue.ToList().IndexOf(_run.Group) + 1}/{_run.Queue.Count}");
         if (_run.Interlude != null) parts.Insert(0, _run.Interlude);
+        if (_run.Progress.Length > 0) parts.Add(_run.Progress);
         var place = string.Join(" · ", parts);
-        parts.Add(time);
+        parts.Add(IsActive ? HomeText.Passed(_run.Elapsed) : time);
         var progress = string.Join(" · ", parts);
 
         (StatusTitle, StatusText) = _run.Phase switch
@@ -252,32 +306,134 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             _ when NeedsStopKey => ("정지 단축키를 정해 주세요", "실행 중에는 프로그램이 마우스를 쓰므로 키로 멈출 수 있어야 합니다."),
             _ => ("대기 중", "그룹의 ‘실행’을 누르면 게임 연결부터 자동으로 진행합니다."),
         };
-        HasProgress = IsActive;
+        HasProgress = IsActive && _run.Fraction != null;
         if (_isChildSession)
         {
             var now = DateTime.UtcNow;
             var text = !IsActive ? StatusText
                 : _run.Phase != HomeRunPhase.Connecting ? place
                 : _run.Group.Length > 0 ? "게임에 연결하고 있습니다." : "";
-            ChildRunStore.Write(new ChildRunStatus(Phase, StatusTitle, text, Progress, now - _run.Elapsed, now));
+            ChildRunStore.Write(new ChildRunStatus(Phase, StatusTitle, text, Progress, now - _run.Elapsed, now)
+            {
+                Queue = [.. _run.Queue], Group = _run.Group, Index = _run.Index, CanResume = CanResume, Reply = _reply,
+            });
         }
     }
 
-    // 본창에서 실행한 것이 없으면 상태 상자에 분리 데스크톱의 상태를 보이고, 있으면 그 아래 한 줄로 붙인다.
+    // 본창에서 실행한 것이 없으면 상태 상자에 분리 데스크톱의 상태와 단추를 보이고, 있으면 그 아래 한 줄로 붙인다.
     private bool ShowChildRun()
     {
         var child = IsChildSessionVisible
-            ? ChildRunView.Create(ChildRunStore.Read(), DateTime.UtcNow, _childRunClosed, HomeText.Duration)
+            ? ChildRunView.Create(_child, DateTime.UtcNow, _childRunClosed, HomeText.Passed)
             : null;
-        var inBox = child != null && _run.Phase == HomeRunPhase.Idle;
-        ChildRunLine = child != null && !inBox ? child.Line : "";
-        if (!inBox) return false;
+        _childShown = child != null && (_run.Phase == HomeRunPhase.Idle || child.IsActive && !_run.IsActive);
+        ChildRunLine = child != null && !_childShown ? child.Line : "";
+        if (!_childShown) return false;
 
         (Phase, StatusTitle, StatusText, Progress) = (child!.Phase, child.Title, child.Text, child.Progress);
-        HasProgress = child.IsActive;
+        HasProgress = child.IsActive && Progress > 0;
+        IsActive = child.IsActive;
         IsEnded = !child.IsActive;
-        IsActive = CanResume = NeedsStopKey = false;
+        CanResume = !child.IsActive && IsChildConnected && _child!.CanResume;
+        PauseText = child.Phase == HomeRunPhase.Paused ? "계속" : "일시정지";
+        PauseKey = StopKey = ""; // 단축키는 분리 데스크톱 안에서만 듣는다.
+        NeedsStopKey = false;
         return true;
+    }
+
+    // ---- 분리 데스크톱에 시키기 ----
+
+    private bool IsChildActive => IsChildConnected && _child is { IsActive: true };
+
+    private bool UsesChild => IsChildConnected && RunInChild;
+
+    // 그룹과 작업 줄에 표시할 실행
+    private HomeRunSnapshot Shown => _childShown && IsChildConnected && _child is { } child
+        ? new HomeRunSnapshot(child.Phase, child.Queue, child.Group, child.Index, null, [], "", TimeSpan.Zero)
+        : _run;
+
+    partial void OnRunInChildChanged(bool value) => Refresh();
+
+    private void RefreshChild()
+    {
+        if (!IsChildSessionVisible) return;
+        var now = DateTime.UtcNow;
+        _child = ChildRunStore.Read();
+        IsChildConnected = _child?.IsConnected(now) == true;
+        IsChildOn = IsChildConnected || _childSession.ChildSessionId != null;
+        RunInChildText = IsChildConnected ? "분리 데스크톱에서 실행" : "분리 데스크톱에서 실행 (연결 안 됨)";
+        if (_sent == null) return;
+        if (_child?.Reply is { } reply && reply.Id == _sent.Id)
+        {
+            if (reply.Error.Length > 0) ShowToast($"분리 데스크톱: {reply.Error}");
+            _sent = null;
+        }
+        else if (_sent.IsExpired(now))
+        {
+            ShowToast("분리 데스크톱의 BetterGI가 응답하지 않습니다. 그 창을 확인해 주세요.");
+            _sent = null;
+        }
+    }
+
+    private void Send(ChildRunAction action, string[]? groups = null, int from = -1)
+    {
+        HideToast();
+        try
+        {
+            var command = ChildRunCommand.Create(action, DateTime.UtcNow, groups, from);
+            ChildRunStore.Send(command);
+            _sent = command;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowToast($"분리 데스크톱에 알리지 못했습니다: {e.Message}");
+        }
+    }
+
+    /// <summary>본창이 시킨 일을 한다.</summary>
+    /// <returns>하지 못한 이유. 했으면 빈 문자열</returns>
+    private string Obey(ChildRunCommand command)
+    {
+        _tracker.Observe(_engine.IsBusy, _engine.IsPaused);
+        _run = _tracker.Current;
+        switch (command.Action)
+        {
+            case ChildRunAction.Pause or ChildRunAction.Continue or ChildRunAction.Stop when !_run.IsActive:
+                return "실행 중인 작업이 없습니다.";
+            case ChildRunAction.Pause:
+                if (!_engine.IsPaused) TogglePause();
+                return "";
+            case ChildRunAction.Continue:
+                if (_engine.IsPaused) TogglePause();
+                return "";
+            case ChildRunAction.Stop:
+                Stop();
+                return "";
+        }
+
+        if (_run.IsActive || _engine.IsBusy) return "이미 실행 중인 작업이 있습니다.";
+
+        // 본창에서 고친 그룹을 저장된 파일에서 다시 읽는다.
+        if (command.Action == ChildRunAction.Resume)
+        {
+            var before = StoppedItem;
+            ReloadGroups();
+            if (before == null || StoppedItem is not { Status: "Enabled" } item || (item.FolderName, item.Name) != (before.FolderName, before.Name))
+            {
+                return "그룹의 작업이 바뀌어 이어서 실행할 수 없습니다. ‘여기부터 실행’을 써 주세요.";
+            }
+
+            _ = Resume();
+            return "";
+        }
+
+        ReloadGroups();
+        var groups = command.Groups.Select(FindGroup).OfType<ScriptGroup>().ToList();
+        if (groups.Count == 0 || groups.Count != command.Groups.Length) return "그룹을 찾지 못했습니다.";
+        var from = command.From >= 0 ? groups[0].Projects.ElementAtOrDefault(command.From) : null;
+        if (command.From >= 0 && from == null) return "시작할 작업을 찾지 못했습니다.";
+        _ = RunHereAsync(groups, from);
+        return "";
     }
 
     private string FailText(ScriptGroupProject? item)
@@ -309,19 +465,21 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
         _picked.RemoveAll(name => FindGroup(name) == null);
         HasNoGroups = groups.Count == 0;
-        CanPick = !_run.IsActive && groups.Count > 1;
-        if (_run.IsActive) IsPicking = false;
-        CanReorder = !_run.IsActive && !IsPicking;
+        var shown = Shown;
+        var busy = _run.IsActive || UsesChild && IsChildActive;
+        CanPick = !busy && groups.Count > 1;
+        if (busy) IsPicking = false;
+        CanReorder = !busy && !IsPicking;
 
         foreach (var row in Groups)
         {
             var group = row.Group;
-            var running = _run.IsActive && group.Name == _run.Group;
+            var running = shown.IsActive && group.Name == shown.Group;
             var hasWork = group.Projects.Any(item => item.Status == "Enabled");
             var order = _picked.IndexOf(group.Name);
             row.Name = group.Name;
-            row.RunningText = !running ? "" : _run.Phase == HomeRunPhase.Paused ? "일시정지" : "실행 중";
-            row.IsRunVisible = !IsPicking && !_run.IsActive;
+            row.RunningText = !running ? "" : shown.Phase == HomeRunPhase.Paused ? "일시정지" : "실행 중";
+            row.IsRunVisible = !IsPicking && !busy;
             row.IsRunEnabled = hasWork;
             row.IsPicking = IsPicking;
             row.IsPickable = hasWork;
@@ -340,11 +498,14 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         HasGroup = group != null;
         Sync(Items, group?.Projects ?? [], row => row.Project, item => new HomeItemRow(item, OnItemSwitched));
         HasNoItems = group is { Projects.Count: 0 };
-        IsLocked = group != null && _run.IsActive && _run.Queue.Contains(group.Name);
+        IsLocked = group != null && (_run.IsActive && _run.Queue.Contains(group.Name)
+                                     || IsChildActive && _child!.Queue.Contains(group.Name));
         IsEditable = group != null && !IsLocked;
+        RefreshDropScan(group);
 
         // 끝난 뒤에는 멈춘 자리만 남기고 진행 표시를 지운다.
-        var mine = group != null && group.Name == _run.Group && _run.Phase is not (HomeRunPhase.Idle or HomeRunPhase.Finished);
+        var shown = Shown;
+        var mine = group != null && group.Name == shown.Group && shown.Phase is not (HomeRunPhase.Idle or HomeRunPhase.Finished);
         for (var i = 0; i < Items.Count; i++)
         {
             var row = Items[i];
@@ -353,17 +514,36 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             row.IsOn = item.Status == "Enabled";
             row.Title = HomeText.Title(item);
             row.Detail = HomeText.Detail(item);
-            row.State = _run.Phase != HomeRunPhase.Idle && _run.Failed.Contains((group!.Name, i)) ? HomeItemState.Failed
+            row.State = shown.Phase != HomeRunPhase.Idle && shown.Failed.Contains((group!.Name, i)) ? HomeItemState.Failed
                 : item.Status != "Enabled" ? HomeItemState.Off
-                : !mine || i > _run.Index ? HomeItemState.Waiting
-                : i < _run.Index ? HomeItemState.Done
-                : _run.Phase switch
+                : !mine || i > shown.Index ? HomeItemState.Waiting
+                : i < shown.Index ? HomeItemState.Done
+                : shown.Phase switch
                 {
                     HomeRunPhase.Failed => HomeItemState.Failed,
                     HomeRunPhase.Paused or HomeRunPhase.Stopped => HomeItemState.Paused,
                     _ => HomeItemState.Running,
                 };
         }
+    }
+
+    // 실제 전투에 쓰이는 그룹 설정(그룹 설정 → 전투 설정)을 그대로 보이고 고친다.
+    private void RefreshDropScan(ScriptGroup? group)
+    {
+        var fight = HomeText.FightConfig(group);
+        HasDropScan = fight != null;
+        if (fight == null) return;
+        var value = fight.PickDropsAfterFightEnabled ? $"{fight.PickDropsAfterFightSeconds}초" : HomeText.Off;
+        if (!DropScanChoices.Contains(value)) DropScanChoices.Add(value);
+        DropScan = value;
+    }
+
+    partial void OnDropScanChanged(string? value)
+    {
+        if (_refreshing || value == null || !IsEditable || HomeText.FightConfig(Selected) is not { } fight) return;
+        fight.PickDropsAfterFightEnabled = value != HomeText.Off;
+        if (value != HomeText.Off) fight.PickDropsAfterFightSeconds = int.Parse(value.TrimEnd('초'));
+        SaveSelected();
     }
 
     // 줄을 새로 만들면 고른 줄과 스크롤이 풀리므로 바뀐 줄만 고친다.
@@ -388,7 +568,28 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     // ---- 실행 ----
 
-    private async Task RunAsync(IReadOnlyList<ScriptGroup> groups, ScriptGroupProject? from = null)
+    private Task RunAsync(IReadOnlyList<ScriptGroup> groups, ScriptGroupProject? from = null)
+    {
+        // 분리 데스크톱이 켜져 있는데 그 안의 BetterGI를 찾지 못하면, 쓰고 있는 화면에서 게임이 돌지 않게 멈춘다.
+        if (IsChildSessionVisible && RunInChild && !IsChildConnected && _childSession.HasActiveChildSession())
+        {
+            ShowToast("분리 데스크톱의 BetterGI가 꺼져 있어 실행하지 않았습니다. 그 창에서 켜 주세요. 이 화면에서 돌리려면 ‘분리 데스크톱에서 실행’을 끄세요.");
+            return Task.CompletedTask;
+        }
+
+        if (!UsesChild || groups.Count == 0) return RunHereAsync(groups, from);
+        if (_run.IsActive || IsChildActive)
+        {
+            ShowToast("이미 실행 중인 작업이 있습니다.");
+            return Task.CompletedTask;
+        }
+
+        Send(ChildRunAction.Run, groups.Select(group => group.Name).ToArray(), from == null ? -1 : groups[0].Projects.IndexOf(from));
+        CancelPick();
+        return Task.CompletedTask;
+    }
+
+    private async Task RunHereAsync(IReadOnlyList<ScriptGroup> groups, ScriptGroupProject? from = null)
     {
         if (groups.Count == 0) return;
         if (_run.IsActive || _engine.IsBusy)
@@ -418,14 +619,27 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Resume()
     {
-        var item = FindGroup(_run.Group)?.Projects.ElementAtOrDefault(_run.Index);
+        if (_childShown)
+        {
+            Send(ChildRunAction.Resume);
+            return Task.CompletedTask;
+        }
+
         var rest = _run.Queue.SkipWhile(name => name != _run.Group).Select(FindGroup).OfType<ScriptGroup>().ToList();
-        return RunAsync(rest, item);
+        return RunHereAsync(rest, StoppedItem);
     }
+
+    private ScriptGroupProject? StoppedItem => FindGroup(_run.Group)?.Projects.ElementAtOrDefault(_run.Index);
 
     [RelayCommand]
     private void TogglePause()
     {
+        if (_childShown)
+        {
+            Send(Phase == HomeRunPhase.Paused ? ChildRunAction.Continue : ChildRunAction.Pause);
+            return;
+        }
+
         if (!_run.IsActive) return;
         _engine.TogglePause();
         Refresh();
@@ -434,6 +648,12 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [RelayCommand]
     private void Stop()
     {
+        if (_childShown)
+        {
+            Send(ChildRunAction.Stop);
+            return;
+        }
+
         _tracker.StopRequested();
         _engine.Stop();
         Refresh();
@@ -442,8 +662,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [RelayCommand]
     private void CloseResult()
     {
-        if (_run.Phase == HomeRunPhase.Idle) _childRunClosed = DateTime.UtcNow;
-        _tracker.Clear();
+        if (_childShown) _childRunClosed = DateTime.UtcNow;
+        else _tracker.Clear();
         Refresh();
     }
 

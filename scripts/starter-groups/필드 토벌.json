@@ -1,0 +1,80 @@
+{
+  "index": 1,
+  "name": "필드 토벌",
+  "config": {
+    "pathingConfig": {
+      "autoFightConfig": {
+        "pickDropsAfterFightEnabled": true,
+        "pickDropsAfterFightSeconds": 10,
+        "guardianAvatar": "4"
+      }
+    }
+  },
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토토벌런"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "锄地一条龙",
+      "folderName": "AutoHoeingOneDragon",
+      "jsScriptSettingsObject": {
+        "openHtmlConfig": false,
+        "operationMode": "运行锄地路线",
+        "groupIndex": "路径组一",
+        "sortMode": "高收益优先",
+        "pickup_Mode": "模板匹配拾取，拾取狗粮和怪物材料",
+        "onlyRelatedItems": false,
+        "disableSecondCheck": false,
+        "detectRevival": 0,
+        "detectHealthBar": 0,
+        "findFInterval": "100",
+        "pickupDelay": "50",
+        "rollingDelay": "32",
+        "timeMove": "1000",
+        "accountName": "默认账户",
+        "targetEliteNum": "400",
+        "targetMonsterNum": "2000",
+        "excludeTags": "蕈兽，传奇，狭窄地形",
+        "efficiencyIndex": "0.25",
+        "curiosityFactor": "0",
+        "ignoreRate": "-1",
+        "targetMonsters": ""
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

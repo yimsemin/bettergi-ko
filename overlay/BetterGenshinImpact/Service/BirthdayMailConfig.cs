@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using BetterGenshinImpact.Core.Config;
+using BetterGenshinImpact.GameTask.KoreanGame;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
@@ -20,7 +21,7 @@ public sealed class BirthdayMailConfig : ObservableObject
     private DateTime _read;
     private Data _data = new();
 
-    private sealed record Data(bool Enabled = false, bool Notify = true, DateTime? Skipped = null);
+    private sealed record Data(bool Enabled = false, bool Notify = true, DateTime? Skipped = null, int PlayerMonth = 0, int PlayerDay = 0);
 
     public bool Enabled
     {
@@ -40,6 +41,15 @@ public sealed class BirthdayMailConfig : ObservableObject
     {
         get => Current().Skipped;
         set => Save(Current() with { Skipped = value });
+    }
+
+    /// <summary>플레이어 생일. 넣지 않았으면 null</summary>
+    public CharacterBirthday? Player
+    {
+        get => Current() is { PlayerMonth: >= 1 and <= 12, PlayerDay: >= 1 and <= 31 } data
+            ? new CharacterBirthday("플레이어", data.PlayerMonth, data.PlayerDay, null)
+            : null;
+        set => Save(Current() with { PlayerMonth = value?.Month ?? 0, PlayerDay = value?.Day ?? 0 });
     }
 
     /// <summary>파일이 바뀌었으면 화면에 알린다.</summary>

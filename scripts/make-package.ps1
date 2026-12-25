@@ -54,6 +54,8 @@ $setup = @(
 Remove-Item "$app\BetterGI.update.exe" -Force -ErrorAction SilentlyContinue
 # 확인한 버전의 스크립트를 받는 도구. 스크립트 파일 자체는 라이선스 표시가 없어 넣지 않는다.
 Copy-Item "$PSScriptRoot\ko-fetch-scripts.ps1", scripts-upstream.json $app -Force
+# 기본 그룹은 User 밖에 둔다. 갱신할 때 쓰던 그룹을 덮어쓰지 않고, 받는 도구가 그룹이 없을 때만 넣는다.
+Copy-Item "$PSScriptRoot\starter-groups" $app -Recurse -Force
 $fetch = @(
     '@echo off'
     'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ko-fetch-scripts.ps1"'
