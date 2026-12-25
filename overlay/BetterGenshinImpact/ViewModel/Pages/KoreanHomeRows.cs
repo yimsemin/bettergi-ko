@@ -80,14 +80,6 @@ public static partial class HomeText
     public const string Off = "끔";
 
     // 전투가 있는 스크립트. 지도 경로(Pathing) 작업에도 전투가 있을 수 있다.
-    private static readonly string[] Fighters = ["AutoHoeingOneDragon", "AbundantOre", "AAA-Artifacts-Bulk-Supply", "AutoFishingTeyvat"];
-
-    /// <summary>그룹의 전투에 쓰이는 설정. 전투가 없거나 그룹 설정을 쓰지 않으면 null</summary>
-    public static AutoFightConfig? FightConfig(ScriptGroup? group) =>
-        group?.Config.PathingConfig is { Enabled: true, AutoFightEnabled: true, JsScriptUseEnabled: true } config
-        && group.Projects.Any(item => item.Type == "Pathing" || Fighters.Contains(item.FolderName))
-            ? config.AutoFightConfig
-            : null;
 
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
 

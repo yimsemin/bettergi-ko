@@ -1,0 +1,66 @@
+diff --git a/BetterGenshinImpact/View/MainWindow.xaml b/BetterGenshinImpact/View/MainWindow.xaml
+index 6c836f2..a5f1627 100644
+--- a/BetterGenshinImpact/View/MainWindow.xaml
++++ b/BetterGenshinImpact/View/MainWindow.xaml
+@@ -757,7 +757,9 @@
+                             <controls:DownloadCenterView />
+                         </ui:Flyout>
+                     </Grid>
++                    <!-- 한국어판: 중국 서버용 리딤코드 버튼은 감춘다 -->
+                     <ui:Button Width="40"
++                               Visibility="Collapsed"
+                                Height="32"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+diff --git a/BetterGenshinImpact/ViewModel/MainWindowViewModel.cs b/BetterGenshinImpact/ViewModel/MainWindowViewModel.cs
+index 5fa8d66..f8cb855 100644
+--- a/BetterGenshinImpact/ViewModel/MainWindowViewModel.cs
++++ b/BetterGenshinImpact/ViewModel/MainWindowViewModel.cs
+@@ -542,27 +542,11 @@ public partial class MainWindowViewModel : ObservableObject, IViewModel, IDispos
+     [RelayCommand]
+     private void OnSwitchBackdrop()
+     {
+-        // Windows11_22523以下版本支持基本深浅主题切换，以上版本额外还支持Mica/Acrylic主题切换
+-        if (!OsVersionHelper.IsWindows11_22523_OrGreater)
+-        {
+-            Config.CommonConfig.CurrentThemeType = Config.CommonConfig.CurrentThemeType switch
+-            {
+-                ThemeType.DarkNone => ThemeType.LightNone,
+-                ThemeType.LightNone => ThemeType.DarkNone,
+-                _ => ThemeType.DarkNone
+-            };
+-        }
+-        else
+-        {
+-            Config.CommonConfig.CurrentThemeType = Config.CommonConfig.CurrentThemeType switch
+-            {
+-                ThemeType.DarkMica => ThemeType.DarkAcrylic,
+-                ThemeType.DarkAcrylic => ThemeType.LightMica,
+-                ThemeType.LightMica => ThemeType.LightAcrylic,
+-                ThemeType.LightAcrylic => ThemeType.DarkMica,
+-                _ => ThemeType.DarkMica
+-            };
+-        }
++        // 한국어판: 어두움과 밝음 하나씩만 바꾼다. 이전 Windows의 보정은 ApplyTheme이 한다.
++        Config.CommonConfig.CurrentThemeType =
++            Config.CommonConfig.CurrentThemeType is ThemeType.LightNone or ThemeType.LightMica or ThemeType.LightAcrylic
++                ? ThemeType.DarkMica
++                : ThemeType.LightMica;
+ 
+         ApplyTheme(Config.CommonConfig.CurrentThemeType);
+         _configService.Save();
+@@ -572,6 +556,14 @@ public partial class MainWindowViewModel : ObservableObject, IViewModel, IDispos
+     {
+         var originalThemeType = themeType;
+ 
++        // 한국어판: 비쳐 보여 색이 바래는 Acrylic은 같은 밝기의 Mica로 바꾼다.
++        themeType = themeType switch
++        {
++            ThemeType.DarkAcrylic => ThemeType.DarkMica,
++            ThemeType.LightAcrylic => ThemeType.LightMica,
++            _ => themeType
++        };
++
+         // 根据主题类型设置应用程序主题（深色/浅色）和背景效果类型（Mica/Acrylic/None）
+         if (!OsVersionHelper.IsWindows11_22523_OrGreater)
+         {

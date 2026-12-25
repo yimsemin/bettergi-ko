@@ -316,18 +316,6 @@
                                 BorderThickness="0,1,0,0"
                                 DockPanel.Dock="Bottom">
                             <DockPanel>
-                                <StackPanel DockPanel.Dock="Right"
-                                            Orientation="Horizontal"
-                                            ToolTip="전투가 끝날 때마다 이 시간 동안 멀리 떨어진 드롭을 찾아 줍습니다. 드롭이 없어도 시간을 다 씁니다."
-                                            Visibility="{Binding HasDropScan, Converter={StaticResource Show}}">
-                                    <TextBlock Margin="8,0" VerticalAlignment="Center" Text="드롭 빛기둥 탐색" />
-                                    <ComboBox x:Name="DropScanBox"
-                                              Width="90"
-                                              AutomationProperties.Name="드롭 빛기둥 탐색"
-                                              IsEnabled="{Binding IsEditable}"
-                                              ItemsSource="{Binding DropScanChoices}"
-                                              SelectedItem="{Binding DropScan, Mode=TwoWay}" />
-                                </StackPanel>
                                 <ui:Button x:Name="AddItemButton"
                                            HorizontalAlignment="Left"
                                            Command="{Binding AddItemCommand}"
