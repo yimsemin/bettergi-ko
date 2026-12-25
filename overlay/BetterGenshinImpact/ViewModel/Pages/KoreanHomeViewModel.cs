@@ -86,9 +86,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private bool _hasNoItems;
     [ObservableProperty] private bool _isEditable;
     [ObservableProperty] private bool _isLocked;
-    [ObservableProperty] private bool _hasDropScan;
-    [ObservableProperty] private string? _dropScan;
-    public ObservableCollection<string> DropScanChoices { get; } = [HomeText.Off, "5초", "10초", "15초", "20초"];
 
     [ObservableProperty] private string _toast = "";
     [ObservableProperty] private bool _canUndo;
@@ -495,7 +492,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         IsLocked = group != null && (_run.IsActive && _run.Queue.Contains(group.Name)
                                      || IsChildActive && _child!.Queue.Contains(group.Name));
         IsEditable = group != null && !IsLocked;
-        RefreshDropScan(group);
 
         // 끝난 뒤에는 멈춘 자리만 남기고 진행 표시를 지운다.
         var shown = Shown;
@@ -519,25 +515,6 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
                     _ => HomeItemState.Running,
                 };
         }
-    }
-
-    // 실제 전투에 쓰이는 그룹 설정(그룹 설정 → 전투 설정)을 그대로 보이고 고친다.
-    private void RefreshDropScan(ScriptGroup? group)
-    {
-        var fight = HomeText.FightConfig(group);
-        HasDropScan = fight != null;
-        if (fight == null) return;
-        var value = fight.PickDropsAfterFightEnabled ? $"{fight.PickDropsAfterFightSeconds}초" : HomeText.Off;
-        if (!DropScanChoices.Contains(value)) DropScanChoices.Add(value);
-        DropScan = value;
-    }
-
-    partial void OnDropScanChanged(string? value)
-    {
-        if (_refreshing || value == null || !IsEditable || HomeText.FightConfig(Selected) is not { } fight) return;
-        fight.PickDropsAfterFightEnabled = value != HomeText.Off;
-        if (value != HomeText.Off) fight.PickDropsAfterFightSeconds = int.Parse(value.TrimEnd('초'));
-        SaveSelected();
     }
 
     // 줄을 새로 만들면 고른 줄과 스크롤이 풀리므로 바뀐 줄만 고친다.

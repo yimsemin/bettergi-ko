@@ -29,20 +29,30 @@ internal static class KoreanHomeShell
             new RoutedEventHandler(OnMainWindowLoaded));
     }
 
+    /// <summary>
+    /// 프로그램을 그냥 켠 시작이면 원본 시작 화면을 거치지 않고 홈을 연다(ApplicationHostService).
+    /// 명령줄로 시작하면 원본이 시작 화면에서 처리하므로 그대로 둔다.
+    /// </summary>
+    internal static bool OpensHome => !InstanceBootstrap.Current.Context.IsWebView
+                                      && !CommandLineOptions.Instance.HasTaskArgs
+                                      && !CommandLineOptions.Instance.IsPuloniaAction;
+
     private static void OnMainWindowLoaded(object sender, RoutedEventArgs e)
     {
         // 클라우드 원신 창은 원본 시작 화면에 게임 화면이 나오므로 그대로 둔다.
         if (InstanceBootstrap.Current.Context.IsWebView) return;
 
+        var window = (MainWindow)sender;
         if (App.GetService<AllConfig>() is { } config) TurnOffRedeemCodePrompts(config);
         try
         {
-            Attach(((MainWindow)sender).RootNavigation, App.GetService<KoreanHomeViewModel>()!);
+            Attach(window.RootNavigation, App.GetService<KoreanHomeViewModel>()!);
         }
         catch (Exception exception)
         {
             // 실패하면 원본 메뉴가 보이는 채로 쓴다.
             Debug.WriteLine($"한국어판 홈 연결 실패: {exception}");
+            if (OpensHome) window.RootNavigation.Navigate(typeof(HomePage));
         }
     }
 
@@ -105,7 +115,7 @@ internal static class KoreanHomeShell
             bar.Visibility = args.Page is KoreanHomePage ? Visibility.Collapsed : Visibility.Visible;
             if (opened) return;
 
-            // 원본 시작 화면이 열려야 단축키와 시작 옵션이 준비된다. 그 뒤에 홈으로 옮긴다.
+            // 명령줄 시작은 원본 시작 화면이 열려야 시작 옵션이 처리된다. 그 뒤에 홈으로 옮긴다.
             // 명령줄로 다른 화면을 여는 시작은 그 화면이 스스로 실행을 시작하므로 그룹 실행만 홈으로 옮긴다.
             opened = true;
             navigation.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
@@ -113,11 +123,23 @@ internal static class KoreanHomeShell
                 if (CommandLineOptions.Instance.Action != CommandLineAction.StartOneDragon
                     && !CommandLineOptions.Instance.IsPuloniaAction)
                 {
-                    // 그룹을 바로 실행하는 시작이 아니면 처음 한 번은 사용 안내를 보인다.
-                    var showGuide = !KoreanGuideViewModel.IsSeen && CommandLineOptions.Instance.Action == CommandLineAction.None;
-                    navigation.Navigate(showGuide ? typeof(KoreanGuidePage) : typeof(KoreanHomePage));
+                    navigation.Navigate(FirstPage());
                 }
             });
         };
+
+        if (!OpensHome) return;
+
+        // 원본 시작 화면이 만들어질 때 준비되던 것을 화면 없이 만든다: 게임 연결 상태를 받는 곳과 단축키 등록.
+        App.GetService<HomePageViewModel>();
+        App.GetService<HotKeyPageViewModel>();
+        opened = true;
+        navigation.Navigate(FirstPage());
     }
+
+    // 그룹을 바로 실행하는 시작이 아니면 처음 한 번은 사용 안내를 보인다.
+    private static Type FirstPage() =>
+        !KoreanGuideViewModel.IsSeen && CommandLineOptions.Instance.Action == CommandLineAction.None
+            ? typeof(KoreanGuidePage)
+            : typeof(KoreanHomePage);
 }
