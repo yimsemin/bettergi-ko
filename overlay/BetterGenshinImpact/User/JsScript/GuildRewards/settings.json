@@ -1,11 +1,5 @@
 [
   {
-    "name": "partyName",
-    "type": "input-text",
-    "label": "호감도를 받을 파티 이름 (비우면 지금 파티)",
-    "default": ""
-  },
-  {
     "name": "country",
     "type": "select",
     "label": "찾아갈 나라",

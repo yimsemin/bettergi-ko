@@ -42,7 +42,7 @@ public static class DailyRewardText
         switch (folder)
         {
             case "GuildRewards":
-                return Get("partyName", "") is { Length: > 0 } party ? $"파티 {party} · {country} 길드" : $"{country} 길드";
+                return $"{country} 길드";
             case "CraftResin":
                 // 합성대로 가는 길이 없는 나라는 스크립트가 폰타인으로 바꾼다.
                 var bench = country is "수메르" or "노드크라이" ? "폰타인" : country;

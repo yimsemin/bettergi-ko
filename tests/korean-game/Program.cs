@@ -274,7 +274,7 @@ Check("오래된 일은 하지 않는다", !order.IsExpired(childNow.AddSeconds(
 
 // 보상 받기 작업의 결과와 홈에 보일 설정
 Check("길드 처음 값", DailyRewardText.Summary("GuildRewards", null) == "폰타인 길드");
-Check("길드 파티", DailyRewardText.Summary("GuildRewards", new Dictionary<string, object?> { ["partyName"] = " 호감도 ", ["country"] = "수메르" }) == "파티 호감도 · 수메르 길드");
+Check("길드 나라", DailyRewardText.Summary("GuildRewards", new Dictionary<string, object?> { ["country"] = "수메르" }) == "수메르 길드");
 Check("합성은 길 있는 나라에서", DailyRewardText.Summary("CraftResin", new Dictionary<string, object?> { ["country"] = "수메르", ["craftCount"] = "5" }) == "폰타인에서 5개");
 Check("설정 없는 작업", DailyRewardText.Summary("BattlePass", null) == "");
 Check("만들 것이 없으면 실패가 아니다", DailyRewardText.Crafted(0).Contains("만들지 않음") && DailyRewardText.Crafted(2) == "2개" && DailyRewardText.Crafted(null) == "");
