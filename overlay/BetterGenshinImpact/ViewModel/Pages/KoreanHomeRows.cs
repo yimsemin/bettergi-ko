@@ -42,6 +42,7 @@ public enum HomeItemState
     Paused,
     Done,
     Failed,
+    Skipped,
 }
 
 /// <summary>한국어판: 홈 오른쪽의 작업 한 줄</summary>
@@ -78,6 +79,9 @@ public static partial class HomeText
     };
 
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
+
+    /// <summary>프로그램에 함께 넣은 스크립트. 따로 받지 않아도 있다.</summary>
+    public static bool IsBuiltIn(ScriptGroupProject item) => IsHelper(item) || DailyRewardText.Folders.Contains(item.FolderName);
 
     public static SymbolRegular Icon(ScriptGroupProject item) => item.FolderName switch
     {

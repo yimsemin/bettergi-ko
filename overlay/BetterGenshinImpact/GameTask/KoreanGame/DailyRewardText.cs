@@ -16,6 +16,10 @@ public static class DailyRewardText
         ["没有邮件奖励。"] = "받을 것 없음",
     };
 
+    /// <summary>함께 넣은 보상 받기 스크립트의 폴더</summary>
+    public static readonly IReadOnlySet<string> Folders = new HashSet<string>
+        { "CraftResin", "EncounterPoints", "GuildRewards", "BattlePass", "SereniteaPot", "ClaimMail" };
+
     private const string MailButtonMissing = "已打开邮件页，但未找到全部领取按钮。";
 
     /// <summary>모르는 결과면 빈 문자열</summary>

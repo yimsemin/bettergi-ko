@@ -297,6 +297,11 @@ Check("진행 상황 문구", seven.ToText(T(25, 13, 0), T(25, 13, 38), false) =
 // 홈의 실행 상태
 var clock = new DateTime(2026, 1, 1, 12, 0, 0);
 var home = new HomeRunTracker(() => clock);
+home.Begin(["가"]);
+home.ItemStarted("가", 0);
+home.ConnectionLost();
+home.Complete(cancelled: true, error: null);
+Check("게임 연결이 끊기면 실패다", home.Current.Phase == HomeRunPhase.Failed);
 home.Begin(["가", "나"]);
 Check("홈에서 시작하면 연결 중", home.Current is { Phase: HomeRunPhase.Connecting, Group: "가" });
 home.Observe(busy: false, paused: false);
@@ -350,14 +355,34 @@ home.GroupStopped("이유");
 home.Complete(cancelled: false, error: null);
 Check("그룹이 스스로 멈추면 실패와 이유", home.Current is { Phase: HomeRunPhase.Failed, Message: "이유", Index: 1 });
 home.Begin(["가"]);
+home.ItemStarted("가", 2);
+home.ItemStarted("가", 3);
+Check("처음 시작한 자리를 남긴다", home.Current is { From: 2, Index: 3 });
+home.GroupStopped("파티 없음");
+home.StopRequested();
+home.Complete(cancelled: true, error: null);
+Check("그룹을 멈추려고 정지해도 실패와 이유가 남는다", home.Current is { Phase: HomeRunPhase.Failed, Message: "파티 없음" });
+home.Begin(["가"]);
+home.ItemStarted("가", 0);
+home.StopRequested();
+home.Complete(cancelled: true, error: null);
+Check("다음 실행에는 앞의 이유가 남지 않는다", home.Current is { Phase: HomeRunPhase.Stopped, Message: "", From: 0 });
+home.Begin(["가"]);
 home.Complete(cancelled: false, error: null);
 Check("한 작업도 시작하지 못하면 완료가 아니다", home.Current.Phase == HomeRunPhase.Failed);
 
-var shared = new object();
-HomeRunItem[] rows = [new("언어", "언어", new object()), new("파티", "파티", null), new("파티", "파티", null), new("언어", "언어", shared)];
-Check("같은 스크립트는 설정으로 구분", HomeRunTracker.FindIndex(rows, new("언어", "언어", shared), -1) == 3);
-Check("설정이 없으면 다음 자리", HomeRunTracker.FindIndex(rows, new("파티", "파티", null), 1) == 2);
-Check("그룹에 없는 작업", HomeRunTracker.FindIndex(rows, new("없음", "없음", null), 0) == -1);
+home.Begin(["가"]);
+home.ItemStarted("가", 0);
+home.SetInterlude("편지");
+home.GroupStopped("전환 실패");
+home.Complete(cancelled: true, error: null);
+Check("끼워 넣은 일에서 멈추면 그 일을 적는다", home.Current is { Phase: HomeRunPhase.Failed, Message: "(편지) 전환 실패" });
+home.Begin(["가", "나"]);
+home.ItemStarted("가", 0);
+home.GroupEntered("나");
+home.Complete(cancelled: false, error: "읽지 못함");
+Check("다음 그룹을 읽지 못하면 그 그룹의 실패다", home.Current is { Phase: HomeRunPhase.Failed, Group: "나", Index: -1, Message: "읽지 못함" });
+
 
 Console.WriteLine(failed == 0 ? "검사 통과" : $"검사 실패 {failed}건");
 return failed == 0 ? 0 : 1;
