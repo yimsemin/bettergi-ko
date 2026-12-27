@@ -28,6 +28,9 @@ public partial class ScriptService
     // 마지막으로 편지를 기다린 날의 시작 시각. 다음 작업이나 그룹이 같은 날 되풀이하지 않게 한다.
     private static DateTime? _birthdayMailHandled;
 
+    // 편지를 기다리다 정지해 게임이 한국어로 남았을 때 하던 자리. 그 작업부터 다시 하면 중국어로 되돌리고 시작한다.
+    private static (string Group, int Index)? _languageToRestore;
+
     // 원본은 항목의 사본을 실행한다. 이름이 같은 작업이 여럿이어도 몇 번째인지 알도록 사본마다 원래 항목을 적어 둔다.
     private static readonly ConditionalWeakTable<ScriptGroupProject, ScriptGroupProject> Origins = new();
 
@@ -38,8 +41,12 @@ public partial class ScriptService
         var group = project.GroupInfo?.Name ?? "";
         var index = FindItemIndex(project);
         tracker.ItemStarted(group, index);
+        // 다른 자리에서 시작하면 그 뒤의 작업이 바라는 언어를 알 수 없으므로 되돌리지 않는다.
+        var restore = _languageToRestore == (group, index) && project.FolderName != "GameLanguageSwitch";
+        _languageToRestore = null;
         try
         {
+            if (restore) await RestoreChinese(runtime, project, ct);
             await ExecuteProjectWithInterrupt(runtime, project, ct);
         }
         catch (NormalEndException e) when (!ct.IsCancellationRequested)
@@ -64,6 +71,46 @@ public partial class ScriptService
         if (!Origins.TryGetValue(project, out var origin)) origin = project;
         var items = project.GroupInfo?.Projects.ToList() ?? [];
         return items.FindIndex(item => ReferenceEquals(item, origin));
+    }
+
+    // 정지해서 되돌리지 못한 게임 언어를 되돌린다. 아직 기다리는 시간이면 마저 기다린다.
+    private async Task RestoreChinese(GameRuntime runtime, ScriptGroupProject project, CancellationToken ct)
+    {
+        var tracker = HomeRunTracker.Instance;
+        var config = BirthdayMailConfig.Instance;
+        if (config.Enabled && config.Skipped?.Date != DateTime.Now.Date && BirthdayMailTime.IsWaiting(DateTime.Now))
+        {
+            await WaitForBirthdayMail(runtime, project, stopped: false, ct, restoreChinese: true);
+            return;
+        }
+
+        tracker.SetInterlude("게임 언어를 중국어로 되돌리는 중");
+        await SwitchForMail(project, () => new GameLanguageSwitch(runtime, ct).SwitchTo(KoreanScreenRules.Chinese),
+            leftKorean: () => true, "게임 언어를 되돌리다", ct);
+        tracker.SetInterlude(null);
+    }
+
+    // 게임 언어를 모르는 채로 이어 가지 않고 전체를 멈춘다. 마치지 못해 한국어로 남으면 하던 자리를 적어 둔다.
+    private async Task SwitchForMail(ScriptGroupProject project, Func<Task> work, Func<bool> leftKorean, string doing,
+        CancellationToken ct)
+    {
+        var done = false;
+        try
+        {
+            await work();
+            done = true;
+        }
+        catch (System.Exception e) when (e is not NormalEndException && !ct.IsCancellationRequested)
+        {
+            _logger.LogDebug(e, "생일 편지의 언어 전환 중 오류");
+            var message = $"{doing} 오류가 나 전체 작업을 멈춥니다: {e.Message}";
+            FailureReport.Report(_logger, message);
+            throw new NormalEndException(message);
+        }
+        finally
+        {
+            if (!done && leftKorean()) _languageToRestore = (project.GroupInfo?.Name ?? "", FindItemIndex(project));
+        }
     }
 
     private async Task ExecuteProjectWithInterrupt(GameRuntime runtime, ScriptGroupProject project, CancellationToken ct)
@@ -100,7 +147,8 @@ public partial class ScriptService
             ct);
     }
 
-    private async Task WaitForBirthdayMail(GameRuntime runtime, ScriptGroupProject project, bool stopped, CancellationToken ct)
+    private async Task WaitForBirthdayMail(GameRuntime runtime, ScriptGroupProject project, bool stopped, CancellationToken ct,
+        bool restoreChinese = false)
     {
         var action = stopped ? "다시 시작" : "시작";
         var end = DateTime.Now.Date + BirthdayMailTime.End;
@@ -113,10 +161,11 @@ public partial class ScriptService
             await MoveToSafePlace(runtime, ct);
         }
 
-        try
+        // 한국어로 바꾸지 못하면 중국어로 편지를 받지 않게 게임을 끈다.
+        var toKorean = new GameLanguageSwitch(runtime, ct);
+        bool FromChinese() => restoreChinese || toKorean.PreviousLanguage == KoreanScreenRules.Chinese;
+        await SwitchForMail(project, async () =>
         {
-            // 한국어로 바꾸지 못하면 중국어로 편지를 받지 않게 게임을 끈다.
-            var toKorean = new GameLanguageSwitch(runtime, ct);
             await toKorean.SwitchTo(KoreanScreenRules.Korean, closeGameOnFail: true);
             if (DateTime.Now < end)
             {
@@ -129,19 +178,11 @@ public partial class ScriptService
                 await Task.Delay(1000, ct);
             }
 
-            if (toKorean.PreviousLanguage == KoreanScreenRules.Chinese)
+            if (FromChinese())
             {
                 await new GameLanguageSwitch(runtime, ct).SwitchTo(KoreanScreenRules.Chinese);
             }
-        }
-        catch (System.Exception e) when (e is not NormalEndException && !ct.IsCancellationRequested)
-        {
-            // 게임 언어를 모르는 채로 이어 가지 않고 전체를 멈춘다.
-            _logger.LogDebug(e, "생일 편지를 기다리다 난 오류");
-            var message = $"생일 편지를 기다리다 오류가 나 전체 작업을 멈춥니다: {e.Message}";
-            FailureReport.Report(_logger, message);
-            throw new NormalEndException(message);
-        }
+        }, FromChinese, "생일 편지를 기다리다", ct);
 
         ResetAfterStop();
         HomeRunTracker.Instance.SetInterlude(null);
