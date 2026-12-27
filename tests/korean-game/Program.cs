@@ -382,6 +382,8 @@ home.ItemStarted("가", 0);
 home.GroupEntered("나");
 home.Complete(cancelled: false, error: "읽지 못함");
 Check("다음 그룹을 읽지 못하면 그 그룹의 실패다", home.Current is { Phase: HomeRunPhase.Failed, Group: "나", Index: -1, Message: "읽지 못함" });
+Check("편지를 기다리는 시간", BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 0, 50, 0)) && !BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 1, 10, 0))
+    && !BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 0, 10, 0)));
 
 
 Console.WriteLine(failed == 0 ? "검사 통과" : $"검사 실패 {failed}건");
