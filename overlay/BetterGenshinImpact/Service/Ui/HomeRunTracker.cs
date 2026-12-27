@@ -63,6 +63,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     private DateTime _itemStarted;
     private DateTime? _finish;
     private DateTime? _pausedAt;
+    private bool _stoppedByUser;
 
     public HomeRunSnapshot Current
     {
@@ -204,8 +205,6 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             _stoppedByUser = true;
         }
     }
-
-    private bool _stoppedByUser;
 
     /// <summary>끝난 결과를 닫는다.</summary>
     public void Clear()

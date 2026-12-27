@@ -15,7 +15,6 @@ using BetterGenshinImpact.Service.Notification;
 using BetterGenshinImpact.Service.Notification.Model.Enum;
 using BetterGenshinImpact.Service.Ui;
 using Microsoft.Extensions.Logging;
-using Wpf.Ui.Violeta.Controls;
 
 namespace BetterGenshinImpact.Service;
 
@@ -88,12 +87,12 @@ public partial class ScriptService
                 if (!pauseReported)
                 {
                     pauseReported = true;
-                    ReportBirthdayMailProblem("일시정지 중이라 게임을 한국어로 바꾸지 못했습니다. 생일 편지를 한국어로 받으려면 새벽 1시 전에 재개해 주세요.");
+                    FailureReport.Report(_logger, "일시정지 중이라 게임을 한국어로 바꾸지 못했습니다. 생일 편지를 한국어로 받으려면 새벽 1시 전에 재개해 주세요.");
                 }
 
                 return true;
             },
-            onStuck: () => ReportBirthdayMailProblem($"생일 편지를 기다릴 시각이 되었지만 '{project.Name}' 작업이 멈추지 않습니다. 게임을 확인해 주세요."),
+            onStuck: () => FailureReport.Report(_logger, $"생일 편지를 기다릴 시각이 되었지만 '{project.Name}' 작업이 멈추지 않습니다. 게임을 확인해 주세요."),
             ct);
     }
 
@@ -136,7 +135,7 @@ public partial class ScriptService
             // 게임 언어를 모르는 채로 이어 가지 않고 전체를 멈춘다.
             _logger.LogDebug(e, "생일 편지를 기다리다 난 오류");
             var message = $"생일 편지를 기다리다 오류가 나 전체 작업을 멈춥니다: {e.Message}";
-            ReportBirthdayMailProblem(message);
+            FailureReport.Report(_logger, message);
             throw new NormalEndException(message);
         }
 
@@ -172,21 +171,6 @@ public partial class ScriptService
         catch (System.Exception e) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning("일곱신상으로 옮기지 못했습니다. 그대로 이어 갑니다: {Reason}", e.Message);
-        }
-    }
-
-    private void ReportBirthdayMailProblem(string message)
-    {
-        _logger.LogError("{Message}", message);
-        Notify.Event(NotificationEvent.TaskError).Error(message);
-        try
-        {
-            UIDispatcherHelper.Invoke(() => Toast.Error(message));
-        }
-        catch (System.Exception e)
-        {
-            // 화면 안내가 실패해도 그룹을 멈추는 일은 계속해야 한다.
-            _logger.LogDebug(e, "화면 안내 표시 실패");
         }
     }
 }

@@ -12,13 +12,8 @@ using BetterGenshinImpact.GameTask.Common.BgiVision;
 using BetterGenshinImpact.GameTask.Common.Element.Assets;
 using BetterGenshinImpact.GameTask.Common.Job;
 using BetterGenshinImpact.GameTask.Runtime;
-using BetterGenshinImpact.Helpers;
-using BetterGenshinImpact.Service;
-using BetterGenshinImpact.Service.Notification;
-using BetterGenshinImpact.Service.Notification.Model.Enum;
 using Microsoft.Extensions.Logging;
 using Vanara.PInvoke;
-using Wpf.Ui.Violeta.Controls;
 
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
@@ -45,7 +40,8 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
         var reason = await TrySwitchTo(partyName);
         if (reason.Length > 0)
         {
-            Fail(partyName ?? "", reason);
+            throw FailureReport.Stop(runtime, _logger,
+                $"파티 [{partyName}](으)로 바꾸지 못해 작업을 멈춥니다: {reason}", "ko-party-fail");
         }
     }
 
@@ -270,25 +266,4 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
     }
 
     private static void Press(User32.VK key) => InputHub.Foreground.Keyboard.KeyPress(key);
-
-    private void Fail(string partyName, string reason)
-    {
-        var message = $"파티 [{partyName}](으)로 바꾸지 못해 작업을 멈춥니다: {reason}";
-        try
-        {
-            using var capture = runtime.CaptureToRectArea();
-            message += $" (화면: {KoreanScreenReader.SaveScreenshot(capture, "ko-party-fail")})";
-        }
-        catch (System.Exception e)
-        {
-            _logger.LogDebug(e, "실패 화면 저장 실패");
-        }
-
-        _logger.LogError("{Message}", message);
-        Notify.Event(NotificationEvent.TaskError).Error(message);
-        UIDispatcherHelper.Invoke(() => Toast.Error(message));
-        // 스크립트 예외만 던지면 설정 그룹의 다음 항목이 계속 실행되므로 작업 정지를 요청한다.
-        App.GetService<TaskStopService>()?.StopAll(TaskStopReason.UserRequested);
-        throw new NormalEndException(message);
-    }
 }
