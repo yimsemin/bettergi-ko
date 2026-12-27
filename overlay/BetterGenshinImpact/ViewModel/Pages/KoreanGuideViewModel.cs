@@ -93,7 +93,7 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
                     || notice.WebhookEnabled;
         Checks =
         [
-            new("정지 키", stopKey.Length > 0 ? stopKey : "‘현재 스크립트/개별 작업 중지’에 키를 정하세요. 예: F10",
+            new("정지 키", stopKey.Length > 0 ? stopKey : "‘현재 스크립트/개별 작업 정지’에 키를 정하세요. 예: F10",
                 stopKey.Length > 0, "단축키", Home.OpenHotKeyCommand),
             new("스크립트", scripts > 0 ? $"{scripts}개 받음" : "프로그램 폴더의 ‘스크립트_받기.cmd’로 받으면 기본 그룹도 만들어집니다.",
                 scripts > 0, "스크립트 받기", OpenScriptRepoCommand),

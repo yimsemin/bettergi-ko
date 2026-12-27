@@ -60,7 +60,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `branding/` | 앱 아이콘. 조립할 때 `Resources/Images/logo.*`를 덮어쓴다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 | 필수 |
 | `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |
-| `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs` | 알림 본문과 테스트 알림 번역 두 줄(`KoreanTextPatcher.TranslateNotification`) | 선택 |
+| `patches/korean-ui.patch` · `Service/Notification/NotificationService.cs`, `Model/NotificationTestResult.cs` | 알림 본문과 테스트 알림 결과의 번역(`KoreanTextPatcher.TranslateNotification`). 테스트 알림은 `알림에 스크린샷 포함`을 켠 경우에만 게임 화면을 붙인다 | 선택 |
 | `patches/korean-ui.patch` · `Service/Notification/NotificationConfig.cs` | 디스코드 알림 기본 이름 한 줄(`BetterGI·Ko`) | 선택 |
 | `patches/korean-ui.patch` · `Service/ChildSession/`, `View/Controls/ChildSession/`, `ViewModel/Windows/ChildSessionWindowViewModel.cs` | Windows가 그리는 분리 데스크톱 창의 문구 번역 | 선택 |
 | `patches/korean-window.patch` · `Service/ChildSession/ChildSessionService.cs`, `View/Windows/ChildSessionWindow.xaml.cs`, `ViewModel/Windows/ChildSessionWindowViewModel.cs` | 분리 데스크톱을 로그오프하면 창을 숨기지 않고 닫는다([알려진 문제](roadmap.md#알려진-문제)). 빼면 원본처럼 창을 숨긴다 | 선택 |
