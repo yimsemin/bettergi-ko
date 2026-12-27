@@ -249,6 +249,16 @@
                                    Appearance="Primary"
                                    Command="{Binding AddGroupCommand}"
                                    Content="새 그룹" />
+                        <!-- 기본 그룹은 그룹이 하나도 없을 때만 만들어지므로 여기서 먼저 알린다. -->
+                        <TextBlock Margin="0,20,0,8"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="기본 그룹을 받으려면 BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행하세요."
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap" />
+                        <ui:Button HorizontalAlignment="Center"
+                                   Command="{Binding OpenAppFolderCommand}"
+                                   Content="프로그램 폴더 열기" />
                     </StackPanel>
                     <DockPanel Visibility="{Binding HasGroup, Converter={StaticResource Show}}">
                         <DockPanel Height="50"
@@ -374,7 +384,8 @@
                                                         <MenuItem x:Name="RunFromItem"
                                                                   Command="{Binding Tag.RunFromCommand}"
                                                                   CommandParameter="{Binding DataContext}"
-                                                                  Header="여기부터 실행">
+                                                                  Header="여기부터 실행"
+                                                                  ToolTip="앞의 작업은 언어·파티 전환도 건너뜁니다">
                                                             <MenuItem.Style>
                                                                 <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="MenuItem">
                                                                     <Style.Triggers>
@@ -408,7 +419,7 @@
                                                              DockPanel.Dock="Right"
                                                              IsChecked="{Binding IsOn, Mode=TwoWay}"
                                                              Visibility="{Binding DataContext.IsEditable, ElementName=Root, Converter={StaticResource Show}}"
-                                                             ToolTip="끄면 이 작업을 건너뜁니다">
+                                                             ToolTip="끄면 다시 켤 때까지 이 작업을 건너뜁니다">
                                                 <ui:ToggleSwitch.LayoutTransform>
                                                     <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
                                                 </ui:ToggleSwitch.LayoutTransform>
@@ -417,7 +428,7 @@
                                                        AutomationProperties.Name="{Binding Title, StringFormat={}{0} 설정}"
                                                        Command="{Binding DataContext.OpenItemSettingsCommand, ElementName=Root}"
                                                        CommandParameter="{Binding}"
-                                                       Content="설정"
+                                                       Content="작업 설정"
                                                        DockPanel.Dock="Right"
                                                        Visibility="{Binding DataContext.IsEditable, ElementName=Root, Converter={StaticResource Show}}" />
                                             <ui:SymbolIcon x:Name="Kind"
@@ -453,6 +464,12 @@
                                                 <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
                                                 <Setter TargetName="Mark" Property="Symbol" Value="Checkmark24" />
                                                 <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Skipped">
+                                                <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="Mark" Property="Symbol" Value="Subtract24" />
+                                                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding State}" Value="Running">
                                                 <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
@@ -585,6 +602,7 @@
                 <ui:Button Appearance="Transparent" BorderThickness="0"
                            Command="{Binding OpenScriptRepoCommand}"
                            Content="스크립트 받기"
+                           ToolTip="원본 저장소를 엽니다. 확인한 버전과 기본 그룹은 프로그램 폴더의 ‘스크립트_받기.cmd’로 받습니다"
                            Icon="{ui:SymbolIcon ArrowDownload24}" />
                 <ui:Button Appearance="Transparent" BorderThickness="0"
                            Command="{Binding OpenNotificationCommand}"
@@ -596,7 +614,7 @@
                            Icon="{ui:SymbolIcon Keyboard24}" />
                 <ui:Button Appearance="Transparent" BorderThickness="0"
                            Command="{Binding OpenSettingsCommand}"
-                           Content="설정"
+                           Content="프로그램 설정"
                            Icon="{ui:SymbolIcon Settings24}" />
                 <ui:Button x:Name="GuideButton"
                            Appearance="Transparent"

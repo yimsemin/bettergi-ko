@@ -58,7 +58,7 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         new("첫 실행", SymbolRegular.TaskListLtr24,
         [
             new("1", "홈에서 그룹을 고르고 ‘실행’을 누릅니다. 처음 10분은 잘 움직이는지 지켜봅니다."),
-            new("2", "기본 그룹이 없으면 BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행합니다."),
+            new("2", "그룹이 하나도 없으면 BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행합니다."),
             new("3", "그룹을 직접 만들 때는 게임 언어 전환(간체 중국어) → 파티 전환 → 하고 싶은 작업 → 게임 언어 전환(한국어) 순서로 넣습니다."),
         ]),
         new("막혔을 때", SymbolRegular.QuestionCircle24,
@@ -84,8 +84,9 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
     private void Refresh()
     {
         var stopKey = KoreanHomeViewModel.KeyText(config.HotKeyConfig.CancelTaskHotkey);
+        // 함께 넣은 스크립트는 언제나 있으므로 받았는지의 근거로 세지 않는다.
         var scripts = ScriptControlViewModel.LoadAllJsScriptProjects()
-            .Count(script => !HomeText.IsHelper(new ScriptGroupProject(script)));
+            .Count(script => !HomeText.IsBuiltIn(new ScriptGroupProject(script)));
         var notice = config.NotificationConfig;
         var sends = notice.GetType().GetProperties()
             .Any(property => property.PropertyType == typeof(bool) && property.Name.EndsWith("NotificationEnabled")
@@ -95,17 +96,11 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         [
             new("정지 키", stopKey.Length > 0 ? stopKey : "‘현재 스크립트/개별 작업 정지’에 키를 정하세요. 예: F10",
                 stopKey.Length > 0, "단축키", Home.OpenHotKeyCommand),
-            new("스크립트", scripts > 0 ? $"{scripts}개 받음" : "프로그램 폴더의 ‘스크립트_받기.cmd’로 받으면 기본 그룹도 만들어집니다.",
-                scripts > 0, "스크립트 받기", OpenScriptRepoCommand),
+            new("스크립트", scripts > 0 ? $"{scripts}개 받음"
+                    : "BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행하세요. 그룹이 없으면 기본 그룹도 만듭니다.",
+                scripts > 0, "프로그램 폴더 열기", Home.OpenAppFolderCommand),
             new("알림", sends ? "켜짐" : "선택 사항입니다. 디스코드 등으로 시작과 끝을 알립니다.",
                 sends ? true : null, "알림", Home.OpenNotificationCommand),
         ];
-    }
-
-    [RelayCommand]
-    private void OpenScriptRepo()
-    {
-        Home.OpenScriptRepoCommand.Execute(null);
-        Refresh();
     }
 }

@@ -29,7 +29,7 @@ powershell -File scripts/update-upstream.ps1
 
 | 확인할 것 | 방법 | 달라졌으면 |
 |---|---|---|
-| 원본에 넣은 한 줄이 들어간다 | `build.ps1` | `RunMulti`에서 `ExecuteProject`를 부르는 곳을 `ExecuteProjectWithBirthdayMail`로 바꾼다. |
+| 원본에 넣은 두 줄이 들어간다 | `build.ps1` | `RunMulti`에서 `ExecuteProject`를 부르는 곳을 `ExecuteProjectWithBirthdayMail`로 바꾸고, `CopyProjectProperties`에 `Origins.AddOrUpdate(target, source)`를 더한다. |
 | 항목을 실행하는 곳이 한 곳이고, `NormalEndException`이 그룹을 멈추고, 스크립트 취소 방식이 그대로다 | `check-upstream-deps.ps1` | 나온 문구의 파일을 읽고 `ScriptService.BirthdayMail.cs`를 고친다. |
 | 멈출 때와 실행 순서의 규칙 | `dotnet run --project tests/korean-game` | 실패한 규칙을 보고 `ScheduledInterrupt.cs`나 `BirthdayMailTime.cs`를 고친다. |
 | 원본에 같은 기능이 생겼는지 | 릴리스 설명과 그룹 설정 창 | 원본 기능으로 바꾸고 이 기능을 뺀다. |
@@ -68,13 +68,14 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `patches/korean-native.patch` · `Service/Instance/InstanceVisualIdentity.cs` | 창 제목·트레이에 붙는 실행 위치 이름(주 인스턴스·분리 데스크톱) 번역 한 줄 | 선택 |
 | `patches/korean-native.patch` · `View/Windows/ScriptRepoWindow.xaml.cs`, `Service/RecognitionTemplateEditorService.cs`, `ViewModel/`의 파일·폴더 선택 창을 여는 곳 | Windows가 그리는 선택 창의 제목·파일 형식 번역. 창마다 `KoreanTextPatcher.Localize` 한 줄 | 선택 |
 | `patches/korean-titlebar.patch` · `View/MainWindow.xaml`, `ViewModel/MainWindowViewModel.cs` | 제목 표시줄에서 리딤코드 버튼을 감추고, 테마 버튼은 어두움·밝음(Mica) 둘만 바꾼다. 저장된 Acrylic은 같은 밝기의 Mica로 바꾼다. 빼면 원본 버튼과 테마 네 가지가 된다 | 선택 |
+| `patches/korean-game.patch` · `ViewModel/Pages/ScriptControlViewModel.cs` | 여러 그룹을 돌릴 때 홈에 현재 그룹과 실행 결과를 알린다. 홈이 반환값을 쓰므로 홈과 함께 두거나 뺀다 | 선택 |
 | `patches/korean-game.patch` · `Core/Script/EngineExtend.cs` | 스크립트에 `gameLanguageSwitch`, `partySwitch`, `dailyRewards` 등록 | 필수 |
 | `patches/korean-game.patch` · `GameTask/GameLoading/GameLoading.cs` | 한국어 로그인 화면 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/`, `User/JsScript/GameLanguageSwitch/` | 확인하는 언어 전환과 로그인 판정 | 필수 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/PartySwitch.cs`, `PartyNameMatcher.cs`, `User/JsScript/PartySwitch/` | 한국어 이름으로 파티 전환. 원본의 파티 화면 판정(`Bv.IsInPartyViewUi`), `PartyBtnChooseView` 이미지, `ReturnMainUiTask`에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/DailyRewards.cs`, `DailyRewardText.cs`, `User/JsScript/`의 `CraftResin/`, `EncounterPoints/`, `GuildRewards/`, `BattlePass/`, `SereniteaPot/`, `ClaimMail/` | 보상 받기 작업. 원본 `GameTask/Common/Job`의 작업을 직접 부르고, 돌려주는 중국어 결과를 비교한다. 빼면 이 작업들을 쓸 수 없다 | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/SendNotification/` | 디스코드 알림 보내기. 원본의 `notification.send`에 기댄다 | 선택 |
-| `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.BirthdayMail.cs`, `Service/BirthdayMailConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기. 원본 수정은 한 줄이고, 설정은 `User/korean-birthday-mail.json`에 저장한다([점검](#생일-편지를-한국어로-받기-점검)) | 선택 |
+| `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.BirthdayMail.cs`, `Service/BirthdayMailConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기. 원본 수정은 두 줄(항목 실행, 사본의 원래 항목 기록)이고, 설정은 `User/korean-birthday-mail.json`에 저장한다([점검](#생일-편지를-한국어로-받기-점검)) | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/WaitUntil/` | 정한 시각까지 대기 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 원본의 페이지 이름과 `RootNavigation`에 기댄다 | 선택 |

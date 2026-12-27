@@ -24,6 +24,10 @@
                         <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
                         <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding HasFailures}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Phase}" Value="Failed">
                         <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
                         <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
@@ -72,6 +76,10 @@
                                 <DataTrigger Binding="{Binding Phase}" Value="Finished">
                                     <Setter Property="Symbol" Value="Checkmark24" />
                                     <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasFailures}" Value="True">
+                                    <Setter Property="Symbol" Value="Warning24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Phase}" Value="Stopped">
                                     <Setter Property="Symbol" Value="Stop24" />
@@ -137,6 +145,10 @@
                            Command="{Binding OpenHotKeyCommand}"
                            Content="단축키 정하기"
                            Visibility="{Binding NeedsStopKey, Converter={StaticResource Show}}" />
+                <ui:Button Margin="16,0,0,0"
+                           Command="{Binding OpenGamePathCommand}"
+                           Content="게임 경로 확인"
+                           Visibility="{Binding NeedsGamePath, Converter={StaticResource Show}}" />
                 <ui:Button Margin="16,0,0,0"
                            Appearance="Primary"
                            Command="{Binding ResumeCommand}"

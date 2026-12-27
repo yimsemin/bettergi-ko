@@ -32,12 +32,12 @@ public sealed record HomeRunSnapshot(
     /// <summary>지금 하는 작업이 알린 진행 상황. 알리지 않으면 빈 문자열</summary>
     public string Progress { get; init; } = "";
 
+    /// <summary>지금 그룹에서 이번 실행이 처음 시작한 자리. 그 앞은 건너뛴 작업이다. 모르면 -1</summary>
+    public int From { get; init; } = -1;
+
     /// <summary>지금 하는 작업의 진행 정도(0~1). 남은 시간을 모르면 null</summary>
     public double? Fraction { get; init; }
 }
-
-/// <summary>한국어판: 그룹의 항목 하나를 찾을 때 쓰는 값. Settings 는 같은 객체인지로만 비교한다.</summary>
-public readonly record struct HomeRunItem(string Folder, string Name, object? Settings);
 
 // 한국어판: 설정 그룹이 어디까지 갔는지 모은다. 홈, 스케줄러, 명령줄 중 어디서 시작했든 ScriptService 가 알려 준다.
 // 화면과 게임을 모르는 규칙만 있어 tests/korean-game 에서 검사한다.
@@ -51,6 +51,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     private HomeRunPhase _phase = HomeRunPhase.Idle;
     private string _group = "";
     private int _index = -1;
+    private int _from = -1;
     private string? _interlude;
     private string _message = "";
     private string? _stopMessage;
@@ -73,7 +74,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             {
                 var phase = _phase is HomeRunPhase.Running or HomeRunPhase.Connecting && _paused ? HomeRunPhase.Paused : _phase;
                 var elapsed = _phase == HomeRunPhase.Idle ? TimeSpan.Zero : (_ended ?? now()) - _started;
-                var snapshot = new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed);
+                var snapshot = new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed) { From = _from };
                 if (_progress == null || !snapshot.IsActive) return snapshot;
                 var at = _pausedAt ?? now();
                 double? fraction = _finish is not { } finish ? null
@@ -115,6 +116,21 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         }
     }
 
+    /// <summary>여러 그룹을 돌릴 때 다음 그룹으로 넘어간다. 그룹을 읽지 못해도 어느 그룹인지 남는다.</summary>
+    public void GroupEntered(string group)
+    {
+        lock (_lock)
+        {
+            if (_phase is not (HomeRunPhase.Connecting or HomeRunPhase.Running)) return;
+            ClearProgress();
+            _phase = HomeRunPhase.Running;
+            _group = group;
+            _index = -1;
+            _from = -1;
+            if (!_queue.Contains(group)) _queue.Add(group);
+        }
+    }
+
     /// <summary>항목을 시작한다.</summary>
     public void ItemStarted(string group, int index)
     {
@@ -124,6 +140,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             _phase = HomeRunPhase.Running;
             _sawItem = true;
             ClearProgress();
+            if (_group != group || _index < 0) _from = index;
             _group = group;
             _index = index;
             if (!_queue.Contains(group)) _queue.Add(group);
@@ -144,7 +161,17 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     {
         lock (_lock)
         {
-            _stopMessage = message;
+            // 끼워 넣은 일에서 멈췄으면 지금 작업의 실패로 읽히지 않게 앞에 적는다.
+            _stopMessage = _interlude != null ? $"({_interlude}) {message}" : message;
+        }
+    }
+
+    /// <summary>게임 연결이 끊겨 멈췄다. 앞서 남긴 이유가 있으면 그것을 둔다.</summary>
+    public void ConnectionLost()
+    {
+        lock (_lock)
+        {
+            _stopMessage ??= "게임 연결이 끊겨 멈췄습니다. 원신이 켜져 있는지 확인해 주세요.";
         }
     }
 
@@ -221,7 +248,8 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _paused = false;
         _interlude = null;
         _ended = now();
-        if (cancelled || _stoppedByUser)
+        // 이어 갈 수 없어 그룹을 멈출 때도 정지 요청을 쓰므로, 남긴 이유가 있으면 실패다.
+        if (_stopMessage == null && (cancelled || _stoppedByUser))
         {
             _phase = HomeRunPhase.Stopped;
         }
@@ -243,6 +271,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _failed.Clear();
         _group = "";
         _index = -1;
+        _from = -1;
         _interlude = null;
         _message = "";
         _stopMessage = null;
@@ -253,26 +282,5 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _stoppedByUser = false;
         _started = now();
         _ended = null;
-    }
-
-    /// <summary>
-    /// 실행하는 항목이 그룹의 몇 번째인지 찾는다. 원본은 항목의 사본을 실행하므로 설정 객체로 먼저 맞추고,
-    /// 설정이 없는 항목은 앞에서 실행한 자리 다음부터 같은 이름을 찾는다.
-    /// </summary>
-    public static int FindIndex(IReadOnlyList<HomeRunItem> items, HomeRunItem target, int last)
-    {
-        if (target.Settings != null)
-        {
-            for (var i = 0; i < items.Count; i++)
-            {
-                if (ReferenceEquals(items[i].Settings, target.Settings)) return i;
-            }
-        }
-
-        var same = Enumerable.Range(0, items.Count)
-            .Where(i => items[i].Folder == target.Folder && items[i].Name == target.Name).ToList();
-        if (same.Count == 0) return -1;
-        var next = same.FindIndex(i => i > last);
-        return next >= 0 ? same[next] : same[0];
     }
 }

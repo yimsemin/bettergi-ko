@@ -3,6 +3,8 @@ using System.Linq;
 
 namespace BetterGenshinImpact.Service.Ui;
 
+public sealed record ChildRunItem(string Group, int Index);
+
 /// <summary>한국어판: 분리 데스크톱의 BetterGI가 본창에 알려 주는 실행 상태. 시각은 모두 UTC다.</summary>
 /// <param name="Title">홈의 상태 상자 제목</param>
 /// <param name="Text">상태 상자 설명. 실행 중이면 걸린 시간은 뺀다.</param>
@@ -16,6 +18,13 @@ public sealed record ChildRunStatus(HomeRunPhase Phase, string Title, string Tex
     public string Group { get; init; } = "";
     public int Index { get; init; } = -1;
     public bool CanResume { get; init; }
+    public int From { get; init; } = -1;
+
+    /// <summary>오류가 난 작업</summary>
+    public ChildRunItem[] Failed { get; init; } = [];
+
+    /// <summary>끝났지만 오류로 건너뛴 작업이 있다.</summary>
+    public bool HasFailures => Phase == HomeRunPhase.Finished && Failed.Length > 0;
 
     /// <summary>본창이 마지막으로 시킨 일의 결과</summary>
     public ChildRunReply? Reply { get; init; }
@@ -34,9 +43,9 @@ public sealed record ChildRunStatus(HomeRunPhase Phase, string Title, string Tex
     public bool IsLost(DateTime now) => IsActive && !IsConnected(now);
 
     private bool IsSame(ChildRunStatus other) =>
-        (Phase, Title, Text, Progress, Group, Index, CanResume, Reply)
-        == (other.Phase, other.Title, other.Text, other.Progress, other.Group, other.Index, other.CanResume, other.Reply)
-        && Queue.SequenceEqual(other.Queue);
+        (Phase, Title, Text, Progress, Group, Index, From, CanResume, Reply)
+        == (other.Phase, other.Title, other.Text, other.Progress, other.Group, other.Index, other.From, other.CanResume, other.Reply)
+        && Queue.SequenceEqual(other.Queue) && Failed.SequenceEqual(other.Failed);
 
     /// <summary>내용이 그대로면 바뀐 때를 이어받는다.</summary>
     public ChildRunStatus Following(ChildRunStatus? last) => last != null && IsSame(last) ? this with { Changed = last.Changed } : this;
@@ -50,6 +59,8 @@ public sealed record ChildRunStatus(HomeRunPhase Phase, string Title, string Tex
 public sealed record ChildRunView(HomeRunPhase Phase, string Title, string Text, double Progress)
 {
     private const string Name = "분리 데스크톱";
+
+    public bool HasFailures { get; init; }
 
     public bool IsActive => Phase is HomeRunPhase.Connecting or HomeRunPhase.Running or HomeRunPhase.Paused;
 
@@ -76,6 +87,6 @@ public sealed record ChildRunView(HomeRunPhase Phase, string Title, string Text,
             text = text.Length > 0 ? $"{text} · {elapsed}" : elapsed;
         }
 
-        return new(status.Phase, $"{Name}: {status.Title}", text, status.Progress);
+        return new(status.Phase, $"{Name}: {status.Title}", text, status.Progress) { HasFailures = status.HasFailures };
     }
 }

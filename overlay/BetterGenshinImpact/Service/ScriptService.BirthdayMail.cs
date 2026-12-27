@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using BetterGenshinImpact.Core.Config;
@@ -27,12 +28,15 @@ public partial class ScriptService
     // 마지막으로 편지를 기다린 날의 시작 시각. 다음 작업이나 그룹이 같은 날 되풀이하지 않게 한다.
     private static DateTime? _birthdayMailHandled;
 
+    // 원본은 항목의 사본을 실행한다. 이름이 같은 작업이 여럿이어도 몇 번째인지 알도록 사본마다 원래 항목을 적어 둔다.
+    private static readonly ConditionalWeakTable<ScriptGroupProject, ScriptGroupProject> Origins = new();
+
     // 홈이 보여 줄 진행 상황도 여기서 알린다. 그룹의 항목은 모두 이곳을 지난다.
     private async Task ExecuteProjectWithBirthdayMail(GameRuntime runtime, ScriptGroupProject project, CancellationToken ct)
     {
         var tracker = HomeRunTracker.Instance;
         var group = project.GroupInfo?.Name ?? "";
-        var index = FindItemIndex(project, tracker.Current);
+        var index = FindItemIndex(project);
         tracker.ItemStarted(group, index);
         try
         {
@@ -55,11 +59,11 @@ public partial class ScriptService
         }
     }
 
-    private static int FindItemIndex(ScriptGroupProject project, HomeRunSnapshot current)
+    private static int FindItemIndex(ScriptGroupProject project)
     {
-        static HomeRunItem ToItem(ScriptGroupProject item) => new(item.FolderName, item.Name, item.JsScriptSettingsObject);
-        var items = project.GroupInfo?.Projects.ToList().Select(ToItem).ToList() ?? [];
-        return HomeRunTracker.FindIndex(items, ToItem(project), current.Group == project.GroupInfo?.Name ? current.Index : -1);
+        if (!Origins.TryGetValue(project, out var origin)) origin = project;
+        var items = project.GroupInfo?.Projects.ToList() ?? [];
+        return items.FindIndex(item => ReferenceEquals(item, origin));
     }
 
     private async Task ExecuteProjectWithInterrupt(GameRuntime runtime, ScriptGroupProject project, CancellationToken ct)

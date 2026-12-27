@@ -52,6 +52,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private string _statusText = "";
     [ObservableProperty] private bool _isActive;
     [ObservableProperty] private bool _isEnded;
+    [ObservableProperty] private bool _hasFailures;
+    [ObservableProperty] private bool _needsGamePath;
     [ObservableProperty] private bool _canResume;
     [ObservableProperty] private string _pauseText = "일시정지";
     [ObservableProperty] private string _pauseKey = "";
@@ -214,7 +216,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var notice = BirthdayMail.Enabled
             ? BirthdayNotice.Create(BirthdayCalendarStore.Get(), DateTime.Now, IsBirthdaySkipped, BirthdayMail.Player)
             : new BirthdayNotice("0시 50분에 멈추고 1시 10분까지 한국어로 기다린 뒤 이어 갑니다.", "");
-        (BirthdayText, BirthdayButton) = (notice.Text, notice.Button);
+        BirthdayText = BirthdayMail.Enabled ? $"매일 0:50~1:10 대기 · {notice.Text}" : notice.Text;
+        BirthdayButton = notice.Button;
         PlayerBirthdayText = BirthdayMail.Player is { } player ? $"내 생일 {player.Month}월 {player.Day}일" : "내 생일 넣기";
     }
 
@@ -269,6 +272,9 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var item = group != null && _run.Index >= 0 && _run.Index < group.Projects.Count ? group.Projects[_run.Index] : null;
         CanResume = _run.Phase is HomeRunPhase.Failed or HomeRunPhase.Stopped && item is { Status: "Enabled" };
         NeedsStopKey = _run.Phase == HomeRunPhase.Idle && StopKey.Length == 0;
+        HasFailures = _run.Phase == HomeRunPhase.Finished && _run.Failed.Count > 0;
+        // 작업을 하나도 시작하지 못하고 멈추면 게임 연결을 확인해야 한다.
+        NeedsGamePath = _run.Phase == HomeRunPhase.Failed && item == null && !_engine.IsGameConnected;
         // 0.01 단위로만 바꾸어 분리 데스크톱의 상태 파일을 자주 쓰지 않는다.
         Progress = Math.Round(_run.Fraction ?? 0, 2);
         var time = HomeText.Duration(_run.Elapsed);
@@ -295,8 +301,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             HomeRunPhase.Paused => (_run.Group.Length > 0 ? $"{_run.Group} 일시정지됨" : "일시정지됨", progress),
             HomeRunPhase.Stopped => ($"{_run.Group} 정지함", progress),
             HomeRunPhase.Failed => ($"{HomeText.WithSubject(_run.Group)} 멈췄습니다", FailText(item)),
-            HomeRunPhase.Finished => (_run.Queue.Count > 1 ? $"그룹 {_run.Queue.Count}개를 모두 끝냈습니다" : $"{_run.Group} 완료",
-                FinishText(time)),
+            HomeRunPhase.Finished => (FinishTitle(), FinishText(time)),
             _ when NeedsStopKey => ("정지 단축키를 정해 주세요", "실행 중에는 프로그램이 마우스를 쓰므로 키로 멈출 수 있어야 합니다."),
             _ => ("대기 중", "그룹의 ‘실행’을 누르면 게임 연결부터 자동으로 진행합니다."),
         };
@@ -309,7 +314,9 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
                 : _run.Group.Length > 0 ? "게임에 연결하고 있습니다." : "";
             ChildRunStore.Write(new ChildRunStatus(Phase, StatusTitle, text, Progress, now - _run.Elapsed, now)
             {
-                Queue = [.. _run.Queue], Group = _run.Group, Index = _run.Index, CanResume = CanResume, Reply = _reply,
+                Queue = [.. _run.Queue], Group = _run.Group, Index = _run.Index, From = _run.From, CanResume = CanResume,
+                Failed = [.. _run.Failed.Select(fail => new ChildRunItem(fail.Group, fail.Index))],
+                Reply = _reply,
             });
         }
     }
@@ -329,6 +336,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         IsActive = child.IsActive;
         IsEnded = !child.IsActive;
         CanResume = !child.IsActive && IsChildConnected && _child!.CanResume;
+        HasFailures = child.HasFailures;
+        NeedsGamePath = false; // 분리 데스크톱의 게임 설정은 그 안에서 본다.
         PauseText = child.Phase == HomeRunPhase.Paused ? "계속" : "일시정지";
         PauseKey = StopKey = ""; // 단축키는 분리 데스크톱 안에서만 듣는다.
         NeedsStopKey = false;
@@ -344,7 +353,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     // 그룹과 작업 줄에 표시할 실행
     private HomeRunSnapshot Shown => _childShown && IsChildConnected && _child is { } child
-        ? new HomeRunSnapshot(child.Phase, child.Queue, child.Group, child.Index, null, [], "", TimeSpan.Zero)
+        ? new HomeRunSnapshot(child.Phase, child.Queue, child.Group, child.Index, null,
+            child.Failed.Select(fail => (fail.Group, fail.Index)).ToList(), "", TimeSpan.Zero) { From = child.From }
         : _run;
 
     private void RefreshChild()
@@ -429,17 +439,31 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     private string FailText(ScriptGroupProject? item)
     {
-        var reason = _run.Message.Length > 0
-            ? Service.I18n.KoreanTextPatcher.TranslateNotification(_run.Message)
-            : item == null ? "게임에 연결하지 못했거나 실행할 작업이 없습니다." : "원인은 로그에서 확인할 수 있습니다.";
-        return item == null ? reason! : $"{HomeText.Title(item)}: {reason}";
+        var reason = _run.Message.Length > 0 ? Service.I18n.KoreanTextPatcher.TranslateNotification(_run.Message) : null;
+        if (item != null) return $"{HomeText.Title(item)}: {reason ?? "원인은 로그에서 확인할 수 있습니다."}";
+        if (_engine.IsGameConnected) return reason ?? "실행할 작업이 없거나 그룹을 읽지 못했습니다. 그룹의 작업과 로그를 확인해 주세요.";
+        return $"{reason ?? "게임에 연결하지 못했거나 실행할 작업이 없습니다."} 원신을 켠 뒤 다시 실행하거나 원신 설치 위치를 확인해 주세요.";
     }
 
+    private string FinishTitle()
+    {
+        var title = _run.Queue.Count > 1 ? $"그룹 {_run.Queue.Count}개를 모두 끝냈습니다" : $"{_run.Group} 완료";
+        if (_run.Failed.Count == 0) return title;
+        var name = _run.Queue.Count > 1 ? $"그룹 {_run.Queue.Count}개" : _run.Group;
+        return $"{name} 실행 끝 · 작업 {_run.Failed.Count}개 실패";
+    }
+
+    // 여러 그룹에 같은 이름의 작업이 있으므로 여러 그룹을 돌렸으면 그룹 이름을 붙인다.
     private string FinishText(string time)
     {
         if (_run.Failed.Count == 0) return $"걸린 시간 {time}";
-        var names = _run.Failed.Select(fail => FindGroup(fail.Group)?.Projects.ElementAtOrDefault(fail.Index))
-            .OfType<ScriptGroupProject>().Select(HomeText.Title).Distinct();
+        var names = _run.Failed
+            .Select(fail => (fail.Group, Item: FindGroup(fail.Group)?.Projects.ElementAtOrDefault(fail.Index)))
+            .Where(fail => fail.Item != null)
+            .Select(fail => _run.Queue.Count > 1 ? $"{fail.Group} › {HomeText.Title(fail.Item!)}" : HomeText.Title(fail.Item!))
+            // 같은 이름의 작업이 여럿 실패하면 제목의 개수와 맞게 횟수를 적는다.
+            .GroupBy(name => name)
+            .Select(same => same.Count() > 1 ? $"{same.Key} {same.Count()}개" : same.Key);
         return $"걸린 시간 {time} · 오류로 건너뛴 작업: {string.Join(", ", names)}";
     }
 
@@ -503,10 +527,10 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             row.Number = $"{i + 1}";
             row.IsOn = item.Status == "Enabled";
             row.Title = HomeText.Title(item);
-            row.Detail = HomeText.Detail(item);
             row.State = shown.Phase != HomeRunPhase.Idle && shown.Failed.Contains((group!.Name, i)) ? HomeItemState.Failed
                 : item.Status != "Enabled" ? HomeItemState.Off
                 : !mine || i > shown.Index ? HomeItemState.Waiting
+                : i < shown.From ? HomeItemState.Skipped
                 : i < shown.Index ? HomeItemState.Done
                 : shown.Phase switch
                 {
@@ -514,6 +538,9 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
                     HomeRunPhase.Paused or HomeRunPhase.Stopped => HomeItemState.Paused,
                     _ => HomeItemState.Running,
                 };
+            var detail = HomeText.Detail(item);
+            row.Detail = row.State != HomeItemState.Skipped ? detail
+                : detail.Length > 0 ? $"이번에는 건너뜀 · {detail}" : "이번에는 건너뜀";
         }
     }
 
@@ -549,6 +576,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             return Task.CompletedTask;
         }
 
+        _tracker.Clear(); // 이 화면의 지난 결과가 남으면 분리 데스크톱의 결과를 가린다.
         Send(ChildRunAction.Run, groups.Select(group => group.Name).ToArray(), from == null ? -1 : groups[0].Projects.IndexOf(from));
         CancelPick();
         return Task.CompletedTask;
@@ -905,6 +933,14 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     [RelayCommand]
     private void OpenSettings() => _navigation.Navigate(typeof(CommonSettingsPage));
+
+    [RelayCommand]
+    private void OpenGamePath() => _navigation.Navigate(typeof(HomePage));
+
+    // ‘스크립트_받기.cmd’가 있는 곳을 연다.
+    [RelayCommand]
+    private void OpenAppFolder() =>
+        Process.Start(new ProcessStartInfo(Global.Absolute(".")) { UseShellExecute = true });
 
     [RelayCommand]
     private void OpenGuide() => _navigation.Navigate(typeof(KoreanGuidePage));
