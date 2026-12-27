@@ -67,6 +67,16 @@ public static class KoreanTextPatcher
         }
     }
 
+    // 한국어판: 파일·폴더 선택 창은 Windows가 그려 화면 훑기가 닿지 않으므로 열기 전에 바꾼다.
+    public static void Localize(Microsoft.Win32.FileDialog dialog)
+    {
+        dialog.Title = TranslateNotification(dialog.Title)!;
+        dialog.Filter = TranslateNotification(dialog.Filter)!;
+    }
+
+    public static void Localize(Wpf.Ui.Violeta.Win32.OpenFolderDialog dialog) =>
+        dialog.Description = TranslateNotification(dialog.Description)!;
+
     // 한국어판: 보이는 창을 모두 훑는다. 게임 위에 겹치는 오버레이 창은 제외한다.
     private static void PatchWindows()
     {
