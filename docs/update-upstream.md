@@ -14,13 +14,13 @@ powershell -File scripts/update-upstream.ps1
 
 `upstream.json`을 새 태그로 바꾸고 원본 의존 검사, 빌드, 번역 검사를 한다. patch가 안 맞거나 빌드가 실패하면 `upstream.json`을 되돌린다.
 
-원본 의존 검사(`scripts/check-upstream-deps.ps1`)는 빌드가 잡지 못하는 것을 본다. `overlay/`가 이름으로 찾는 원본의 화면 판정 이미지·페이지·창·입력 칸과, `overlay/`의 파일이 원본 파일과 경로가 겹치는지, [생일 편지를 한국어로 받기](#생일-편지를-한국어로-받기-점검)이 기대는 실행 방식과 [홈](guide.md#홈)이 기대는 시작 화면·왼쪽 메뉴의 자리가 그대로인지다. 문제가 나와도 `upstream.json`은 되돌리지 않는다.
+원본 의존 검사(`scripts/check-upstream-deps.ps1`)는 빌드가 잡지 못하는 것을 본다. `overlay/`가 이름으로 찾는 원본의 화면 판정 이미지·페이지·창·입력 칸과, `overlay/`의 파일이 원본 파일과 경로가 겹치는지, [생일 편지 기능](#생일-편지를-한국어로-받기-점검)이 기대는 실행 방식과 [홈](guide.md#홈)이 기대는 시작 화면·왼쪽 메뉴의 자리·스크립트 로그 이름이 그대로인지, 보상 받기가 비교하는 결과 문구와 아이콘 위치, ZIP에서 뺀 글자 인식 모델도 본다. 문제가 나와도 `upstream.json`은 되돌리지 않는다.
 
 ## 마무리
 
 1. patch가 안 맞으면 `.cache/upstream/<새 태그>/`의 파일을 보고 `patches/`를 고친다.
 2. 번역 검사에 `누락`이 있으면 `overlay/BetterGenshinImpact/User/I18n/ko.json`에 번역을 추가하고, `원본에서 사라진 키`는 지운다. 화면에 직접 적힌 새 문구는 `ko-untranslated.py`의 `COVERED`에 적은 화면만 검사된다. 그 밖의 새 문구는 [번역 대상 기준](translation.md#번역-대상-기준)에 맞는 것을 `ko.extra.json`에 추가한다. 새 원신 버전을 지원하는 릴리스면 [용어 사전도 갱신](../.agents/skills/ko-update-glossary/SKILL.md)한다.
-3. [생일 편지를 한국어로 받기](#생일-편지를-한국어로-받기-점검)을 점검한다.
+3. 아래 [생일 편지 점검](#생일-편지를-한국어로-받기-점검)을 한다.
 4. [ZIP](build.md#zip-만들기)을 만들어 게임에서 [확인 항목](guide.md#처음-실행에서-확인할-것)을 확인하고, [검증 기록](verification.md)을 고친다.
 
 ## 생일 편지를 한국어로 받기 점검
