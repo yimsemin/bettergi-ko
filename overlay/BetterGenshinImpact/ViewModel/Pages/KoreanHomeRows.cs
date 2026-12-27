@@ -77,10 +77,6 @@ public static partial class HomeText
         ["WaitUntil"] = "until",
     };
 
-    public const string Off = "끔";
-
-    // 전투가 있는 스크립트. 지도 경로(Pathing) 작업에도 전투가 있을 수 있다.
-
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
 
     public static SymbolRegular Icon(ScriptGroupProject item) => item.FolderName switch

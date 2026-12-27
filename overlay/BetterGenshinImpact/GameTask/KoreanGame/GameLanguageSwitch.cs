@@ -8,14 +8,9 @@ using BetterGenshinImpact.GameTask.Common;
 using BetterGenshinImpact.GameTask.Common.BgiVision;
 using BetterGenshinImpact.GameTask.AutoGeniusInvokation.Exception;
 using BetterGenshinImpact.GameTask.Runtime;
-using BetterGenshinImpact.Helpers;
-using BetterGenshinImpact.Service;
-using BetterGenshinImpact.Service.Notification;
-using BetterGenshinImpact.Service.Notification.Model.Enum;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using Vanara.PInvoke;
-using Wpf.Ui.Violeta.Controls;
 
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
@@ -81,7 +76,9 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
             _logger.LogWarning("게임 언어 전환 {Attempt}/{Max}: {Reason}", attempt, Attempts, reason);
         }
 
-        Fail(target, reason, closeGameOnFail);
+        var action = closeGameOnFail ? "작업을 멈추고 게임을 끕니다" : "작업을 멈춥니다";
+        throw FailureReport.Stop(runtime, _logger,
+            $"게임 언어를 {target}(으)로 바꾸지 못해 {action}: {reason}", "ko-language-fail", closeGameOnFail);
     }
 
     private bool IsGameReady()
@@ -233,32 +230,5 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
         runtime.GameRegion1080PPosMove(x, y);
         await runtime.Delay(400, ct);
         runtime.GameRegion1080PPosClick(x, y);
-    }
-
-    private void Fail(string target, string reason, bool closeGame)
-    {
-        var action = closeGame ? "작업을 멈추고 게임을 끕니다" : "작업을 멈춥니다";
-        var message = $"게임 언어를 {target}(으)로 바꾸지 못해 {action}: {reason}";
-        try
-        {
-            using var capture = runtime.CaptureToRectArea();
-            message += $" (화면: {KoreanScreenReader.SaveScreenshot(capture, "ko-language-fail")})";
-        }
-        catch (System.Exception e)
-        {
-            _logger.LogDebug(e, "실패 화면 저장 실패");
-        }
-
-        _logger.LogError("{Message}", message);
-        Notify.Event(NotificationEvent.TaskError).Error(message);
-        UIDispatcherHelper.Invoke(() => Toast.Error(message));
-        // 스크립트 예외만 던지면 설정 그룹의 다음 항목이 계속 실행되므로 작업 정지를 요청한다.
-        App.GetService<TaskStopService>()?.StopAll(TaskStopReason.UserRequested);
-        if (closeGame)
-        {
-            SystemControl.CloseGame();
-        }
-
-        throw new NormalEndException(message);
     }
 }
