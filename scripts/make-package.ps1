@@ -5,6 +5,12 @@
 . "$PSScriptRoot\upstream.ps1"
 Set-Location $Root
 
+# 오래 걸리는 작업 뒤에 실패하지 않도록 필요한 도구를 먼저 확인한다.
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git이 없습니다. winget install Git.Git 으로 설치하고 새 창에서 다시 실행하세요.' }
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue) -or -not (dotnet --list-sdks | Select-String '^10\.')) {
+    throw '.NET 10 SDK가 없습니다. winget install Microsoft.DotNet.SDK.10 으로 설치하고 새 창에서 다시 실행하세요.'
+}
+
 $version = (Get-Upstream).tag
 $source = New-WorkTree
 
@@ -13,7 +19,11 @@ Set-Content dist\.gitignore '*' -Encoding ascii
 
 $archive = "dist\BetterGI_v$version.7z"
 if (-not (Test-Path $archive)) {
-    Invoke-Checked '공식 배포본 내려받기' { gh release download $version -R babalae/better-genshin-impact --pattern "BetterGI_v$version.7z" --dir dist }
+    '공식 배포본을 내려받습니다(약 470MB).'
+    # 공개 파일이라 로그인 없이 받는다. 다 받은 뒤에 이름을 바꿔, 받다 끊긴 파일이 남지 않게 한다.
+    $url = "$((Get-Upstream).repo)/releases/download/$version/BetterGI_v$version.7z"
+    Invoke-Checked '공식 배포본 내려받기' { curl.exe --fail --location --retry 3 --silent --show-error --output "$archive.part" $url }
+    Move-Item "$archive.part" $archive
 }
 
 $work = 'dist\work'
@@ -76,6 +86,13 @@ Copy-Item upstream.json, scripts-upstream.json $mine -Force
 Get-ChildItem $mine -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 $notice = @(
     "BetterGI 한국어판 $release"
+    ''
+    '처음이라면 BetterGI.exe를 켜기 전에 순서대로 하세요.'
+    '  1. 한국어로_설정.cmd 실행'
+    '  2. 스크립트_받기.cmd 실행(끝에 게임에 만들 파티 이름이 나옵니다)'
+    '  3. 원신을 1920x1080 창 모드, HDR 끄기로 두고 파티 만들기'
+    '  4. BetterGI.exe 실행'
+    '자세한 안내: https://github.com/yimsemin/bettergi-ko/blob/main/docs/guide.md'
     ''
     "BetterGI $version 을 수정한 비공식 판입니다. 라이선스는 GPL-3.0(LICENSE)입니다."
     "이 판에서 수정한 소스: 한국어판_소스 폴더"

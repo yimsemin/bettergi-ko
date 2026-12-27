@@ -27,7 +27,7 @@
       "schedule": "Daily"
     },
     {
-      "name": "탐사 포인트",
+      "name": "수련 포인트 단계 보상 받기",
       "folderName": "EncounterPoints",
       "index": 3,
       "type": "Javascript",
@@ -35,13 +35,24 @@
       "schedule": "Daily"
     },
     {
-      "name": "일일 의뢰 보상과 탐사 파견",
-      "folderName": "GuildRewards",
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
       "jsScriptSettingsObject": {
         "partyName": "",
-        "country": "폰타인"
+        "continueOnFail": true
       },
       "index": 4,
+      "type": "Javascript",
+      "status": "Disabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "캐서린: 일일 의뢰 및 탐사 파견",
+      "folderName": "GuildRewards",
+      "jsScriptSettingsObject": {
+        "country": "폰타인"
+      },
+      "index": 5,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"
@@ -49,7 +60,7 @@
     {
       "name": "기행 보상",
       "folderName": "BattlePass",
-      "index": 5,
+      "index": 6,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"
@@ -57,7 +68,7 @@
     {
       "name": "속세의 주전자 보상",
       "folderName": "SereniteaPot",
-      "index": 6,
+      "index": 7,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"
@@ -69,7 +80,7 @@
         "language": "한국어",
         "closeGameOnFail": true
       },
-      "index": 7,
+      "index": 8,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"
@@ -77,7 +88,7 @@
     {
       "name": "우편 받기",
       "folderName": "ClaimMail",
-      "index": 8,
+      "index": 9,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"

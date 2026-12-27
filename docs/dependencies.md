@@ -23,7 +23,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 
 | 가져오는 것 | 출처 | 라이선스 | 받는 방법 |
 |---|---|---|---|
-| 원본 공식 배포본 `BetterGI_v<버전>.7z` | 원본 저장소의 릴리스 | GPL-3.0(안에 든 지도·모델 데이터는 표시 없음) | 스크립트가 `gh release download`로 `dist/`에 받는다. `gh` 로그인이 필요하다 |
+| 원본 공식 배포본 `BetterGI_v<버전>.7z` | 원본 저장소의 릴리스 | GPL-3.0(안에 든 지도·모델 데이터는 표시 없음) | 스크립트가 `curl.exe`로 `dist/`에 받는다. 로그인은 필요 없다 |
 | 스크립트 저장소 화면(배포본 안) | [zaodonganqi/bettergi-script-web](https://github.com/zaodonganqi/bettergi-script-web)로 만든 것 | GPL-3.0 | 배포본에서 가져온다 |
 | 지도 편집기(배포본 안) | [huiyadanli/bettergi-map](https://github.com/huiyadanli/bettergi-map) | 표시 없음 | ZIP에서 뺀다 |
 
@@ -61,7 +61,12 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 | 게임 용어 대응표(`.cache/textmap`에 받음. 받은 날짜·커밋은 `info.json`에 기록하고 30일이 지나면 새로 받기를 권함) | [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData), [gi.yatta.moe](https://gi.yatta.moe) | `scripts/ko-glossary.py`, [용어 사전 스킬](../.agents/skills/ko-update-glossary/SKILL.md) |
 | 이미지 변환 라이브러리 `Pillow`(실행할 때 `uv`가 받음, 버전 고정 안 함) | [pypi.org](https://pypi.org/project/pillow/) | `branding/make-logo.py` ([앱 아이콘](build.md#앱-아이콘)) |
 
-개발 PC에 필요한 것: Windows, PowerShell, Git, .NET 10 SDK, 로그인한 `gh`, `uv`, 인터넷.
+| 필요한 때 | 미리 있어야 하는 것 |
+|---|---|
+| 컴파일 확인 | Windows, PowerShell, Git, .NET 10 SDK, 인터넷 |
+| 설치용 ZIP 만들기([처음 설치](guide.md#준비-처음-한-번)) | 위와 같음 |
+| 번역·용어 사전·스크립트 관리 등 개발 | 위의 것과 `uv`, 원본 업데이트에는 로그인한 `gh` |
+| 만든 ZIP을 쓰기만 할 때 | Windows. .NET은 ZIP에 들어 있다. 일부 화면이 Microsoft Edge WebView2 런타임을 쓰며 Windows 11에는 기본으로 있다 |
 
 ## 못 찾거나 받기에 실패하면
 
@@ -69,4 +74,4 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 |---|---|
 | 원본 받기 실패, 커밋이 다름 | `upstream.json`의 태그·커밋과 원본 저장소의 태그를 대조한다. 태그가 바뀌었으면 원인을 확인하기 전에 커밋 값을 고치지 않는다 |
 | 패키지 복원 실패 | nuget.org에 해당 버전이 있는지 본다. 이미 받은 것은 `packages/`에 있다 |
-| 공식 배포본 받기 실패 | `gh auth status`를 본다. 이미 받은 것은 `dist/`에 있다 |
+| 공식 배포본 받기 실패 | 원본 릴리스에 그 파일이 있는지 본다. 이미 받은 것은 `dist/`에 있다 |

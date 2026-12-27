@@ -19,9 +19,9 @@
 
 ```powershell
 git config core.hooksPath .githooks
-powershell -File scripts/build.ps1
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 dotnet run --project tests/korean-game
-powershell -File scripts/check-i18n.ps1
+powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1
 ```
 
 - 첫 `build.ps1`은 `upstream.json`의 원본을 `.cache/upstream/`에 받고 NuGet 패키지를 `packages/`에 받는다(오래 걸린다). `빌드 성공`이 나오면 준비가 끝났다.
@@ -33,12 +33,12 @@ powershell -File scripts/check-i18n.ps1
 받아오는 것과 개발 PC에 필요한 도구는 [외부 의존성](dependencies.md)에 있다. 원본 버전은 `upstream.json`을 따른다. 같은 원본 버전의 ZIP은 같은 이름으로 덮어쓴다. ZIP은 개인용이다([배포 범위](dependencies.md#저장소와-배포물에-들어가는-것)).
 
 ```powershell
-powershell -File scripts/make-package.ps1
+powershell -ExecutionPolicy Bypass -File scripts/make-package.ps1
 ```
 
 ## 설치와 갱신
 
-- **처음:** ZIP을 `C:\BetterGI`처럼 영문 경로에 풀고, `한국어로_설정.cmd`를 한 번 실행한 뒤 `BetterGI.exe`를 켠다.
+- **처음:** [사용 가이드의 준비](guide.md#준비-처음-한-번)를 따른다.
 - **`한국어로_설정.cmd`:** 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. [JS 알림 허용 여부](guide.md#중간-알림-보내기)는 저장된 값이 없을 때만 켠다. 이전 판에서 남은 `BetterGI.update.exe`는 `.bak`으로 이름을 바꾼다. `User/Pulonia/ScriptResources/repositories.json`의 공식 스크립트 저장소 경로가 이 폴더와 다르면 이 폴더 기준으로 고친다(폴더를 옮기거나 이름을 바꾼 뒤 `官方仓库配置无效`가 나오는 것을 막는다. 이전 값은 `.bak`). 바꾸는 것은 이 다섯 가지뿐이며 이전 설정은 `User/config.json.bak`에 남긴다. BetterGI를 끄고 실행한다.
 - **개발 PC의 사용 폴더:** `dist/BetterGI`에 아래 갱신 방식으로 덮어쓴다.
 - **갱신:** BetterGI를 끄고 새 ZIP을 **기존 폴더에 덮어써** 푼다. 설정, 받은 스크립트, 실행 기록은 남는다. 기본 제공 파일(`User/avatar_macro_default.json`, `User/AutoGeniusInvokation`)을 직접 고쳤다면 먼저 따로 복사해 둔다. ZIP의 `User/AutoFight` 기본 파일도 덮어쓴다.

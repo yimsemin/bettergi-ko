@@ -22,9 +22,10 @@
 
 | 할 일 | 명령 | 성공 기준 |
 |---|---|---|
-| 컴파일 확인 | `powershell -File scripts/build.ps1` | 종료 코드 0, `빌드 성공` |
-| 번역 검사 | `powershell -File scripts/check-i18n.ps1` | 문제 0건 |
+| 컴파일 확인 | `powershell -ExecutionPolicy Bypass -File scripts/build.ps1` | 종료 코드 0, `빌드 성공` |
+| 번역 검사 | `powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1` | 문제 0건 |
 | 설치용 ZIP | [빌드와 배포](docs/build.md) | ZIP 경로 출력 |
+| 처음 설치를 도와 달라는 요청 | [사용 가이드의 준비](docs/guide.md#준비-처음-한-번) | 표의 확인 칸 |
 | 스킬 연결 확인 | `uv run --no-project scripts/sync-skills.py --check` | 종료 코드 0 |
 | 스크립트 상태 점검 | `uv run --no-project scripts/ko-scripts.py status` | 종료 코드 0, 문제 0개 |
 

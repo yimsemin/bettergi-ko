@@ -4,5 +4,11 @@
     "type": "input-text",
     "label": "파티 이름 (파티 화면에 적힌 이름 그대로)",
     "default": ""
+  },
+  {
+    "name": "continueOnFail",
+    "type": "checkbox",
+    "label": "못 바꿔도 지금 파티로 다음 작업 계속",
+    "default": false
   }
 ]

@@ -66,6 +66,7 @@ try {
 
     if ($after -ceq $before) {
         '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
+        if (-not (Test-Path (Join-Path $PSScriptRoot 'User\ScriptGroup'))) { '다음: 스크립트_받기.cmd를 실행하세요.' }
         exit 0
     }
 
@@ -84,6 +85,10 @@ try {
     if ($exists) {
         ''
         '다른 설정은 그대로입니다. 바꾸기 전 설정은 User\config.json.bak에 있습니다.'
+    }
+    if (-not (Test-Path (Join-Path $PSScriptRoot 'User\ScriptGroup'))) {
+        ''
+        '다음: 스크립트_받기.cmd를 실행하세요.'
     }
 }
 catch {
