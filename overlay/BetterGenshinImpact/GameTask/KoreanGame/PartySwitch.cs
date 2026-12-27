@@ -61,6 +61,11 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
 
         var reason = "";
         var seen = new List<string>();
+
+        // 한국어판: 파티가 바뀔 수 있으므로 기억해 둔 파티 정보를 지워 다시 읽게 한다.
+        RunnerContext.Instance.ClearCombatScenes();
+        RunnerContext.Instance.PartyName = null;
+
         try
         {
             reason = await Run(partyName!, target, seen);
