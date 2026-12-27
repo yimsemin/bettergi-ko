@@ -87,8 +87,32 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
         return Bv.IsInGameReadyUi(capture);
     }
 
-    // 현재 언어가 target 인 것을 확인하면 빈 문자열, 아니면 이유를 돌려준다. 다르면 바꾼다.
-    private async Task<string> VerifyOrChange(string target)
+    // 한국어판: 설정 화면에서 언어를 읽고 주 화면으로 돌아간다. 읽기 실패는 호출자가 처리한다.
+    internal async Task<string?> ReadCurrentLanguage()
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        // 한국어판: 화면 글자를 한 번 놓쳤다고 그날 끼워 넣기를 포기하지 않도록 다시 읽는다.
+        for (var attempt = 1; attempt <= Attempts; attempt++)
+        {
+            try
+            {
+                PreviousLanguage = null;
+                var reason = await VerifyOrChange(null);
+                await ReturnToMain();
+                if (reason.Length == 0) return PreviousLanguage;
+                _logger.LogDebug("현재 게임 언어 읽기 {Attempt}/{Max}: {Reason}", attempt, Attempts, reason);
+            }
+            catch (System.Exception e) when (e is not OperationCanceledException && !ct.IsCancellationRequested)
+            {
+                _logger.LogDebug(e, "현재 게임 언어를 읽지 못했습니다");
+            }
+        }
+
+        return null;
+    }
+
+    // 한국어판: 설정 값을 화면 언어와 대조한다. 대상이 지정된 경우에만 언어를 바꾼다.
+    private async Task<string> VerifyOrChange(string? target)
     {
         await ReturnToMain();
         Press(User32.VK.VK_ESCAPE);
@@ -118,6 +142,12 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
         }
 
         PreviousLanguage ??= current!.Value.Name;
+        if (target == null)
+        {
+            return current!.Value.Name == KoreanScreenRules.UiLanguageOf(currentTab!.Value)
+                ? "" : "선택 칸과 화면의 언어가 다릅니다";
+        }
+
         if (current!.Value.Name == target && KoreanScreenRules.UiLanguageOf(currentTab!.Value) == target)
         {
             return "";

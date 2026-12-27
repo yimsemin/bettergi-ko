@@ -68,6 +68,10 @@ Check("접두사만 같은 이름은 다르다", !Party("탐사", "탐사팀") &
 Check("다른 모델의 읽은 글자 중 하나만 맞아도 된다", Party("호감도", "立", "호감도"));
 Check("빈 이름은 맞지 않는다", !Party("", "얼음여") && !Party("  ", ""));
 Check("영문·한자 이름", Party("Farm", "Farm") && Party("锄地", "锄地"));
+Check("복원할 때 읽어 둔 이름의 잡음도 허용한다",
+    PartyNameMatcher.MatchesReadName(PartyNameMatcher.Normalize("네페르 ㄷ"), ["네페르"])
+    && PartyNameMatcher.MatchesReadName(PartyNameMatcher.Normalize("탐사 ©"), ["탐사 ≤"])
+    && !PartyNameMatcher.MatchesReadName("파티12", ["파티1"]));
 
 // 생일 편지: 다음에 멈출 때
 static DateTime T(int day, int hour, int minute) => new(2026, 12, day, hour, minute, 0);
@@ -128,7 +132,8 @@ Check("형식이 바뀐 목록은 받지 않는다", Rejects("<html>") && Reject
 
 // 정한 시각에 멈추기: 실행 순서. 시계는 시험이 직접 움직인다.
 async Task<string> Run(DateTime start, Func<Action<DateTime>, CancellationToken, int, Task> item, bool canStop = true,
-    Func<bool>? paused = null, Action? onStuck = null, Func<Task>? interrupt = null, CancellationToken ct = default)
+    Func<bool>? paused = null, Action? onStuck = null, Func<Task>? interrupt = null, CancellationToken ct = default,
+    Func<Exception, bool>? stopsGroup = null)
 {
     var steps = new List<string>();
     long ticks = start.Ticks;
@@ -144,13 +149,12 @@ async Task<string> Run(DateTime start, Func<Action<DateTime>, CancellationToken,
                 await item(now => Interlocked.Exchange(ref ticks, now.Ticks), token, ++runs);
                 lock (steps) steps.Add("끝");
             },
-            async stopped =>
+            [new ScheduledInterrupt.Interrupt(() => Due(Clock(), handled), async stopped =>
             {
                 lock (steps) steps.Add(stopped ? "멈추고 그룹" : "그룹");
                 if (interrupt != null) await interrupt();
-            },
-            () => Due(Clock(), handled), due => handled = due, canStop, paused ?? (() => false),
-            onStuck ?? (() => { }), ct, Clock, TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(50))
+            }, due => handled = due, OnStuck: onStuck)], canStop, paused ?? (() => false),
+            ct, Clock, TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(50), stopsGroup)
             .WaitAsync(TimeSpan.FromSeconds(10));
     }
     catch (Exception e)
@@ -191,6 +195,12 @@ await Expect("멈추면서 다른 오류를 내도 다시 시작", "작업 멈�
 }));
 await Expect("작업 자체의 오류는 그대로 전한다", "작업 InvalidOperationException:작업 오류",
     Run(T(23, 20, 0), (_, _, _) => throw new InvalidOperationException("작업 오류")));
+await Expect("끼우는 도중에도 그룹을 멈추는 실패를 전한다", "작업 InvalidOperationException:그룹 정지",
+    Run(T(23, 20, 0), async (set, token, run) =>
+    {
+        try { await UntilDue(set, token, run); }
+        catch (OperationCanceledException) { throw new InvalidOperationException("그룹 정지"); }
+    }, stopsGroup: e => e is InvalidOperationException));
 await Expect("멈추지 않는 항목은 마친다", "작업 끝", Run(T(23, 20, 0), async (set, token, _) =>
 {
     set(T(24, 0, 51));
@@ -241,6 +251,125 @@ await Expect("멈추지 않는 작업은 알리고 기다린다", "작업 끝 �
     await Task.Delay(300);
 }, onStuck: () => stuck = true));
 Check("멈추지 않는다고 알렸다", stuck);
+
+// 한국어판: 그룹 끼워 넣기는 실행 또는 설정 변경 시각보다 뒤에 처음 오는 시각에 한다.
+var groupTime = new TimeSpan(5, 2, 0);
+Check("시각 전에 시작하면 같은 날, 같거나 지나면 다음 날",
+    ScheduledGroupRule.NextDue(T(24, 5, 1), groupTime, null) == T(24, 5, 2)
+    && ScheduledGroupRule.NextDue(T(24, 5, 2), groupTime, null) == T(25, 5, 2)
+    && ScheduledGroupRule.NextDue(T(24, 5, 3), groupTime, null) == T(25, 5, 2));
+Check("자정을 넘겨 처음 오는 시각",
+    ScheduledGroupRule.NextDue(T(24, 23, 59), TimeSpan.Zero, null) == T(25, 0, 0));
+Check("건너뛰거나 시작한 날짜는 하루에 한 번만 처리",
+    ScheduledGroupRule.NextDue(T(24, 20, 0), groupTime, T(25, 0, 0)) == T(26, 5, 2)
+    && ScheduledGroupRule.NextDue(T(24, 4, 55), groupTime, T(23, 5, 2)) == T(24, 5, 2));
+
+using var plannedRun = new CancellationTokenSource();
+using var anotherRun = new CancellationTokenSource();
+var plan = new ScheduledGroupPlan(T(24, 4, 55), ["가", "나", "다"]);
+Check("시작 시각과 설정을 바꾼 시각 중 늦은 때부터 계산",
+    plan.NextDue(T(24, 4, 40), groupTime, null) == T(24, 5, 2)
+    && plan.NextDue(T(24, 5, 3), groupTime, null) == T(25, 5, 2)
+    && plan.NextDue(T(24, 4, 40), new TimeSpan(4, 50, 0), null) == T(25, 4, 50));
+Check("실제 첫 그룹에서 시작해 이미 끝난 그룹과 남은 그룹을 가른다",
+    plan.Enter("가", plannedRun.Token) && plan.Enter("나", plannedRun.Token) && plan.Remaining.SequenceEqual(["다"]));
+Check("다른 실행 토큰과 목록 밖 그룹은 계획을 쓰지 않는다",
+    !plan.Enter("가", anotherRun.Token) && !plan.Enter("라", plannedRun.Token));
+var unplanned = new ScheduledGroupPlan(null, ["가"]);
+unplanned.BeginItem(T(24, 5, 3));
+unplanned.BeginItem(T(25, 5, 3));
+Check("계획이 없으면 첫 작업의 시작 시각을 기억한다", unplanned.NextDue(default, groupTime, null) == T(25, 5, 2));
+var remaining = plan.Remaining;
+Check("대상 이름이 비었거나 파일 이름과 맞지 않으면 건너뛴다",
+    ScheduledGroupRule.SkipReason("", null, false, "나", remaining) == ScheduledGroupSkip.Missing
+    && ScheduledGroupRule.SkipReason("가", "다", true, "나", remaining) == ScheduledGroupSkip.Missing);
+Check("켜진 작업이 없는 그룹은 건너뛴다",
+    ScheduledGroupRule.SkipReason("가", "가", false, "나", remaining) == ScheduledGroupSkip.NoEnabledItems);
+Check("지금 돌거나 뒤에 남은 그룹은 건너뛰고 끝난 그룹은 끼운다",
+    ScheduledGroupRule.SkipReason("나", "나", true, "나", remaining) == ScheduledGroupSkip.Current
+    && ScheduledGroupRule.SkipReason("다", "다", true, "나", remaining) == ScheduledGroupSkip.Remaining
+    && ScheduledGroupRule.SkipReason("가", "가", true, "나", remaining) == ScheduledGroupSkip.None);
+
+// 한국어판: 첫 작업을 멈추는 순간 두 시각이 지났으면 앞의 일을 먼저 하고 한 번만 다시 시작한다.
+long tick = T(24, 0, 45).Ticks;
+DateTime GroupClock() => new(Interlocked.Read(ref tick));
+void SetGroupClock(DateTime time) => Interlocked.Exchange(ref tick, time.Ticks);
+DateTime? mailHandled = null;
+DateTime? groupHandled = null;
+var schedule = new List<string>();
+var repeats = 0;
+await ScheduledInterrupt.RunAsync(token =>
+{
+    schedule.Add("원래 작업");
+    if (++repeats > 1) return Task.CompletedTask;
+    SetGroupClock(T(24, 0, 55));
+    return Forever(token);
+}, [
+    new(() => BirthdayMailTime.NextStart(GroupClock(), mailHandled), stopped =>
+    {
+        schedule.Add(stopped ? "멈추고 편지" : "편지");
+        SetGroupClock(T(24, 1, 10));
+        return Task.CompletedTask;
+    }, due => mailHandled = due),
+    new(() => ScheduledGroupRule.NextDue(T(24, 0, 45), new TimeSpan(0, 49, 0), groupHandled), stopped =>
+    {
+        schedule.Add(stopped ? "멈추고 그룹" : "그룹");
+        return Task.CompletedTask;
+    }, due => groupHandled = due),
+], true, () => false, default, GroupClock, TimeSpan.FromMilliseconds(5)).WaitAsync(TimeSpan.FromSeconds(5));
+Check("겹친 시각에는 편지, 그룹, 원래 작업 순으로 한 번씩", schedule.SequenceEqual(["원래 작업", "멈추고 편지", "그룹", "원래 작업"]));
+
+schedule.Clear();
+var skippedGroup = false;
+await ScheduledInterrupt.RunAsync(_ =>
+{
+    schedule.Add("원래 작업");
+    return Task.CompletedTask;
+}, [
+    new(() => skippedGroup ? DateTime.MaxValue : T(24, 0, 49), _ =>
+    {
+        schedule.Add("그룹");
+        return Task.CompletedTask;
+    }, _ => { }, ShouldRun: _ =>
+    {
+        schedule.Add("건너뜀");
+        skippedGroup = true;
+        return false;
+    }),
+], true, () => false, default, GroupClock);
+Check("대상 그룹을 건너뛸 때 원래 작업은 한 번만 실행", schedule.SequenceEqual(["건너뜀", "원래 작업"]));
+
+// 한국어판: 그룹이 먼저 시작한 경우 그 그룹의 작업도 편지 시각에 멈췄다가 이어 간다.
+schedule.Clear();
+SetGroupClock(T(24, 0, 48));
+var groupRan = false;
+mailHandled = null;
+await ScheduledInterrupt.RunAsync(_ =>
+{
+    schedule.Add("원래 작업");
+    return Task.CompletedTask;
+}, [
+    new(() => BirthdayMailTime.NextStart(GroupClock(), mailHandled), _ => Task.CompletedTask, due => mailHandled = due),
+    new(() => groupRan ? DateTime.MaxValue : T(24, 0, 48), async _ =>
+    {
+        schedule.Add("그룹");
+        await ScheduledInterrupt.RunAsync(token =>
+        {
+            schedule.Add("끼운 작업");
+            if (mailHandled != null) return Task.CompletedTask;
+            SetGroupClock(T(24, 0, 50));
+            return Forever(token);
+        }, [
+            new(() => BirthdayMailTime.NextStart(GroupClock(), mailHandled), stopped =>
+            {
+                schedule.Add(stopped ? "멈추고 편지" : "편지");
+                return Task.CompletedTask;
+            }, due => mailHandled = due),
+        ], true, () => false, default, GroupClock, TimeSpan.FromMilliseconds(5));
+    }, _ => groupRan = true),
+], true, () => false, default, GroupClock, TimeSpan.FromMilliseconds(5)).WaitAsync(TimeSpan.FromSeconds(5));
+Check("그룹 안에서 편지를 기다렸다가 그 작업을 다시 시작",
+    schedule.SequenceEqual(["그룹", "끼운 작업", "멈추고 편지", "끼운 작업", "원래 작업"]));
 
 // 본창에 보이는 분리 데스크톱의 실행 상태
 var childNow = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -377,6 +506,23 @@ home.SetInterlude("편지");
 home.GroupStopped("전환 실패");
 home.Complete(cancelled: true, error: null);
 Check("끼워 넣은 일에서 멈추면 그 일을 적는다", home.Current is { Phase: HomeRunPhase.Failed, Message: "(편지) 전환 실패" });
+home.Begin(["가", "나"]);
+home.ItemStarted("가", 2);
+home.SetInserted("다");
+home.SetInterlude("편지");
+home.SetInterlude(null);
+home.ItemFailed("다", 1);
+Check("편지 문구가 없어져도 끼운 그룹이 잠기고 원래 위치와 순서를 유지한다",
+    home.Current is { Group: "가", Index: 2, Inserted: "다", Interlude: null } inserted
+    && inserted.Queue.SequenceEqual(["가", "나"]) && inserted.Failed.SequenceEqual([("다", 1)]));
+home.SetInserted("");
+Check("끼운 그룹을 끝내면 편집 잠금을 해제한다", home.Current.Inserted == "");
+home.SetInserted("다");
+home.Complete(cancelled: true, error: null);
+Check("실행 종료에도 끼운 그룹을 지운다", home.Current is { Inserted: "", Group: "가", Index: 2 });
+home.SetInserted("다");
+home.Begin(["나"]);
+Check("새 실행에 앞선 끼운 그룹이 남지 않는다", home.Current.Inserted == "");
 home.Begin(["가", "나"]);
 home.ItemStarted("가", 0);
 home.GroupEntered("나");

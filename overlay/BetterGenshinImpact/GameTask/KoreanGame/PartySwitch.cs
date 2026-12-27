@@ -34,10 +34,13 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
 
     /// <summary>파티를 바꾸고, 못 바꾸면 설정 그룹을 멈춘다.</summary>
     /// <param name="partyName">파티 화면에 적힌 파티 이름. 한글·한자·영문 모두 된다.</param>
-    public async Task SwitchTo(string partyName)
+    public Task SwitchTo(string partyName) => SwitchTo(partyName, fromOcr: false);
+
+    // 한국어판: 설정 이름이 없는 경우에만 앞서 읽은 이름의 잡음도 허용한다.
+    internal async Task SwitchTo(string partyName, bool fromOcr)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
-        var reason = await TrySwitchTo(partyName);
+        var reason = await TrySwitchTo(partyName, fromOcr);
         if (reason.Length > 0)
         {
             throw FailureReport.Stop(runtime, _logger,
@@ -46,7 +49,9 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
     }
 
     /// <summary>파티를 바꾸고, 못 바꿔도 멈추지 않는다. 성공하면 빈 문자열, 아니면 이유를 돌려준다.</summary>
-    public async Task<string> TrySwitchTo(string partyName)
+    public Task<string> TrySwitchTo(string partyName) => TrySwitchTo(partyName, fromOcr: false);
+
+    private async Task<string> TrySwitchTo(string partyName, bool fromOcr)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
         var target = Normalize(partyName ?? "");
@@ -64,7 +69,7 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
 
         try
         {
-            reason = await Run(partyName!, target, seen);
+            reason = await Run(partyName!, target, seen, fromOcr ? PartyNameMatcher.MatchesReadName : PartyNameMatcher.Matches);
         }
         catch (System.Exception e) when (e is not (OperationCanceledException or NormalEndException))
         {
@@ -77,8 +82,30 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
             : reason;
     }
 
-    // 성공하면 빈 문자열, 아니면 이유를 돌려준다.
-    private async Task<string> Run(string partyName, string target, List<string> seen)
+    // 한국어판: 출전 중인 파티를 두 인식 모델로 읽고 주 화면으로 돌아간다.
+    internal async Task<IReadOnlyList<string>> ReadCurrentNames()
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        // 한국어판: 한 번 못 읽었으면 화면을 닫고 다시 열어 읽는다.
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                List<string> names = await Open() ? await ReadStable() : [];
+                await Leave();
+                if (names.Count > 0) return names;
+            }
+            catch (System.Exception e) when (e is not OperationCanceledException && !ct.IsCancellationRequested)
+            {
+                _logger.LogDebug(e, "현재 파티 이름을 읽지 못했습니다");
+            }
+        }
+
+        return [];
+    }
+
+    // 한국어판: 성공하면 빈 문자열, 아니면 이유를 돌려준다.
+    private async Task<string> Run(string partyName, string target, List<string> seen, Func<string, IEnumerable<string>, bool> matches)
     {
         if (!await Open())
         {
@@ -89,7 +116,7 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
         {
             var current = await ReadStable();
             Remember(seen, current);
-            if (Matches(target, current))
+            if (matches(target, current))
             {
                 // 파티 화면은 출전 중인 파티에서 열리므로 이미 목표 파티다.
                 _logger.LogInformation("이미 파티 [{Name}]입니다", partyName);
@@ -104,7 +131,7 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
                 Press(User32.VK.VK_E);
                 var names = await ReadStable();
                 Remember(seen, names);
-                if (Matches(target, names))
+                if (matches(target, names))
                 {
                     found = true;
                     break;
@@ -147,7 +174,7 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
         {
             var after = await ReadStable();
             Remember(seen, after);
-            if (!Matches(target, after))
+            if (!matches(target, after))
             {
                 return "출전을 눌렀지만 파티가 바뀌지 않았습니다";
             }
@@ -220,8 +247,6 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
     }
 
     private static string Normalize(string text) => PartyNameMatcher.Normalize(text);
-
-    private static bool Matches(string target, List<string> names) => PartyNameMatcher.Matches(target, names);
 
     private async Task<bool> Open()
     {

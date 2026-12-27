@@ -49,6 +49,7 @@ public sealed class HomeEngine(ScriptControlViewModel scheduler, IScriptService 
 
     public async Task RunAsync(IReadOnlyList<ScriptGroup> groups, ScriptGroupProject? from)
     {
+        var started = DateTime.Now;
         var tracker = HomeRunTracker.Instance;
         tracker.Begin(groups.Select(group => group.Name));
         var cancelled = false;
@@ -69,13 +70,14 @@ public sealed class HomeEngine(ScriptControlViewModel scheduler, IScriptService 
 
             if (groups.Count == 1)
             {
+                using var plan = ScriptService.BeginGroupRun(started, [groups[0].Name]);
                 RunnerContext.Instance.Reset();
                 error = RunError(await Task.Run(() => new TaskRunner().RunCurrentWithResultAsync((runtime, ct) =>
                     scripts.RunMulti(runtime, ScriptControlViewModel.GetNextProjects(groups[0]), groups[0].Name, ct))));
             }
             else
             {
-                error = RunError(await scheduler.StartGroups(groups.ToList()));
+                error = RunError(await scheduler.StartGroups(groups.ToList(), started: started));
             }
         }
         catch (OperationCanceledException)

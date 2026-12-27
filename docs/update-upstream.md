@@ -14,29 +14,29 @@ powershell -File scripts/update-upstream.ps1
 
 `upstream.json`을 새 태그로 바꾸고 원본 의존 검사, 빌드, 번역 검사를 한다. patch가 안 맞거나 빌드가 실패하면 `upstream.json`을 되돌린다.
 
-원본 의존 검사(`scripts/check-upstream-deps.ps1`)는 빌드가 잡지 못하는 것을 본다. `overlay/`가 이름으로 찾는 원본의 화면 판정 이미지·페이지·창·입력 칸과, `overlay/`의 파일이 원본 파일과 경로가 겹치는지, [생일 편지 기능](#생일-편지를-한국어로-받기-점검)이 기대는 실행 방식과 [홈](guide.md#홈)이 기대는 시작 화면·왼쪽 메뉴의 자리·스크립트 로그 이름이 그대로인지, 보상 받기가 비교하는 결과 문구와 아이콘 위치, ZIP에서 뺀 글자 인식 모델도 본다. 문제가 나와도 `upstream.json`은 되돌리지 않는다.
+원본 의존 검사(`scripts/check-upstream-deps.ps1`)는 빌드가 잡지 못하는 것을 본다. `overlay/`가 이름으로 찾는 원본의 화면 판정 이미지·페이지·창·입력 칸과, `overlay/`의 파일이 원본 파일과 경로가 겹치는지, [생일 편지와 그룹 끼워 넣기](#생일-편지와-그룹-끼워-넣기-점검)가 기대는 실행 방식과 [홈](guide.md#홈)이 기대는 시작 화면·왼쪽 메뉴의 자리·스크립트 로그 이름이 그대로인지, 보상 받기가 비교하는 결과 문구와 아이콘 위치, ZIP에서 뺀 글자 인식 모델도 본다. 문제가 나와도 `upstream.json`은 되돌리지 않는다.
 
 ## 마무리
 
 1. patch가 안 맞으면 `.cache/upstream/<새 태그>/`의 파일을 보고 `patches/`를 고친다.
 2. 번역 검사에 `누락`이 있으면 `overlay/BetterGenshinImpact/User/I18n/ko.json`에 번역을 추가하고, `원본에서 사라진 키`는 지운다. 화면에 직접 적힌 새 문구는 `ko-untranslated.py`의 `COVERED`에 적은 화면만 검사된다. 그 밖의 새 문구는 [번역 대상 기준](translation.md#번역-대상-기준)에 맞는 것을 `ko.extra.json`에 추가한다. 새 원신 버전을 지원하는 릴리스면 [용어 사전도 갱신](../.agents/skills/ko-update-glossary/SKILL.md)한다.
-3. 아래 [생일 편지 점검](#생일-편지를-한국어로-받기-점검)을 한다.
+3. 아래 [생일 편지와 그룹 끼워 넣기 점검](#생일-편지와-그룹-끼워-넣기-점검)을 한다.
 4. [ZIP](build.md#zip-만들기)을 만들어 게임에서 [확인 항목](guide.md#처음-실행에서-확인할-것)을 확인하고, [검증 기록](verification.md)을 고친다.
 
-## 생일 편지를 한국어로 받기 점검
+## 생일 편지와 그룹 끼워 넣기 점검
 
 원본이 그룹을 실행하고 취소하는 방식에 기대므로 업데이트할 때마다 본다.
 
 | 확인할 것 | 방법 | 달라졌으면 |
 |---|---|---|
-| 원본에 넣은 두 줄이 들어간다 | `build.ps1` | `RunMulti`에서 `ExecuteProject`를 부르는 곳을 `ExecuteProjectWithBirthdayMail`로 바꾸고, `CopyProjectProperties`에 `Origins.AddOrUpdate(target, source)`를 더한다. |
-| 항목을 실행하는 곳이 한 곳이고, `NormalEndException`이 그룹을 멈추고, 스크립트 취소 방식이 그대로다 | `check-upstream-deps.ps1` | 나온 문구의 파일을 읽고 `ScriptService.BirthdayMail.cs`를 고친다. |
-| 멈출 때와 실행 순서의 규칙 | `dotnet run --project tests/korean-game` | 실패한 규칙을 보고 `ScheduledInterrupt.cs`나 `BirthdayMailTime.cs`를 고친다. |
-| 원본에 같은 기능이 생겼는지 | 릴리스 설명과 그룹 설정 창 | 원본 기능으로 바꾸고 이 기능을 뺀다. |
+| 원본 실행에 연결한 수정분이 들어간다 | `build.ps1` | `RunMulti`에서 `ExecuteProject`를 부르는 곳을 `ExecuteProjectWithInterrupts`로 바꾸고, `CopyProjectProperties`에 `Origins.AddOrUpdate(target, source)`를 더한다. `StartGroups`에서 실행을 시작한 시각과 그룹 순서를 전한다. |
+| 항목을 실행하는 곳이 한 곳이고, `NormalEndException`이 그룹을 멈추고, 스크립트 취소 방식이 그대로다 | `check-upstream-deps.ps1` | 나온 문구의 파일을 읽고 `ScriptService.Interrupts.cs`와 기능별 파일을 고친다. |
+| 멈출 시각, 먼저 할 일, 끼우기를 건너뛰는 조건 | `dotnet run --project tests/korean-game` | 실패한 규칙을 보고 `ScheduledInterrupt.cs`, `BirthdayMailTime.cs`, `ScheduledGroupRule.cs`를 고친다. |
+| 원본에 같은 기능이 생겼는지 | 릴리스 설명과 그룹 설정 창 | 같은 동작을 제공하면 해당 기능을 원본으로 바꾼다. |
 | 작업을 취소한 뒤 남는 상태 | `GameTask/RunnerContext.cs`의 `Clear()`에 새 값이 생겼는지 | `ResetAfterStop`에 더한다. |
-| 프로그램에서의 동작 | `BirthdayMailTime.cs`의 두 시각을 몇 분 뒤로 바꾼 시험 빌드로 짧은 그룹을 돌린다. 로그에 `생일 편지를 한국어로 받으려고`와 `생일 편지를 다 기다렸습니다`가 차례로 나와야 한다 | 로그에서 멈춘 자리를 찾아 고친다. |
+| 게임에서의 동작 | `BirthdayMailTime.cs`의 두 시각을 몇 분 뒤로 바꾼 시험 빌드로 짧은 그룹을 돌린다. 끼울 시각을 편지 대기 안으로 정해 편지를 먼저 기다리고, 끼운 그룹이 끝난 뒤 원래 언어·파티와 작업으로 돌아가는지 확인한다. | 로그에서 멈춘 자리를 찾아 고친다. |
 
-급히 올려야 하면 홈의 `생일 편지를 한국어로 받기`를 끄고, 새벽 1시를 넘겨 돌리지 않는다.
+급히 올려야 하면 점검을 마치지 못한 기능을 홈에서 끈다. 생일 편지 기능을 껐으면 게임이 중국어인 채로 새벽 1시를 넘겨 돌리지 않는다.
 
 ## 원본 파일 수정분 만들기
 
@@ -56,7 +56,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 |---|---|---|
 | `patches/korean-ui.patch` · `Service/I18n/I18nService.cs` | 한국어 UI 선택 항목 등록 | 필수 |
 | `patches/korean-ui.patch` · `App.xaml.cs` | 화면 문구 번역 시작 한 줄 | 필수 |
-| `patches/korean-ui.patch` · `App.xaml.cs`, `overlay/BetterGenshinImpact/`의 `Service/Ui/KoreanHomeShell.cs`, `HomeEngine.cs`, `HomeRunTracker.cs`, `ChildRunStatus.cs`, `ChildRunCommand.cs`, `ChildRunStore.cs`, `RunProgress.cs`, `RunProgressListener.cs`, `View/Pages/KoreanHome*`·`KoreanGuide*`, `ViewModel/Pages/KoreanHome*`·`KoreanGuide*` | 홈, 사용 안내, 창 제목. 사용 안내를 연 적이 있는지는 `User/korean-guide-seen.txt`로 안다. 켤 때마다 중국 서버의 새 리딤코드 알림(`RedeemCodeCnFeedsNotificationEnabled`)을 끄고, 클립보드의 리딤코드 창(`ClipboardListenerEnabled`)은 처음 한 번만 끈다(`User/korean-clipboard-code-off.txt`). 분리 데스크톱의 진행 상황은 `User/korean-child-run.json`으로 바깥 창에 전하고, 바깥 창이 시키는 일은 `User/korean-child-command.json`으로 받는다. 남은 시간은 원본이 외부 프로그램에 로그를 전하는 통로(`ExternalLogHub`)에서 스크립트의 `当前进度` 로그를 읽어 안다. 원본 수정은 등록 한 줄과 제목 한 줄이다. 원본의 시작 화면, 왼쪽 메뉴 구조, 스케줄러의 명령에 기댄다. 빼면 원본 시작 화면으로 열린다. 실행 상태를 알리는 `ScriptService.BirthdayMail.cs`의 줄도 함께 뺀다 | 선택 |
+| `patches/korean-ui.patch` · `App.xaml.cs`, `overlay/BetterGenshinImpact/`의 `Service/Ui/KoreanHomeShell.cs`, `HomeEngine.cs`, `HomeRunTracker.cs`, `ChildRunStatus.cs`, `ChildRunCommand.cs`, `ChildRunStore.cs`, `RunProgress.cs`, `RunProgressListener.cs`, `View/Pages/KoreanHome*`·`KoreanGuide*`, `ViewModel/Pages/KoreanHome*`·`KoreanGuide*` | 홈, 사용 안내, 창 제목. 사용 안내를 연 적이 있는지는 `User/korean-guide-seen.txt`로 안다. 켤 때마다 중국 서버의 새 리딤코드 알림(`RedeemCodeCnFeedsNotificationEnabled`)을 끄고, 클립보드의 리딤코드 창(`ClipboardListenerEnabled`)은 처음 한 번만 끈다(`User/korean-clipboard-code-off.txt`). 분리 데스크톱의 진행 상황은 `User/korean-child-run.json`으로 바깥 창에 전하고, 바깥 창이 시키는 일은 `User/korean-child-command.json`으로 받는다. 남은 시간은 원본이 외부 프로그램에 로그를 전하는 통로(`ExternalLogHub`)에서 스크립트의 `当前进度` 로그를 읽어 안다. 원본 수정은 등록 한 줄과 제목 한 줄이다. 원본의 시작 화면, 왼쪽 메뉴 구조, 스케줄러의 명령에 기댄다. 빼면 원본 시작 화면으로 열린다. 실행 상태를 알리는 `ScriptService.Interrupts.cs`와 기능별 파일의 줄도 함께 뺀다 | 선택 |
 | `branding/` | 앱 아이콘. 조립할 때 `Resources/Images/logo.*`를 덮어쓴다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 | 필수 |
 | `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |
@@ -75,7 +75,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/PartySwitch.cs`, `PartyNameMatcher.cs`, `User/JsScript/PartySwitch/` | 한국어 이름으로 파티 전환. 원본의 파티 화면 판정(`Bv.IsInPartyViewUi`), `PartyBtnChooseView` 이미지, `ReturnMainUiTask`에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/GameTask/KoreanGame/DailyRewards.cs`, `DailyRewardText.cs`, `User/JsScript/`의 `CraftResin/`, `EncounterPoints/`, `GuildRewards/`, `BattlePass/`, `SereniteaPot/`, `ClaimMail/` | 보상 받기 작업. 원본 `GameTask/Common/Job`의 작업을 직접 부르고, 돌려주는 중국어 결과를 비교한다. 빼면 이 작업들을 쓸 수 없다 | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/SendNotification/` | 디스코드 알림 보내기. 원본의 `notification.send`에 기댄다 | 선택 |
-| `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.BirthdayMail.cs`, `Service/BirthdayMailConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기. 원본 수정은 두 줄(항목 실행, 사본의 원래 항목 기록)이고, 설정은 `User/korean-birthday-mail.json`에 저장한다([점검](#생일-편지를-한국어로-받기-점검)) | 선택 |
+| `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.Interrupts.cs`, `ScriptService.BirthdayMail.cs`, `ScriptService.ScheduledGroup.cs`, `BirthdayMailConfig.cs`, `ScheduledGroupConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `ScheduledGroupRule.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기와 정한 시각에 그룹 끼워 넣기. 원본에서 `ExecuteProjectWithInterrupts`를 호출하고 사본의 원래 항목, 실행 시작 시각과 그룹 순서를 전한다. 설정은 `User/korean-birthday-mail.json`과 `User/korean-scheduled-group.json`에 저장한다([점검](#생일-편지와-그룹-끼워-넣기-점검)) | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/WaitUntil/` | 정한 시각까지 대기 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 원본의 페이지 이름과 `RootNavigation`에 기댄다 | 선택 |

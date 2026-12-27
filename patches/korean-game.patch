@@ -38,16 +38,23 @@ diff --git a/BetterGenshinImpact/Service/ScriptService.cs b/BetterGenshinImpact/
 index f73c86c..c85477b 100644
 --- a/BetterGenshinImpact/Service/ScriptService.cs
 +++ b/BetterGenshinImpact/Service/ScriptService.cs
-@@ -166,7 +166,7 @@ public partial class ScriptService : IScriptService
+@@ -96,5 +96,6 @@ public partial class ScriptService : IScriptService
+     {
+         groupName ??= "默认";
+         ct.ThrowIfCancellationRequested();
++        using var groupRun = EnterGroupRun(groupName, ct); // 한국어판: 실행 토큰과 그룹 순서를 연결한다
+
+         var list = ReloadScriptProjects(projectList);
+@@ -166,7 +167,7 @@ public partial class ScriptService : IScriptService
                      stopwatch.Reset();
                      stopwatch.Start();
  
 -                    await ExecuteProject(runtime, project, ct);
-+                    await ExecuteProjectWithBirthdayMail(runtime, project, ct); // 한국어판: 생일 편지를 한국어로 받기
++                    await ExecuteProjectWithInterrupts(runtime, project, ct); // 한국어판: 생일 편지와 정한 시각에 그룹 끼워 넣기
  
                      //多次执行时及时中断
                      if (project.RunNum > 1 && ShouldSkipTask(project))
-@@ -262,6 +262,7 @@ public partial class ScriptService : IScriptService
+@@ -262,6 +263,7 @@ public partial class ScriptService : IScriptService
          target.AllowJsNotification = source.AllowJsNotification;
          target.AllowJsHTTPHash = source.AllowJsHTTPHash;
          target.SkipFlag = source.SkipFlag;
@@ -59,20 +66,21 @@ diff --git a/BetterGenshinImpact/ViewModel/Pages/ScriptControlViewModel.cs b/Bet
 index 81ee91e..f0e0482 100644
 --- a/BetterGenshinImpact/ViewModel/Pages/ScriptControlViewModel.cs
 +++ b/BetterGenshinImpact/ViewModel/Pages/ScriptControlViewModel.cs
-@@ -2309,10 +2309,10 @@ public partial class ScriptControlViewModel : ViewModel
+@@ -2309,10 +2309,11 @@ public partial class ScriptControlViewModel : ViewModel
      /// <summary>
      /// 在一个独立任务作用域内连续执行选中的配置组。
      /// </summary>
 -    public async Task StartGroups(List<ScriptGroup> scriptGroups, bool loop = false)
-+    public async Task<GameTask.SoloTask.Execution.SoloTaskRunResult> StartGroups(List<ScriptGroup> scriptGroups, bool loop = false) // 한국어판: 홈이 결과를 읽는다
++    public async Task<GameTask.SoloTask.Execution.SoloTaskRunResult> StartGroups(List<ScriptGroup> scriptGroups, bool loop = false, DateTime? started = null) // 한국어판: 홈이 결과를 읽는다
      {
          _logger.LogInformation("开始连续执行选中配置组:{Names}", string.Join(",", scriptGroups.Select(x => x.Name)));
 -        await new TaskRunner().RunThreadAsync(async (runtime, ct) =>
++        using var plan = Service.ScriptService.BeginGroupRun(started ?? DateTime.Now, scriptGroups.Select(group => group.Name).ToArray()); // 한국어판: 연결을 시작한 시각과 실행 순서
 +        return await Task.Run(() => new TaskRunner().RunCurrentWithResultAsync(async (runtime, ct) =>
          {
              RunnerContext.Instance.IsContinuousRunGroup = true;
              try
-@@ -2323,7 +2323,7 @@ public partial class ScriptControlViewModel : ViewModel
+@@ -2323,7 +2324,7 @@ public partial class ScriptControlViewModel : ViewModel
              {
                  RunnerContext.Instance.Reset();
              }
@@ -81,7 +89,7 @@ index 81ee91e..f0e0482 100644
      }
  
      /// <summary>
-@@ -2342,6 +2342,7 @@ public partial class ScriptControlViewModel : ViewModel
+@@ -2342,6 +2343,7 @@ public partial class ScriptControlViewModel : ViewModel
              foreach (var scriptGroup in sg)
              {
                  ct.ThrowIfCancellationRequested();

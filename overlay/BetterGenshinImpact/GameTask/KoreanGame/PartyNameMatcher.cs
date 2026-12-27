@@ -17,6 +17,10 @@ public static class PartyNameMatcher
             || (name.Length == target.Length + 1 && name.StartsWith(target, StringComparison.Ordinal)
                 && IsNoiseLetter(name[^1])));
 
+    // 한국어판: 복원할 이름도 OCR로 얻었으면 처음 읽은 쪽에 붙은 잡음도 허용한다.
+    public static bool MatchesReadName(string target, IEnumerable<string> names) =>
+        Matches(target, names) || names.Any(name => Matches(Normalize(name), [target]));
+
     private static bool IsNoiseLetter(char c) =>
         c is >= '㄰' and <= '㆏' || c is >= 'a' and <= 'z' || c is >= 'A' and <= 'Z';
 }

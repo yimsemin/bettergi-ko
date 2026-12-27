@@ -35,6 +35,9 @@ public sealed record HomeRunSnapshot(
     /// <summary>지금 그룹에서 이번 실행이 처음 시작한 자리. 그 앞은 건너뛴 작업이다. 모르면 -1</summary>
     public int From { get; init; } = -1;
 
+    // 한국어판: 실행 중에 끼워 넣은 그룹. 없으면 빈 문자열.
+    public string Inserted { get; init; } = "";
+
     /// <summary>지금 하는 작업의 진행 정도(0~1). 남은 시간을 모르면 null</summary>
     public double? Fraction { get; init; }
 }
@@ -53,6 +56,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
     private int _index = -1;
     private int _from = -1;
     private string? _interlude;
+    private string _inserted = "";
     private string _message = "";
     private string? _stopMessage;
     private bool _paused;
@@ -74,7 +78,11 @@ public sealed class HomeRunTracker(Func<DateTime> now)
             {
                 var phase = _phase is HomeRunPhase.Running or HomeRunPhase.Connecting && _paused ? HomeRunPhase.Paused : _phase;
                 var elapsed = _phase == HomeRunPhase.Idle ? TimeSpan.Zero : (_ended ?? now()) - _started;
-                var snapshot = new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed) { From = _from };
+                var snapshot = new HomeRunSnapshot(phase, _queue.ToArray(), _group, _index, _interlude, _failed.ToArray(), _message, elapsed)
+                {
+                    From = _from,
+                    Inserted = _inserted,
+                };
                 if (_progress == null || !snapshot.IsActive) return snapshot;
                 var at = _pausedAt ?? now();
                 double? fraction = _finish is not { } finish ? null
@@ -162,7 +170,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         lock (_lock)
         {
             // 끼워 넣은 일에서 멈췄으면 지금 작업의 실패로 읽히지 않게 앞에 적는다.
-            _stopMessage = _interlude != null ? $"({_interlude}) {message}" : message;
+            _stopMessage ??= _interlude != null ? $"({_interlude}) {message}" : message;
         }
     }
 
@@ -172,6 +180,15 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         lock (_lock)
         {
             _stopMessage ??= "게임 연결이 끊겨 멈췄습니다. 원신이 켜져 있는지 확인해 주세요.";
+        }
+    }
+
+    // 한국어판: 끼운 그룹의 편집을 잠근다. 원래 실행 순서와 재시작 위치는 유지한다.
+    public void SetInserted(string group)
+    {
+        lock (_lock)
+        {
+            _inserted = group;
         }
     }
 
@@ -247,6 +264,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _startedHere = false;
         _paused = false;
         _interlude = null;
+        _inserted = "";
         _ended = now();
         // 이어 갈 수 없어 그룹을 멈출 때도 정지 요청을 쓰므로, 남긴 이유가 있으면 실패다.
         if (_stopMessage == null && (cancelled || _stoppedByUser))
@@ -273,6 +291,7 @@ public sealed class HomeRunTracker(Func<DateTime> now)
         _index = -1;
         _from = -1;
         _interlude = null;
+        _inserted = "";
         _message = "";
         _stopMessage = null;
         _paused = false;
