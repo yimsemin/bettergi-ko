@@ -513,6 +513,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <ui:SymbolIcon Grid.RowSpan="2" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="20" Symbol="Mail24" />
                 <DockPanel Grid.Column="1" MinHeight="32">
@@ -568,6 +569,34 @@
                            Text="{Binding BirthdayText}"
                            TextTrimming="None"
                            TextWrapping="Wrap" />
+                <!-- 서로 다른 두 설정이 한 덩어리로 읽히지 않게 나눈다. -->
+                <Border Grid.Row="2"
+                        Grid.ColumnSpan="2"
+                        Margin="0,6,0,0"
+                        VerticalAlignment="Top"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="0,1,0,0" />
+                <ui:SymbolIcon Grid.Row="2" Margin="0,8,12,0" VerticalAlignment="Center" FontSize="20" Symbol="Clock24" />
+                <DockPanel Grid.Row="2" Grid.Column="1" MinHeight="32" Margin="0,8,0,0">
+                    <ui:ToggleSwitch MinWidth="0"
+                                     Margin="16,0,0,0"
+                                     VerticalAlignment="Center"
+                                     AutomationProperties.Name="정한 시각에 그룹 끼워 넣기"
+                                     Command="{Binding ToggleScheduledGroupCommand, Mode=OneWay}"
+                                     DockPanel.Dock="Right"
+                                     IsChecked="{Binding ScheduledGroupEnabled, Mode=OneWay}" />
+                    <ui:Button Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               AutomationProperties.Name="그룹 끼워 넣기 설정"
+                               Command="{Binding SetScheduledGroupCommand, Mode=OneWay}"
+                               Content="설정"
+                               DockPanel.Dock="Right"
+                               Visibility="{Binding ScheduledGroupEnabled, Mode=OneWay, Converter={StaticResource Show}}" />
+                    <TextBlock VerticalAlignment="Center"
+                               Text="{Binding ScheduledGroupText, Mode=OneWay}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding ScheduledGroupTip, Mode=OneWay}" />
+                </DockPanel>
             </Grid>
         </Border>
 

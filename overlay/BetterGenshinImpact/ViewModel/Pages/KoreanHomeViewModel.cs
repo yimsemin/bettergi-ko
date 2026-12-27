@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using BetterGenshinImpact.Core.Config;
@@ -98,6 +99,15 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     [ObservableProperty] private string _birthdayText = "";
     [ObservableProperty] private string _birthdayButton = "";
     [ObservableProperty] private string _playerBirthdayText = "";
+
+    // 한국어판: 끼워 넣기 설정은 실행하는 쪽과 같은 파일을 쓴다.
+    private static ScheduledGroupConfig ScheduledGroup => ScheduledGroupConfig.Instance;
+    // 한국어판: 저장이 끝난 뒤 스위치와 설정 단추에 반영한다.
+    [ObservableProperty] private bool _scheduledGroupEnabled;
+    // 한국어판: 시각과 그룹을 한 줄로 보인다.
+    [ObservableProperty] private string _scheduledGroupText = "정한 시각에 그룹 끼워 넣기";
+    // 한국어판: 켜져 있을 때는 말줄임 없이 전체 문구를 보인다.
+    [ObservableProperty] private string _scheduledGroupTip = "실행 중인 작업을 멈추고 고른 그룹을 실행한 뒤 이어 갑니다.";
 
     /// <summary>분리 데스크톱 안에서 켠 BetterGI에서는 다시 열 수 없다.</summary>
     public bool IsChildSessionVisible { get; } = InstanceBootstrap.Current.Context.IsRoot;
@@ -200,6 +210,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             RefreshChild();
             RefreshStatus();
             RefreshGroups();
+            RefreshScheduledGroup();
             RefreshItems();
             ChildSessionText = IsChildSessionVisible && _childSession.ChildSessionId != null ? "분리 데스크톱 켜짐" : "분리 데스크톱";
             if (Toast.Length > 0 && DateTime.Now > _toastUntil) HideToast();
@@ -258,6 +269,101 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         RefreshBirthday();
     }
 
+    // 한국어판: 다른 창이 저장한 설정과 오늘 몫이 끝났는지도 반영한다.
+    private void RefreshScheduledGroup()
+    {
+        ScheduledGroup.Refresh();
+        ScheduledGroupEnabled = ScheduledGroup.Enabled;
+        var time = ScheduledGroup.Time;
+        var group = ScheduledGroup.Group;
+        var today = DateTime.Today;
+        var timeText = time.ToString(@"hh\:mm");
+        string text;
+        if (!ScheduledGroupEnabled) text = "정한 시각에 그룹 끼워 넣기";
+        else if (FindGroup(group) == null) text = $"{timeText}에 끼워 실행할 그룹을 다시 골라 주세요";
+        else
+        {
+            text = $"{timeText}에 ‘{group}’ 끼워 실행";
+            if (ScheduledGroup.LastRun?.Date == today) text += " · 다음은 내일"; // 실행했든 건너뛰었든 오늘 몫은 끝났다
+            else if (BirthdayMail.Enabled && BirthdayMailTime.IsWaiting(today + time)) text += " · 생일 편지를 기다린 뒤";
+        }
+
+        ScheduledGroupText = text;
+        ScheduledGroupTip = ScheduledGroupEnabled ? text : "실행 중인 작업을 멈추고 고른 그룹을 실행한 뒤 이어 갑니다.";
+    }
+
+    // 한국어판: 쓸 그룹이 없으면 확인을 받은 뒤에만 켠다.
+    [RelayCommand]
+    private void ToggleScheduledGroup()
+    {
+        RefreshScheduledGroup();
+        OnPropertyChanged(nameof(ScheduledGroupEnabled));
+        if (!ScheduledGroupEnabled && FindGroup(ScheduledGroup.Group) == null) SetScheduledGroup();
+        else ApplyScheduledGroup(!ScheduledGroupEnabled, ScheduledGroup.Time, ScheduledGroup.Group);
+    }
+
+    // 한국어판: 시각과 그룹을 함께 고른다. 취소하면 저장하지 않는다.
+    [RelayCommand]
+    private void SetScheduledGroup()
+    {
+        var time = ScheduledGroup.Time;
+        var group = FindGroup(ScheduledGroup.Group)?.Name;
+        if (ScheduledGroup.Group.Length == 0) group = FindGroup("매일 하는 일")?.Name;
+        var question = "끼워 넣을 시각과 그룹을 고르세요.";
+        var hours = new ComboBox { ItemsSource = Enumerable.Range(0, 24).Select(i => $"{i:00}시"), SelectedIndex = time.Hours, Width = 76 };
+        var minutes = new ComboBox
+        {
+            ItemsSource = Enumerable.Range(0, 60).Select(i => $"{i:00}분"), SelectedIndex = time.Minutes, Width = 76,
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+        var groups = new ComboBox { MinWidth = 180, MaxWidth = 220, Margin = new Thickness(8, 0, 0, 0) };
+        AutomationProperties.SetName(hours, "시");
+        AutomationProperties.SetName(minutes, "분");
+        AutomationProperties.SetName(groups, "끼워 넣을 그룹");
+        while (true)
+        {
+            var names = _scheduler.ScriptGroups.Select(candidate => candidate.Name).ToList();
+            if (names.Count == 0)
+            {
+                ShowToast("끼워 넣을 작업 그룹을 먼저 만들어 주세요.");
+                return;
+            }
+
+            groups.ItemsSource = names;
+            groups.SelectedItem = group;
+            var panel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+            panel.Children.Add(hours);
+            panel.Children.Add(minutes);
+            panel.Children.Add(groups);
+            var result = PromptDialog.Prompt(question, "끼워 넣기", panel, new Size(490, 230));
+            panel.Children.Clear();
+            if (result.Length == 0) return;
+            group = groups.SelectedItem as string;
+            if (group != null && FindGroup(group) != null)
+            {
+                ApplyScheduledGroup(true, new TimeSpan(hours.SelectedIndex, minutes.SelectedIndex, 0), group);
+                return;
+            }
+
+            question = "끼워 넣을 그룹을 다시 골라 주세요.";
+        }
+    }
+
+    // 한국어판: 저장이 실패하면 파일에 남은 설정을 다시 보인다.
+    private void ApplyScheduledGroup(bool enabled, TimeSpan time, string group)
+    {
+        try
+        {
+            ScheduledGroup.Apply(enabled, time, group);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowToast($"끼워 넣기 설정을 저장하지 못했습니다: {e.Message}");
+        }
+
+        RefreshScheduledGroup();
+    }
+
     private void RefreshStatus()
     {
         if (ShowChildRun()) return;
@@ -279,14 +385,19 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         Progress = Math.Round(_run.Fraction ?? 0, 2);
         var time = HomeText.Duration(_run.Elapsed);
         var parts = new List<string>();
-        if (item != null)
+        if (item != null && _run.Inserted.Length > 0)
+        {
+            // 한국어판: 끼운 그룹의 작업과 헷갈리지 않게 멈춰 둔 작업은 뒤에 할 일로 적는다.
+            parts.Add($"끝나면 {HomeText.Title(item)} 다시 시작");
+        }
+        else if (item != null)
         {
             var enabled = group!.Projects.Where(project => project.Status == "Enabled").ToList();
             parts.Add(HomeText.Title(item));
             if (enabled.Contains(item)) parts.Add($"작업 {enabled.IndexOf(item) + 1}/{enabled.Count}");
         }
 
-        if (_run.Queue.Count > 1) parts.Add($"그룹 {_run.Queue.ToList().IndexOf(_run.Group) + 1}/{_run.Queue.Count}");
+        if (_run.Queue.Count > 1 && _run.Inserted.Length == 0) parts.Add($"그룹 {_run.Queue.ToList().IndexOf(_run.Group) + 1}/{_run.Queue.Count}");
         if (_run.Interlude != null) parts.Insert(0, _run.Interlude);
         if (_run.Progress.Length > 0) parts.Add(_run.Progress);
         var place = string.Join(" · ", parts);
@@ -312,9 +423,12 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             var text = !IsActive ? StatusText
                 : _run.Phase != HomeRunPhase.Connecting ? place
                 : _run.Group.Length > 0 ? "게임에 연결하고 있습니다." : "";
+            var queue = IsActive && _run.Inserted.Length > 0 && !_run.Queue.Contains(_run.Inserted)
+                ? _run.Queue.Append(_run.Inserted)
+                : _run.Queue;
             ChildRunStore.Write(new ChildRunStatus(Phase, StatusTitle, text, Progress, now - _run.Elapsed, now)
             {
-                Queue = [.. _run.Queue], Group = _run.Group, Index = _run.Index, From = _run.From, CanResume = CanResume,
+                Queue = [.. queue], Group = _run.Group, Index = _run.Index, From = _run.From, CanResume = CanResume,
                 Failed = [.. _run.Failed.Select(fail => new ChildRunItem(fail.Group, fail.Index))],
                 Reply = _reply,
             });
@@ -453,14 +567,16 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         return $"{name} 실행 끝 · 작업 {_run.Failed.Count}개 실패";
     }
 
-    // 여러 그룹에 같은 이름의 작업이 있으므로 여러 그룹을 돌렸으면 그룹 이름을 붙인다.
+    // 한국어판: 여러 그룹을 돌렸거나 끼운 그룹의 작업이 실패했으면 그룹 이름을 붙인다.
     private string FinishText(string time)
     {
         if (_run.Failed.Count == 0) return $"걸린 시간 {time}";
         var names = _run.Failed
             .Select(fail => (fail.Group, Item: FindGroup(fail.Group)?.Projects.ElementAtOrDefault(fail.Index)))
             .Where(fail => fail.Item != null)
-            .Select(fail => _run.Queue.Count > 1 ? $"{fail.Group} › {HomeText.Title(fail.Item!)}" : HomeText.Title(fail.Item!))
+            .Select(fail => _run.Queue.Count > 1 || !_run.Queue.Contains(fail.Group)
+                ? $"{fail.Group} › {HomeText.Title(fail.Item!)}"
+                : HomeText.Title(fail.Item!))
             // 같은 이름의 작업이 여럿 실패하면 제목의 개수와 맞게 횟수를 적는다.
             .GroupBy(name => name)
             .Select(same => same.Count() > 1 ? $"{same.Key} {same.Count()}개" : same.Key);
@@ -513,7 +629,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         HasGroup = group != null;
         Sync(Items, group?.Projects ?? [], row => row.Project, item => new HomeItemRow(item, OnItemSwitched));
         HasNoItems = group is { Projects.Count: 0 };
-        IsLocked = group != null && (_run.IsActive && _run.Queue.Contains(group.Name)
+        IsLocked = group != null && (_run.IsActive && (_run.Queue.Contains(group.Name) || _run.Inserted == group.Name)
                                      || IsChildActive && _child!.Queue.Contains(group.Name));
         IsEditable = group != null && !IsLocked;
 
@@ -753,6 +869,15 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         for (var i = 0; i < flags.Count; i++)
         {
             if (flags[i].Item1 == old) flags[i] = (name, flags[i].Item2, flags[i].Item3, flags[i].Item4);
+        }
+
+        try
+        {
+            ScheduledGroup.Rename(old, name);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowToast($"끼워 넣기 설정의 그룹 이름을 바꾸지 못했습니다: {e.Message}");
         }
     }
 

@@ -1,40 +1,63 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
-/// <summary>
-/// 한국어판: 정한 시각이 되면 하던 작업을 멈추고, 끼워 넣은 일을 마친 뒤 그 작업을 처음부터 다시 실행한다.
-/// 게임이나 화면에 기대지 않는 흐름만 둔다(tests/korean-game 에서 검사한다).
-/// </summary>
+// 한국어판: 정한 시각에 하던 작업을 멈추고, 끼워 넣은 일을 마친 뒤 그 작업을 처음부터 실행한다.
 public static class ScheduledInterrupt
 {
-    /// <summary>멈추라고 한 뒤 이 시간이 지나도 작업이 끝나지 않으면 알린다.</summary>
+    // 한국어판: 작업을 멈추기 전 실행 여부를 확인하고, 여러 일이 밀렸으면 목록의 앞쪽부터 처리한다.
+    public sealed record Interrupt(Func<DateTime> NextDue, Func<bool, Task> Run, Action<DateTime> MarkHandled,
+        Func<DateTime, bool>? ShouldRun = null, Action? OnPaused = null, Action? OnStuck = null);
+
+    // 한국어판: 작업에 취소를 보낸 뒤 이만큼 지나도 안 끝나면 알린다.
     public static readonly TimeSpan StuckAfter = TimeSpan.FromMinutes(2);
 
-    /// <param name="item">실행할 작업. 받은 토큰이 취소되면 멈춰야 한다</param>
-    /// <param name="interrupt">끼워 넣은 일. 하던 작업을 멈추고 왔으면 true 를 받는다</param>
-    /// <param name="nextDue">다음에 멈출 때. 작업하는 동안에도 거듭 물으므로 답이 바뀌어도 된다</param>
-    /// <param name="markHandled">끼워 넣은 일을 끝까지 마친 때 부른다</param>
-    /// <param name="canStop">false 면 작업을 도중에 멈추지 않는다</param>
-    /// <param name="isPaused">사용자가 일시정지했으면 true. 재개할 때까지 멈추는 것을 미룬다</param>
-    /// <param name="onStuck">멈추라고 했는데 작업이 끝나지 않을 때 부른다</param>
-    public static async Task RunAsync(Func<CancellationToken, Task> item, Func<bool, Task> interrupt,
-        Func<DateTime> nextDue, Action<DateTime> markHandled, bool canStop,
-        Func<bool> isPaused, Action onStuck, CancellationToken ct,
-        Func<DateTime>? clock = null, TimeSpan? poll = null, TimeSpan? stuckAfter = null)
+    // 한국어판: 일을 하나 처리할 때마다 시각과 우선순위를 다시 확인한다.
+    public static async Task RunAsync(Func<CancellationToken, Task> item, IReadOnlyList<Interrupt> interrupts,
+        bool canStop, Func<bool> isPaused, CancellationToken ct, Func<DateTime>? clock = null,
+        TimeSpan? poll = null, TimeSpan? stuckAfter = null, Func<Exception, bool>? stopsGroup = null)
     {
         var now = clock ?? (() => DateTime.Now);
+        var interval = poll ?? TimeSpan.FromSeconds(1);
+        var stopped = false;
+        (Interrupt Work, DateTime Due)? pending = null;
+        (Interrupt Work, DateTime Due)? Ready()
+        {
+            foreach (var work in interrupts)
+            {
+                var alreadySelected = ReferenceEquals(pending?.Work, work);
+                var due = alreadySelected ? pending!.Value.Due : work.NextDue();
+                if (due == DateTime.MaxValue || now() < due) continue;
+                if (isPaused())
+                {
+                    work.OnPaused?.Invoke();
+                    return null;
+                }
+                if (alreadySelected || work.ShouldRun?.Invoke(due) != false) return (work, due);
+            }
+            return null;
+        }
+
         while (true)
         {
             ct.ThrowIfCancellationRequested();
-            var due = nextDue();
-            if (now() >= due)
+            if (Ready() is { } ready)
             {
-                await interrupt(false);
                 ct.ThrowIfCancellationRequested();
-                markHandled(due);
+                if (ReferenceEquals(pending?.Work, ready.Work)) pending = null;
+                await ready.Work.Run(stopped);
+                ct.ThrowIfCancellationRequested();
+                ready.Work.MarkHandled(ready.Due);
+                stopped = false;
+                continue;
+            }
+
+            if (pending != null)
+            {
+                await Task.Delay(interval, ct);
                 continue;
             }
 
@@ -45,28 +68,41 @@ public static class ScheduledInterrupt
             }
 
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            using var finished = new CancellationTokenSource();
+            using var finished = CancellationTokenSource.CreateLinkedTokenSource(ct);
             var fired = false;
             var watch = Task.Run(async () =>
             {
-                // 절전에서 깨어나거나 시계나 설정이 바뀌어도 맞도록 짧게 나누어 다시 본다.
-                while (now() < (due = nextDue()) || isPaused())
+                while (true)
                 {
-                    await Task.Delay(poll ?? TimeSpan.FromSeconds(1), finished.Token);
-                }
+                    finished.Token.ThrowIfCancellationRequested();
+                    if (Ready() is { } next)
+                    {
+                        finished.Token.ThrowIfCancellationRequested();
+                        pending = next;
+                        Volatile.Write(ref fired, true);
+                        try
+                        {
+                            await stop.CancelAsync();
+                        }
+                        catch (AggregateException)
+                        {
+                            // 한국어판: 작업의 취소 콜백이 실패해도 작업이 끝나기를 기다린다.
+                        }
+                        await Task.Delay(stuckAfter ?? StuckAfter, finished.Token);
+                        next.Work.OnStuck?.Invoke();
+                        return;
+                    }
 
-                Volatile.Write(ref fired, true);
-                await stop.CancelAsync();
-                await Task.Delay(stuckAfter ?? StuckAfter, finished.Token);
-                onStuck();
+                    await Task.Delay(interval, finished.Token);
+                }
             });
             try
             {
                 await item(stop.Token);
             }
-            catch (Exception) when (Volatile.Read(ref fired) && !ct.IsCancellationRequested)
+            catch (Exception e) when (Volatile.Read(ref fired) && !ct.IsCancellationRequested && stopsGroup?.Invoke(e) != true)
             {
-                // 우리가 멈춘 것이다. 아래에서 끼워 넣은 일을 하고 다시 실행한다.
+                // 한국어판: 끼워 넣으려고 보낸 취소의 정리 오류까지 흡수한다.
             }
             finally
             {
@@ -75,22 +111,15 @@ public static class ScheduledInterrupt
                 {
                     await watch;
                 }
-                catch (Exception)
+                catch (OperationCanceledException) when (finished.IsCancellationRequested)
                 {
-                    // 작업이 먼저 끝나 감시를 그만둔 것이거나, 취소를 받은 쪽의 정리 오류다.
+                    // 한국어판: 작업이 끝나 시각 감시를 끝냈다.
                 }
             }
 
-            // 작업이 취소를 오류 없이 삼키고 끝날 수 있어, 멈추라고 했으면 정상 종료여도 다시 실행한다.
-            if (!Volatile.Read(ref fired))
-            {
-                return;
-            }
-
-            ct.ThrowIfCancellationRequested();
-            await interrupt(true);
-            ct.ThrowIfCancellationRequested();
-            markHandled(due);
+            // 한국어판: 작업이 취소를 삼키고 끝나도 멈춘 자리에서 다시 시작한다.
+            if (!Volatile.Read(ref fired)) return;
+            stopped = true;
         }
     }
 }
