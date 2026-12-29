@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -71,6 +72,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private bool _childShown;
     private ChildRunCommand? _sent;
     [ObservableProperty] private bool _isChildConnected;
+    // 한국어판: 분리 데스크톱에 세션이 있고 안쪽 BetterGI의 응답이 없을 때 홈에 보인다.
+    [ObservableProperty] private bool _showChildLaunch;
 
     // 분리 데스크톱: 본창이 시킨 일의 결과
     private ChildRunReply? _reply;
@@ -477,6 +480,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var now = DateTime.UtcNow;
         _child = ChildRunStore.Read();
         IsChildConnected = _child?.IsConnected(now) == true;
+        ShowChildLaunch = _childSession.ChildSessionId != null && !IsChildConnected;
         if (_sent == null) return;
         if (_child?.Reply is { } reply && reply.Id == _sent.Id)
         {
@@ -485,8 +489,67 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         }
         else if (_sent.IsExpired(now))
         {
-            ShowToast("분리 데스크톱의 BetterGI가 응답하지 않습니다. 그 창을 확인해 주세요.");
+            ShowToast("분리 데스크톱의 BetterGI가 응답하지 않습니다. 홈에서 ‘분리 데스크톱의 BetterGI 켜기’를 확인해 주세요.");
             _sent = null;
+        }
+    }
+
+    // 한국어판: 안쪽 BetterGI를 켜고 홈에서 상태를 받을 때까지 이 단추의 재실행을 막는다.
+    [RelayCommand]
+    private async Task LaunchChildBetterGiAsync()
+    {
+        if (!IsChildSessionVisible) return;
+        RefreshChild();
+        if (IsChildConnected) return;
+
+        var sessionId = ChildSessionNativeMethods.TryGetChildSessionId();
+        if (sessionId is null)
+        {
+            ShowToast("분리 데스크톱 세션이 없습니다. 먼저 분리 데스크톱을 열어 주세요.");
+            return;
+        }
+
+        try
+        {
+            if (!await _childSession.LaunchBetterGiAsync(sessionId.Value))
+            {
+                ShowToast("분리 데스크톱의 BetterGI가 이미 켜져 있거나 켜지는 중입니다. 계속 응답이 없으면 그 창을 확인해 주세요.");
+                return;
+            }
+
+            var started = Stopwatch.GetTimestamp();
+            ShowToast("분리 데스크톱의 BetterGI를 켜는 중입니다.");
+            while (ChildSessionNativeMethods.TryGetChildSessionId() == sessionId)
+            {
+                RefreshChild();
+                if (IsChildConnected)
+                {
+                    ShowToast("분리 데스크톱의 BetterGI가 연결됐습니다.");
+                    return;
+                }
+                if (Stopwatch.GetElapsedTime(started) >= ChildBetterGiLaunchGuard.StartupTimeout)
+                {
+                    ShowToast("실행을 요청했지만 분리 데스크톱의 BetterGI가 20초 동안 응답하지 않았습니다.");
+                    return;
+                }
+                await Task.Delay(500);
+            }
+
+            ShowToast("분리 데스크톱 세션이 닫히거나 바뀌었습니다.");
+        }
+        catch (Exception e)
+        {
+            var reason = ChildSessionNativeMethods.TryGetChildSessionId() != sessionId
+                ? "분리 데스크톱 세션이 닫히거나 바뀌었습니다."
+                : e.GetBaseException() switch
+                {
+                    FileNotFoundException => "BetterGI 실행 파일을 찾을 수 없습니다.",
+                    UnauthorizedAccessException or COMException { HResult: unchecked((int)0x80070005) }
+                        => "Windows에서 실행에 필요한 권한을 거부했습니다.",
+                    COMException com => $"Windows 작업 스케줄러 오류가 발생했습니다(0x{com.HResult:X8}).",
+                    _ => $"Windows에 실행을 요청하는 중 오류가 발생했습니다(0x{e.GetBaseException().HResult:X8})."
+                };
+            ShowToast($"분리 데스크톱의 BetterGI를 켜지 못했습니다. {reason}");
         }
     }
 
@@ -700,7 +763,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
 
     private Task RefuseHere()
     {
-        ShowToast("분리 데스크톱의 BetterGI가 꺼져 있어 실행하지 않았습니다. 그 창에서 켜 주세요.");
+        ShowToast("분리 데스크톱의 BetterGI가 응답하지 않아 작업을 실행하지 않았습니다. 홈에서 ‘분리 데스크톱의 BetterGI 켜기’를 눌러 주세요.");
         return Task.CompletedTask;
     }
 

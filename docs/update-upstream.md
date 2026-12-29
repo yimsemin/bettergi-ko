@@ -57,6 +57,8 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `patches/korean-ui.patch` · `Service/I18n/I18nService.cs` | 한국어 UI 선택 항목 등록 | 필수 |
 | `patches/korean-ui.patch` · `App.xaml.cs` | 화면 문구 번역 시작 한 줄 | 필수 |
 | `patches/korean-ui.patch` · `App.xaml.cs`, `overlay/BetterGenshinImpact/`의 `Service/Ui/KoreanHomeShell.cs`, `HomeEngine.cs`, `HomeRunTracker.cs`, `ChildRunStatus.cs`, `ChildRunCommand.cs`, `ChildRunStore.cs`, `RunProgress.cs`, `RunProgressListener.cs`, `View/Pages/KoreanHome*`·`KoreanGuide*`, `ViewModel/Pages/KoreanHome*`·`KoreanGuide*` | 홈, 사용 안내, 창 제목. 사용 안내를 연 적이 있는지는 `User/korean-guide-seen.txt`로 안다. 켤 때마다 중국 서버의 새 리딤코드 알림(`RedeemCodeCnFeedsNotificationEnabled`)을 끄고, 클립보드의 리딤코드 창(`ClipboardListenerEnabled`)은 처음 한 번만 끈다(`User/korean-clipboard-code-off.txt`). 분리 데스크톱의 진행 상황은 `User/korean-child-run.json`으로 바깥 창에 전하고, 바깥 창이 시키는 일은 `User/korean-child-command.json`으로 받는다. 남은 시간은 원본이 외부 프로그램에 로그를 전하는 통로(`ExternalLogHub`)에서 스크립트의 `当前进度` 로그를 읽어 안다. 원본 수정은 등록 한 줄과 제목 한 줄이다. 원본의 시작 화면, 왼쪽 메뉴 구조, 스케줄러의 명령에 기댄다. 빼면 원본 시작 화면으로 열린다. 실행 상태를 알리는 `ScriptService.Interrupts.cs`와 기능별 파일의 줄도 함께 뺀다 | 선택 |
+| `patches/korean-welcome.patch` · `View/Windows/WelcomeDialog.xaml` | 처음 실행 팝업에 한국어판 저장소를 더하고 처음 사용 링크를 한국어판 사용 가이드로 바꾼다. 긴 문구는 줄을 바꾸고 창 높이를 내용에 맞춘다 | 선택 |
+| `patches/korean-child-launch.patch` · `Service/ChildSession/ChildSessionService.cs`, `overlay/BetterGenshinImpact/Service/ChildSession/ChildBetterGiLaunchGuard.cs` | 홈의 `분리 데스크톱의 BetterGI 켜기`. 자동 실행, 분리 데스크톱 메뉴, 홈의 실행 요청이 겹치지 않게 한다. 빼면 홈의 단추도 함께 뺀다 | 선택 |
 | `branding/` | 앱 아이콘. 조립할 때 `Resources/Images/logo.*`를 덮어쓴다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/` | 화면에 직접 적힌 문구를 번역하는 코드 | 필수 |
 | `overlay/BetterGenshinImpact/User/I18n/` | 번역표 | 필수 |

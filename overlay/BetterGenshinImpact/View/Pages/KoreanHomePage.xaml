@@ -628,6 +628,9 @@
                            Icon="{ui:SymbolIcon Desktop24}"
                            ToolTip="게임을 따로 된 화면에서 돌려 이 PC를 계속 쓸 수 있게 합니다"
                            Visibility="{Binding IsChildSessionVisible, Converter={StaticResource Show}}" />
+                <ui:Button Command="{Binding LaunchChildBetterGiCommand}"
+                           Content="분리 데스크톱의 BetterGI 켜기"
+                           Visibility="{Binding ShowChildLaunch, Mode=OneWay, Converter={StaticResource Show}}" />
                 <ui:Button Appearance="Transparent" BorderThickness="0"
                            Command="{Binding OpenScriptRepoCommand}"
                            Content="스크립트 받기"
