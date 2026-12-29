@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BetterGenshinImpact.GameTask.KoreanGame;
+using BetterGenshinImpact.Service.ChildSession;
 using BetterGenshinImpact.Service.Ui;
 using Rules = BetterGenshinImpact.GameTask.KoreanGame.KoreanScreenRules;
 
@@ -374,6 +375,12 @@ Check("그룹 안에서 편지를 기다렸다가 그 작업을 다시 시작",
 // 본창에 보이는 분리 데스크톱의 실행 상태
 var childNow = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 var child = new ChildRunStatus(HomeRunPhase.Running, "가 실행 중", "나 · 작업 3/5", 0.4, childNow.AddMinutes(-84), childNow);
+var launch = (SessionId: 2u, StartedAt: 1000L);
+var retryAt = launch.StartedAt + (long)ChildBetterGiLaunchGuard.StartupTimeout.TotalMilliseconds;
+Check("첫 실행 요청은 대기 상태가 아님", !ChildBetterGiLaunchGuard.IsPending(null, 2, launch.StartedAt));
+Check("같은 세션은 시작 대기 중에 중복 실행 금지", ChildBetterGiLaunchGuard.IsPending(launch, 2, retryAt - 1));
+Check("다른 세션은 이전 실행 요청을 기다리지 않음", !ChildBetterGiLaunchGuard.IsPending(launch, 3, launch.StartedAt));
+Check("대기 시간 종료 후 프로세스 상태로 판단", !ChildBetterGiLaunchGuard.IsPending(launch, 2, retryAt));
 ChildRunView? Seen(ChildRunStatus? status, int seconds, int closed = -60) => ChildRunView.Create(status,
     childNow.AddSeconds(seconds), childNow.AddSeconds(closed), time => $"{(int)time.TotalMinutes}분 {time.Seconds}초");
 Check("진행 상황과 걸린 시간", Seen(child, 0) == new ChildRunView(HomeRunPhase.Running, "분리 데스크톱: 가 실행 중", "나 · 작업 3/5 · 84분 0초", 0.4));

@@ -1,0 +1,41 @@
+diff --git a/BetterGenshinImpact/View/Windows/WelcomeDialog.xaml b/BetterGenshinImpact/View/Windows/WelcomeDialog.xaml
+index ea4624e..e612182 100644
+--- a/BetterGenshinImpact/View/Windows/WelcomeDialog.xaml
++++ b/BetterGenshinImpact/View/Windows/WelcomeDialog.xaml
+@@ -5,9 +5,8 @@
+                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                  Width="500"
+-                 Height="210"
++                 SizeToContent="Height"
+                  MinWidth="400"
+-                 MinHeight="230"
+                  ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+                  ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                  ExtendsContentIntoTitleBar="True"
+@@ -26,14 +25,22 @@
+         </Grid.RowDefinitions>
+ 
+         <StackPanel Grid.Row="1" Margin="12">
+-            <emoji:TextBlock Text="{i18n:T 🔹 本软件开源且免费，喜欢的可以点🌟Star -&gt; }" Margin="5" FontSize="16">
++            <emoji:TextBlock Text="{i18n:T 🔹 本软件开源且免费，喜欢的可以点🌟Star -&gt; }" Margin="5" FontSize="16" TextWrapping="Wrap">
+                 <Hyperlink NavigateUri="https://github.com/babalae/better-genshin-impact"
+                            RequestNavigate="HyperlinkRequestNavigate" Foreground="#1E9BFA">
+                             <Run Text="Github" />
+                         </Hyperlink>
+             </emoji:TextBlock>
+-            <emoji:TextBlock Text="{i18n:T 🔹 首次使用请先查看}" Margin="5" FontSize="16">
+-                <Hyperlink NavigateUri="https://www.bettergi.com/quickstart.html"
++            <!-- 한국어판: 한국어판 저장소를 원본 아래에 안내한다 -->
++            <emoji:TextBlock Text="🔹 한국어판도 마음에 들면 🌟Star를 눌러 주세요 -&gt; " Margin="5" FontSize="16" TextWrapping="Wrap">
++                <Hyperlink NavigateUri="https://github.com/yimsemin/bettergi-ko"
++                           RequestNavigate="HyperlinkRequestNavigate" Foreground="#1E9BFA">
++                    <Run Text="Github" />
++                </Hyperlink>
++            </emoji:TextBlock>
++            <!-- 한국어판: 처음 사용 안내는 한국어판의 사용 가이드로 연결한다 -->
++            <emoji:TextBlock Text="{i18n:T 🔹 首次使用请先查看}" Margin="5" FontSize="16" TextWrapping="Wrap">
++                <Hyperlink NavigateUri="https://github.com/yimsemin/bettergi-ko/blob/main/docs/guide.md"
+                            RequestNavigate="HyperlinkRequestNavigate" Foreground="#1E9BFA">
+                             <Run Text="{i18n:T 《快速上手教程》}" />
+                         </Hyperlink>
