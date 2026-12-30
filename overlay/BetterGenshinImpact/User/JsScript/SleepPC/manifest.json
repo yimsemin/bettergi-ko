@@ -1,0 +1,12 @@
+{
+  "manifest_version": 1,
+  "name": "컴퓨터 절전",
+  "version": "1.0",
+  "description": "게임을 끄고 컴퓨터를 절전모드로 둡니다. 그룹의 맨 뒤에 둡니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js"
+}

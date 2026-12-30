@@ -1,0 +1,12 @@
+{
+  "manifest_version": 1,
+  "name": "게임 끄기",
+  "version": "1.0",
+  "description": "게임을 끕니다. 분리 데스크톱에서는 분리 데스크톱도 끝냅니다. 그룹의 맨 뒤에 둡니다. 한국어판 전용입니다.",
+  "authors": [
+    {
+      "name": "BetterGI 한국어판"
+    }
+  ],
+  "main": "main.js"
+}

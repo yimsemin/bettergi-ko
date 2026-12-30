@@ -29,6 +29,11 @@
 | 스킬 연결 확인 | `uv run --no-project scripts/sync-skills.py --check` | 종료 코드 0 |
 | 스크립트 상태 점검 | `uv run --no-project scripts/ko-scripts.py status` | 종료 코드 0, 문제 0개 |
 
+검사와 빌드는 바뀐 것에 필요한 것만 한 번 돌린다.
+
+- **빌드한다:** `overlay/`의 C#·XAML, `patches/`, `upstream.json`, 조립·빌드·포장 스크립트를 바꿨거나 배포용 ZIP을 새로 내야 할 때. ZIP 만들기에 빌드가 들어 있으므로 이어서 `build.ps1`을 돌리지 않는다.
+- **빌드하지 않는다:** 문서, 번역표, 기본 그룹, 함께 넣는 JS 스크립트, 사용 폴더에서 실행하는 `ko-*.ps1`만 바꿨을 때. 사용 폴더에 반영할 것은 해당 파일만 넣는다([반드시 지킬 것](#반드시-지킬-것) 5).
+
 `BetterGI.exe`는 임의로 실행하지 않는다. 필요하면 먼저 묻는다. 빌드 성공, 프로그램 실행 성공, 게임 내 자동화 성공을 구분해 [검증 기록](docs/verification.md)에 남긴다.
 
 ## 작업 방식

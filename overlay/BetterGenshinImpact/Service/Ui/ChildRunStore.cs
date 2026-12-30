@@ -18,10 +18,11 @@ public static class ChildRunStore
     private static ChildRunStatus? _status;
     private static DateTime _read;
     private static Guid _taken;
+    private static bool _closed;
 
     public static void Write(ChildRunStatus status)
     {
-        if (!status.ShouldReplace(_status)) return;
+        if (_closed || !status.ShouldReplace(_status)) return;
         status = status.Following(_status);
         try
         {
@@ -33,6 +34,23 @@ public static class ChildRunStore
             // 본창이 읽는 중이면 다음에 다시 쓴다.
         }
     }
+
+    /// <summary>분리 데스크톱을 스스로 끝낼 때 상태를 지우고 더 쓰지 않는다.</summary>
+    public static void Close()
+    {
+        _closed = true;
+        _status = null;
+        try
+        {
+            File.Delete(FilePath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // 지우지 못하면 본창에 연결이 끊긴 것으로 보일 뿐이다.
+        }
+    }
+
+    public static void Reopen() => _closed = false;
 
     public static ChildRunStatus? Read()
     {
