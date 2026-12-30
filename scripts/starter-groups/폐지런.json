@@ -1,5 +1,5 @@
 {
-  "index": 3,
+  "index": 1,
   "name": "폐지런",
   "config": {},
   "projects": [
@@ -38,7 +38,9 @@
         "accountName": "默认账户",
         "TMthreshold": "0.9",
         "findFInterval": "100",
-        "pickup_Mode": "模板匹配拾取"
+        "pickup_Mode": "模板匹配拾取",
+        "snezhnayaActivate": true,
+        "snezhnayaExecute": true
       },
       "index": 3,
       "type": "Javascript",
