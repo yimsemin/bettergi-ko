@@ -124,6 +124,13 @@ def tree_files(folder):
             for p in folder.rglob("*") if p.is_file()}
 
 
+def apply_edits(data, pairs):
+    """ko-fetch-scripts.ps1이 받은 뒤에 바꾸는 부분을 저장소 파일에도 적용해 비교한다."""
+    for old, new in pairs:
+        data = data.replace(old.encode(), new.encode())
+    return data
+
+
 def collect():
     """스크립트별 상태를 모은다. 받은 것은 저장소(Repos)의 기록과, 자체 제작은 overlay와 비교한다."""
     if not APPS:
@@ -131,7 +138,8 @@ def collect():
     app = APPS[0]
     repo = app.parent / REPO_DIR
     head = (git(repo, "rev-parse", "HEAD") or b"").decode().strip()
-    pin = load(PIN)["scripts"] if PIN.is_file() else {}
+    record = load(PIN) if PIN.is_file() else {}
+    pin, edits = record.get("scripts", {}), record.get("edits", {})
     sub_file = app / "Subscriptions" / "bettergi-scripts-list.json"
     subscribed = {p.removeprefix("js/") for p in load(sub_file)} if sub_file.is_file() else set()
     own = {p.name for p in OWN.iterdir() if p.is_dir()}
@@ -171,9 +179,9 @@ def collect():
                 if row["latest"] is None:
                     row["problems"].append("저장소에서 못 찾음")
                 else:
-                    main = git(repo, "rev-parse", f"HEAD:repo/js/{name}/main.js")
-                    same = main is not None and main.decode().strip() == blob_hash(
-                        (folder / "main.js").read_bytes())
+                    main = git(repo, "show", f"HEAD:repo/js/{name}/main.js")
+                    local = (folder / "main.js").read_bytes()
+                    same = main is not None and local in (main, apply_edits(main, edits.get(name, {}).get("main.js", [])))
                     if row["latest"] != row["installed"]:
                         row["problems"].append("저장소에 다른 버전 있음")
                     elif not same:

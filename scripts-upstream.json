@@ -8,5 +8,21 @@
     "AutoHoeingOneDragon": "3.1.1",
     "AutoWoodcutting-Pathing": "3.2",
     "七圣召唤全自动打牌（实时计算临场变招）": "2.1.4"
+  },
+  "edits": {
+    "AAA-Artifacts-Bulk-Supply": {
+      "main.js": [
+        [
+          "settings.artifactPartyName || \"狗粮\"",
+          "settings.artifactPartyName || \"\""
+        ]
+      ],
+      "settings.json": [
+        [
+          "\"default\": \"狗粮\"",
+          "\"default\": \"\""
+        ]
+      ]
+    }
   }
 }
