@@ -8,7 +8,8 @@ using OpenCvSharp;
 
 namespace BetterGenshinImpact.GameTask.KoreanGame;
 
-// 한국어판: 원본의 "자동 진입"은 중국어 글자 이미지만 찾는다. 한국어 화면은 글자를 읽어 통과한다.
+// 한국어판: 원본의 "자동 진입"은 중국어 글자 이미지만 찾는다. 한국어 화면과, 이미지를 놓친 중국어 간체 화면은
+// 글자를 읽어 통과한다.
 // 안내 문구를 읽지 못하면 누르지 않고, 확인용 화면을 log 폴더에 남긴다.
 internal sealed class KoreanLoginScreen
 {
@@ -36,16 +37,25 @@ internal sealed class KoreanLoginScreen
 
         try
         {
-            var popup = KoreanScreenReader.Read(capture, PopupButtonArea, chinese: false);
-            var button = popup.FirstOrDefault(t => KoreanScreenRules.IsKoreanEnterButton(t.Text));
+            var popup = KoreanScreenReader.Read(capture, PopupButtonArea);
+            var button = popup.FirstOrDefault(t =>
+                KoreanScreenRules.IsKoreanEnterButton(t.Text) || KoreanScreenRules.IsChineseEnterButton(t.Text));
             if (button.Text != null)
             {
-                logger.LogInformation("한국어 로그인 팝업: \"{Text}\" 누름", button.Text);
+                logger.LogInformation("로그인 팝업: \"{Text}\" 누름", button.Text);
                 runtime.GameRegion1080PPosClick(button.CenterX, button.CenterY);
                 return true;
             }
 
-            var texts = KoreanScreenReader.Read(capture, EnterPromptArea, chinese: false);
+            var texts = KoreanScreenReader.Read(capture, EnterPromptArea);
+            var chinese = texts.FirstOrDefault(t => KoreanScreenRules.IsChineseEnterPrompt(t.Text));
+            if (chinese.Text != null)
+            {
+                logger.LogInformation("중국어 로그인 화면: \"{Text}\" 확인, 누름", chinese.Text);
+                runtime.GameRegion1080PPosClick(chinese.CenterX, chinese.CenterY);
+                return true;
+            }
+
             var prompt = texts.FirstOrDefault(t => KoreanScreenRules.IsKoreanEnterPrompt(t.Text));
             if (prompt.Text != null)
             {

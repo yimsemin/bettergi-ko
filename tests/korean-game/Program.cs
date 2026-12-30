@@ -56,6 +56,9 @@ foreach (var text in new[] { "게임 종료", "데이터를 불러오는 중", "
     Check($"시작 안내 아님: {text}", !Rules.IsKoreanEnterPrompt(text));
 Check("팝업 단추", Rules.IsKoreanEnterButton("게임 시작"));
 Check("다른 팝업 단추", !Rules.IsKoreanEnterButton("게임 종료"));
+Check("중국어 시작 안내", Rules.IsChineseEnterPrompt("点击进入"));
+Check("중국어 시작 안내 아님", !Rules.IsChineseEnterPrompt("开始游戏"));
+Check("중국어 팝업 단추", Rules.IsChineseEnterButton("进入游戏"));
 
 // 파티 이름 판정. 읽은 값은 2026-12-18 게임 화면 확인에서 실제로 나온 잡음 형태를 따른 것이다.
 static bool Party(string target, params string[] read) =>
