@@ -1,4 +1,4 @@
-﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. JS 알림 허용 여부는 저장된 값이 없을 때만 켠다. 공식 스크립트 저장소 경로는 이 폴더에 맞춘다. 다른 설정은 건드리지 않는다.
+﻿# 한국어판 설정: 화면 언어를 한국어로 바꾸고 업데이트 알림을 끈다. 디스코드 알림 이름이 원본 기본값이면 `BetterGI·Ko`로 바꾼다. JS 알림 허용 여부와 정지(F10)·일시정지(F9) 단축키는 저장된 값이 없을 때만 넣는다. 공식 스크립트 저장소 경로는 이 폴더에 맞춘다. 다른 설정은 건드리지 않는다.
 # 이전 판에서 남은 업데이트 프로그램은 지우지 않고 이름을 바꿔 실행되지 않게 한다.
 # 배포 zip의 "한국어로_설정.cmd"가 실행한다.
 $ErrorActionPreference = 'Stop'
@@ -63,6 +63,14 @@ try {
     # 저장된 값이 있으면 사용자가 끈 것일 수 있어 그대로 둔다.
     $jsNotice = $after -notmatch '"jsNotificationEnabled"\s*:'
     if ($jsNotice) { $after = Add-JsonEntry $after '"jsNotificationEnabled": true' 'notificationConfig' }
+    # 단축키도 저장된 값이 있으면(비워 둔 것 포함) 그대로 둔다.
+    $keys = @()
+    foreach ($key in @(@('cancelTaskHotkey', 'F10', '정지'), @('suspendHotkey', 'F9', '일시정지'))) {
+        if ($after -notmatch ('"' + $key[0] + '"\s*:')) {
+            $after = Add-JsonEntry $after ('"' + $key[0] + '": "' + $key[1] + '"') 'hotKeyConfig'
+            $keys += "$($key[2]) $($key[1])"
+        }
+    }
 
     if ($after -ceq $before) {
         '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
@@ -82,6 +90,7 @@ try {
     '  새 버전은 한국어판 zip을 이 폴더에 덮어써 적용하세요.'
     '- 디스코드 알림 이름: 원본 기본값이었다면 BetterGI·Ko'
     if ($jsNotice) { '- JS 알림 허용 여부: 켬' }
+    if ($keys) { "- 단축키: $($keys -join ', ')" }
     if ($exists) {
         ''
         '다른 설정은 그대로입니다. 바꾸기 전 설정은 User\config.json.bak에 있습니다.'
