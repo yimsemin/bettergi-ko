@@ -101,7 +101,8 @@ public partial class ScriptService
             }
             await ScheduledInterrupt.RunAsync(token => ExecuteProject(runtime, project, token), interrupts,
                 canStop: !DoNotStop.Contains(project.FolderName), isPaused: () => RunnerContext.Instance.IsSuspend, ct,
-                stopsGroup: error => error is NormalEndException);
+                // 한국어판: 원본은 취소된 대기에서도 NormalEndException을 던지므로(JS가 아닌 항목), 게임이 꺼진 경우만 그룹을 멈춘다.
+                stopsGroup: error => error is NormalEndException && (runtime.IsStopping || !runtime.Window.IsAlive));
         }
         catch (NormalEndException e) when (!ct.IsCancellationRequested)
         {
