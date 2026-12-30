@@ -36,22 +36,34 @@ index 44de134..93d73ec 100644
              if (openFileDialog.ShowDialog() == true)
              {
 diff --git a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsImportViewModel.cs b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsImportViewModel.cs
-index 511ca10..a0900db 100644
+index 024b510..f73d1c2 100644
 --- a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsImportViewModel.cs
 +++ b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsImportViewModel.cs
-@@ -72,6 +72,7 @@ public partial class AccountRecordsImportViewModel : ObservableObject
+@@ -71,6 +71,7 @@ public partial class AccountRecordsImportViewModel : ObservableObject
      private async Task ChooseFile()
      {
-         var dialog = new OpenFileDialog { Filter = "狛荷屋库存 JSON|*.json", Title = "选择狛荷屋库存文件", CheckFileExists = true };
+         var dialog = new OpenFileDialog { Filter = "库存 JSON|*.json", Title = "选择库存文件", CheckFileExists = true };
 +        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(dialog); // 한국어판: Windows가 그리는 대화상자 번역
          if (dialog.ShowDialog() != true) return;
-         IsBusy = true;
-         _package = null;
+         await LoadFileAsync(dialog.FileName);
+     }
+diff --git a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.Exchange.cs b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.Exchange.cs
+index 725c44b..43f7682 100644
+--- a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.Exchange.cs
++++ b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.Exchange.cs
+@@ -51,6 +51,7 @@ public partial class AccountRecordsInventoryViewModel
+             Title = "导出当前库存", Filter = "库存 JSON|*.json", DefaultExt = ".json", AddExtension = true,
+             FileName = $"Inventory-{uid}-{DateTime.Now:yyyyMMdd-HHmmss}.json"
+         };
++        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(dialog); // 한국어판: Windows가 그리는 대화상자 번역
+         if (dialog.ShowDialog() != true) return;
+         string? temporary = null;
+         try
 diff --git a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.cs b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.cs
-index a8e8f1a..e153195 100644
+index 9bf74fd..f49f4c8 100644
 --- a/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.cs
 +++ b/BetterGenshinImpact/ViewModel/Controls/AccountRecordsInventoryViewModel.cs
-@@ -639,6 +639,7 @@ public partial class AccountRecordsInventoryViewModel : ObservableObject
+@@ -648,6 +648,7 @@ public partial class AccountRecordsInventoryViewModel : ObservableObject
          {
              Title = "选择物品图标（最多 4 MiB）", Filter = "图片|*.png;*.jpg;*.jpeg;*.webp;*.bmp", CheckFileExists = true
          };
@@ -59,23 +71,11 @@ index a8e8f1a..e153195 100644
          if (dialog.ShowDialog() != true) return;
          await RunManualAsync(() => Task.Run(() =>
          {
-diff --git a/BetterGenshinImpact/ViewModel/Pages/AccountRecordsPageViewModel.cs b/BetterGenshinImpact/ViewModel/Pages/AccountRecordsPageViewModel.cs
-index c3bd5fc..20c7e03 100644
---- a/BetterGenshinImpact/ViewModel/Pages/AccountRecordsPageViewModel.cs
-+++ b/BetterGenshinImpact/ViewModel/Pages/AccountRecordsPageViewModel.cs
-@@ -323,6 +323,7 @@ public partial class AccountRecordsPageViewModel : ViewModel
-             Title = "导出当前库存", Filter = "狛荷屋库存 JSON|*.json", DefaultExt = ".json", AddExtension = true,
-             FileName = $"AccountRecords-{uid}-{DateTime.Now:yyyyMMdd-HHmmss}.json"
-         };
-+        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(dialog); // 한국어판: Windows가 그리는 대화상자 번역
-         if (dialog.ShowDialog() != true) return;
-         string? temporary = null;
-         try
 diff --git a/BetterGenshinImpact/ViewModel/Pages/CommonSettingsPageViewModel.cs b/BetterGenshinImpact/ViewModel/Pages/CommonSettingsPageViewModel.cs
-index a50a1b3..3299137 100644
+index 41d809e..691538e 100644
 --- a/BetterGenshinImpact/ViewModel/Pages/CommonSettingsPageViewModel.cs
 +++ b/BetterGenshinImpact/ViewModel/Pages/CommonSettingsPageViewModel.cs
-@@ -612,6 +612,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
+@@ -610,6 +610,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
              Filter = "Zip Files (*.zip)|*.zip",
              Multiselect = false
          };
@@ -83,7 +83,7 @@ index a50a1b3..3299137 100644
  
          if (dialog.ShowDialog() == true)
          {
-@@ -801,6 +802,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
+@@ -799,6 +800,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
              Filter = "图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif",
              Title = "选择准星图片"
          };
@@ -91,7 +91,7 @@ index a50a1b3..3299137 100644
          if (dialog.ShowDialog() == true)
          {
              Config.MaskWindowConfig.CrosshairImagePath = dialog.FileName;
-@@ -816,6 +818,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
+@@ -814,6 +816,7 @@ public partial class CommonSettingsPageViewModel : ViewModel
              Filter = "图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif",
              Title = "选择主窗口背景图片"
          };
@@ -143,26 +143,14 @@ index 3779d2e..4cc8105 100644
          if (dialog.ShowDialog() != true)
          {
              return;
-diff --git a/BetterGenshinImpact/ViewModel/Pages/PuloniaAccountsPageViewModel.Game.cs b/BetterGenshinImpact/ViewModel/Pages/PuloniaAccountsPageViewModel.Game.cs
-index 139c8ae..e55fba1 100644
---- a/BetterGenshinImpact/ViewModel/Pages/PuloniaAccountsPageViewModel.Game.cs
-+++ b/BetterGenshinImpact/ViewModel/Pages/PuloniaAccountsPageViewModel.Game.cs
-@@ -85,6 +85,7 @@ public partial class PuloniaAccountsPageViewModel
-         if (SelectedAccount is not { } account || IsBusy)
-             return;
-         var picker = new OpenFileDialog { Filter = "账户图片|*.png;*.jpg;*.jpeg", Title = "选择 1080p 登录列表中的账户标识裁剪图" };
-+        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(picker); // 한국어판: Windows가 그리는 대화상자 번역
-         if (picker.ShowDialog() != true)
-             return;
-         IsBusy = true;
 diff --git a/BetterGenshinImpact/ViewModel/Pages/PuloniaOneDragonViewModel.cs b/BetterGenshinImpact/ViewModel/Pages/PuloniaOneDragonViewModel.cs
-index b8e4932..7cd27ee 100644
+index 724e8d2..1559ef8 100644
 --- a/BetterGenshinImpact/ViewModel/Pages/PuloniaOneDragonViewModel.cs
 +++ b/BetterGenshinImpact/ViewModel/Pages/PuloniaOneDragonViewModel.cs
-@@ -520,6 +520,7 @@ public partial class PuloniaOneDragonViewModel : ViewModel, IDropTarget
+@@ -567,6 +567,7 @@ public partial class PuloniaOneDragonViewModel : ViewModel, IDropTarget
      private async Task ImportLegacyAsync()
      {
-         var picker = new OpenFileDialog { Title = "导入旧配置组、一条龙或 d-v3 计划", Filter = "JSON 配置|*.json", Multiselect = true, InitialDirectory = Global.Absolute("User") };
+         var picker = new OpenFileDialog { Title = "导入旧配置组或旧一条龙", Filter = "JSON 配置|*.json", Multiselect = true, InitialDirectory = Global.Absolute("User") };
 +        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(picker); // 한국어판: Windows가 그리는 대화상자 번역
          if (picker.ShowDialog(Application.Current.MainWindow) != true) return;
          PuloniaTaskImportResult? result = null;
@@ -199,6 +187,18 @@ index a5ef0cf..ef8fa52 100644
          try
          {
              if (!string.IsNullOrWhiteSpace(currentPath))
+diff --git a/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaAccountsViewModel.Game.cs b/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaAccountsViewModel.Game.cs
+index 9a7ef1c..94a218e 100644
+--- a/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaAccountsViewModel.Game.cs
++++ b/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaAccountsViewModel.Game.cs
+@@ -123,6 +123,7 @@ public partial class PuloniaAccountsViewModel
+         if (SelectedAccount is not { } account || IsBusy)
+             return;
+         var picker = new OpenFileDialog { Filter = "账户图片|*.png;*.jpg;*.jpeg", Title = "选择 1080p 登录列表中的账户标识裁剪图" };
++        BetterGenshinImpact.Service.I18n.KoreanTextPatcher.Localize(picker); // 한국어판: Windows가 그리는 대화상자 번역
+         if (picker.ShowDialog() != true)
+             return;
+         IsBusy = true;
 diff --git a/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaLocalRepositoryDialogViewModel.cs b/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaLocalRepositoryDialogViewModel.cs
 index 68c4a1b..29e8a7b 100644
 --- a/BetterGenshinImpact/ViewModel/Windows/Pulonia/PuloniaLocalRepositoryDialogViewModel.cs

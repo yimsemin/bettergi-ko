@@ -466,7 +466,14 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private bool IsChildActive => IsChildConnected && _child is { IsActive: true };
 
     // 분리 데스크톱이 켜져 있으면 실행은 그 안에서만 한다. 안의 BetterGI를 찾지 못해도 이 화면의 게임에서 돌리지 않는다.
-    private bool ChildOwnsRun => IsChildSessionVisible && (IsChildConnected || _childSession.HasActiveChildSession());
+    private bool ChildOwnsRun => IsChildSessionVisible && (IsChildConnected || HasChildSession());
+
+    // 다른 곳에서 만든 분리 데스크톱도 게임을 돌리고 있을 수 있어, 만든 곳을 따지지 않는다.
+    private bool HasChildSession()
+    {
+        _childSession.RefreshState();
+        return _childSession.ChildSessionId is not null;
+    }
 
     // 그룹과 작업 줄에 표시할 실행
     private HomeRunSnapshot Shown => _childShown && IsChildConnected && _child is { } child

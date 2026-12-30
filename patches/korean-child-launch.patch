@@ -1,17 +1,17 @@
 diff --git a/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs b/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
-index b4b5e49..2d964e2 100644
+index e76007a..5ab438b 100644
 --- a/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
 +++ b/BetterGenshinImpact/Service/ChildSession/ChildSessionService.cs
-@@ -34,6 +34,8 @@ public sealed class ChildSessionService : IDisposable
-     private readonly ILogger<ChildSessionService> _logger;
+@@ -35,6 +35,8 @@ public sealed class ChildSessionService : IDisposable
      private readonly DispatcherTimer _statusTimer;
+     private readonly ChildSessionOwnership _ownership = new();
      private readonly SemaphoreSlim _launchSemaphore = new(1, 1);
 +    // 한국어판: 자동 실행, 분리 데스크톱 메뉴, 홈 모두에서 실행 요청을 확인한다.
 +    private readonly ChildBetterGiLaunchGuard _betterGiLaunchGuard = new();
      private readonly CancellationTokenSource _disposeCancellationTokenSource = new();
  
      private ChildSessionWindow? _desktopWindow;
-@@ -330,6 +332,13 @@ public sealed class ChildSessionService : IDisposable
+@@ -332,6 +334,13 @@ public sealed class ChildSessionService : IDisposable
          return LaunchBetterGiCoreAsync(isAutomatic: false);
      }
  
@@ -25,7 +25,7 @@ index b4b5e49..2d964e2 100644
      public bool IsRelativeMouseForwardingAvailable()
      {
          return _desktopWindow?.IsVisible == true
-@@ -629,18 +638,30 @@ public sealed class ChildSessionService : IDisposable
+@@ -639,18 +648,30 @@ public sealed class ChildSessionService : IDisposable
          }
      }
  

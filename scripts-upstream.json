@@ -1,11 +1,11 @@
 {
   "repo": "https://github.com/babalae/bettergi-scripts-list",
-  "commit": "27b056bec3228e3a72a3730fd12a83f946727407",
+  "commit": "9bf661f0e20142eb9be5c5d0fb574ff633ea4774",
   "scripts": {
     "AAA-Artifacts-Bulk-Supply": "2.6.6",
     "AbundantOre": "0.35.4",
     "AutoFishingTeyvat": "2.5.5",
-    "AutoHoeingOneDragon": "3.0.2",
+    "AutoHoeingOneDragon": "3.1.1",
     "AutoWoodcutting-Pathing": "3.2",
     "七圣召唤全自动打牌（实时计算临场变招）": "2.1.4"
   }

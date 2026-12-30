@@ -51,7 +51,7 @@ uv run --no-project scripts/ko-monsters.py
 
 ## 검사
 
-번역 누락, 원본에서 사라진 키, `{0}` 자리표시자와 줄 수 불일치를 검사한다. 이어서 [`ko-untranslated.py`](../scripts/ko-untranslated.py)가 화면·코드에 직접 적힌 중국어를 검사한다. 이 검사가 실패로 처리하는 곳은 스크립트의 `COVERED`에 적은 화면(지금은 분리 데스크톱)뿐이다. 번역 대상인 화면을 모두 번역하면 `COVERED`에 더한다. 안 쓰는 화면은 더하지 않는다. 원본을 업데이트한 뒤 실행한다.
+번역 누락, 원본에서 사라진 키, `{0}` 자리표시자와 줄 수 불일치를 검사한다. 이어서 [`ko-untranslated.py`](../scripts/ko-untranslated.py)가 화면·코드에 직접 적힌 중국어를 검사한다. 이 검사가 실패로 처리하는 곳은 스크립트의 `COVERED`에 적은 화면(지금은 분리 데스크톱과 제목 표시줄의 인스턴스 메뉴)뿐이다. 번역 대상인 화면을 모두 번역하면 `COVERED`에 더한다. 안 쓰는 화면은 더하지 않는다. 원본을 업데이트한 뒤 실행한다.
 
 ```powershell
 powershell -File scripts/check-i18n.ps1
