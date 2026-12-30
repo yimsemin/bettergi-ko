@@ -19,11 +19,12 @@ index 6ad50b6..102b9e6 100644
                  services.AddView<ScriptControlPage, ScriptControlViewModel>();
                  services.AddView<TriggerSettingsPage, TriggerSettingsPageViewModel>();
                  services.AddView<QuickRunPage, QuickRunPageViewModel>();
-@@ -616,6 +617,7 @@ public partial class App : Application
+@@ -616,6 +617,8 @@ public partial class App : Application
          // Wine 平台适配
          WinePlatformAddon.ApplyApplicationConfig();
          base.OnStartup(e);
 +        KoreanTextPatcher.Start(); // 한국어판: XAML에 직접 적힌 중국어 문구 번역
++        BetterGenshinImpact.Service.Ui.OldRunState.SetAside(Global.Absolute("User/Pulonia/instances"), BetterGenshinImpact.Pulonia.Models.PuloniaTaskState.CurrentSchemaVersion, message => App.GetLogger<App>().LogWarning("{Message}", message)); // 한국어판: 이전 버전의 실행 상태 보관
  
          try
          {
