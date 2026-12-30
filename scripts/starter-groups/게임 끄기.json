@@ -1,0 +1,16 @@
+{
+  "index": 9,
+  "name": "게임 끄기",
+  "config": {},
+  "projects": [
+    {
+      "name": "게임 끄기",
+      "folderName": "CloseGame",
+      "jsScriptSettingsObject": {},
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

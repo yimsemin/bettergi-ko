@@ -1,0 +1,19 @@
+{
+  "index": 8,
+  "name": "5시까지 대기",
+  "config": {},
+  "projects": [
+    {
+      "name": "시각까지 대기",
+      "folderName": "WaitUntil",
+      "jsScriptSettingsObject": {
+        "until": "5:02",
+        "maxMinutes": "720"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "index": 10,
+  "name": "컴퓨터 절전",
+  "config": {},
+  "projects": [
+    {
+      "name": "컴퓨터 절전",
+      "folderName": "SleepPC",
+      "jsScriptSettingsObject": {},
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

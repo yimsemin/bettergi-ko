@@ -80,6 +80,7 @@ git diff --no-index --no-prefix --output=../../patches/<이름>.patch a b
 | `overlay/BetterGenshinImpact/User/JsScript/SendNotification/` | 디스코드 알림 보내기. 원본의 `notification.send`에 기댄다 | 선택 |
 | `patches/korean-game.patch` · `Service/ScriptService.cs`, `overlay/BetterGenshinImpact/`의 `Service/ScriptService.Interrupts.cs`, `ScriptService.BirthdayMail.cs`, `ScriptService.ScheduledGroup.cs`, `BirthdayMailConfig.cs`, `ScheduledGroupConfig.cs`, `BirthdayCalendarStore.cs`, `GameTask/KoreanGame/ScheduledInterrupt.cs`, `ScheduledGroupRule.cs`, `BirthdayMailTime.cs`, `BirthdayCalendar.cs` | 생일 편지를 한국어로 받기와 정한 시각에 그룹 끼워 넣기. 원본에서 `ExecuteProjectWithInterrupts`를 호출하고 사본의 원래 항목, 실행 시작 시각과 그룹 순서를 전한다. 설정은 `User/korean-birthday-mail.json`과 `User/korean-scheduled-group.json`에 저장한다([점검](#생일-편지와-그룹-끼워-넣기-점검)) | 선택 |
 | `overlay/BetterGenshinImpact/User/JsScript/WaitUntil/` | 정한 시각까지 대기 | 선택 |
+| `overlay/BetterGenshinImpact/GameTask/KoreanGame/SystemActions.cs`, `User/JsScript/CloseGame/`, `SleepPC/` | 게임 끄기, 컴퓨터 절전. 원본의 `SystemControl.CloseGame`과 분리 데스크톱 인스턴스 구분(`InstanceBootstrap`)에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/I18n/Monster*.cs` | 몬스터 고르기. 원본 입력 칸 이름(`SettingItem.ToControl`)에 기댄다 | 선택 |
 | `overlay/BetterGenshinImpact/Service/Ui/KoreanMenuHider.cs` | 메뉴 숨김. 원본의 페이지 이름과 `RootNavigation`에 기댄다 | 선택 |
 

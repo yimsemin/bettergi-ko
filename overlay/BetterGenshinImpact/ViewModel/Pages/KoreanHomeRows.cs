@@ -76,6 +76,8 @@ public static partial class HomeText
         ["PartySwitch"] = "partyName",
         ["SendNotification"] = "message",
         ["WaitUntil"] = "until",
+        ["CloseGame"] = "",
+        ["SleepPC"] = "",
     };
 
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
@@ -89,6 +91,8 @@ public static partial class HomeText
         "PartySwitch" => SymbolRegular.People24,
         "SendNotification" => SymbolRegular.Alert24,
         "WaitUntil" => SymbolRegular.Clock24,
+        "CloseGame" => SymbolRegular.Power24,
+        "SleepPC" => SymbolRegular.WeatherMoon24,
         _ => item.Type switch
         {
             "KeyMouse" => SymbolRegular.Keyboard24,
