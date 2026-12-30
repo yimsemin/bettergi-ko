@@ -23,12 +23,10 @@ internal static class KoreanMenuHider
     internal static readonly (string Page, string Label)[] Pages =
     [
         ("TriggerSettingsPage", "실시간 보조"),
+        ("QuickRunPage", "빠른 실행"),
         ("TaskSettingsPage", "개별 작업"),
         ("PuloniaTaskPlanPage", "작업 계획"),
         ("PuloniaOneDragonPage", "새 일일 자동 코스"),
-        ("PuloniaTaskHistoryPage", "실행 기록"),
-        ("PuloniaAccountsPage", "계정"),
-        ("AccountRecordsPage", "코마니야(test)"),
         ("OneDragonFlowPage", "일일 자동 코스"),
         ("ScriptControlPage", "완전 자동 > 스케줄러"),
         ("JsListPage", "완전 자동 > JS 스크립트"),

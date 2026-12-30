@@ -6,7 +6,7 @@ BetterGI에서 쓰는 JS 스크립트를 추가·업데이트·번역할 때의 
 
 | 종류 | 설명 | 원본(기준)이 있는 곳 |
 |---|---|---|
-| 받은 것 | 폐지런, 필드 토벌처럼 스크립트 저장소([babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list))에서 구독해 받는다. 파일은 고치지 않고, 번역은 번역표로 한다. | 저장소(`Repos/`) |
+| 받은 것 | 폐지런, 필드 토벌처럼 스크립트 저장소([babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list))에서 구독해 받는다. 번역은 번역표로 한다. 파일은 [scripts-upstream.json](../scripts-upstream.json)의 `edits`(중국어 파티 이름 기본값 비우기)만 바꾼다. | 저장소(`Repos/`) |
 | 자체 제작 | 게임 언어 전환, 파티 전환, 디스코드 알림 보내기, 시각까지 대기, 농축 레진 합성, 수련 포인트 단계 보상 받기, 캐서린: 일일 의뢰 및 탐사 파견, 기행 보상, 속세의 주전자 보상, 우편 받기 | `overlay/BetterGenshinImpact/User/JsScript/<폴더>` |
 
 무엇이 있고 어떻게 쓰는지는 [로드맵](roadmap.md#그룹에-넣는-작업)과 [사용 가이드](guide.md#스크립트별-안내)에 있다.
@@ -20,7 +20,8 @@ BetterGI에서 쓰는 JS 스크립트를 추가·업데이트·번역할 때의 
 | 설치된 버전, 저장소 최신 버전, 번역이 남은 개수 | 읽을 때마다 계산한다 | 기록하지 않는다 |
 | 설정 설명·선택지·이름의 번역 | `User/I18n/ko.extra.json` | [번역](translation.md) |
 | 게임에서 확인한 정도 | [검증 기록](verification.md) | |
-| 받은 스크립트에 가한 수정 | `script-mods/` | Git에 넣지 않는다. 스크립트를 업데이트한 뒤 `uv run --no-project scripts/ko-script-mods.py apply`로 다시 적용한다 |
+| 누구에게나 적용하는 기본값 변경 | `scripts-upstream.json`의 `edits` | `ko-fetch-scripts.ps1`(`스크립트_받기.cmd`)이 적용하고 점검도 반영해 비교한다. 직접 고친다 |
+| 받은 스크립트에 가한 개인 수정 | `script-mods/` | Git에 넣지 않는다. 스크립트를 업데이트한 뒤 `uv run --no-project scripts/ko-script-mods.py apply`로 다시 적용한다 |
 
 ## 점검
 
@@ -39,16 +40,17 @@ uv run --no-project scripts/ko-scripts.py status
 
 1. 프로그램에서 `저장소 업데이트`를 누르고 구독한다(링크는 [사용 가이드](guide.md#스크립트-받기)).
 2. 점검한다. 새 스크립트는 "채택 목록에 없음", 업데이트한 스크립트는 "채택한 버전과 다름"으로 나온다.
-3. "스크립트 번역해줘"로 [번역](translation.md#스크립트를-받거나-업데이트한-뒤)한다.
-4. BetterGI를 다시 시작해 설정 창을 확인하고, 게임에서 돌려 본 결과를 [검증 기록](verification.md)에 남긴다.
-5. 쓰기로 정했으면 채택으로 기록한다. 점검에서 이상이 없을 때만 기록되며, 안 쓰는 스크립트는 목록에서 빠진다.
+3. `ko-fetch-scripts.ps1 -AppDir dist/BetterGI`로 `edits`를 다시 적용한다. 새 스크립트나 새 버전에 중국어 파티 이름 기본값이 있으면 `edits`에 더한다.
+4. "스크립트 번역해줘"로 [번역](translation.md#스크립트를-받거나-업데이트한-뒤)한다.
+5. BetterGI를 다시 시작해 설정 창을 확인하고, 게임에서 돌려 본 결과를 [검증 기록](verification.md)에 남긴다.
+6. 쓰기로 정했으면 채택으로 기록한다. 점검에서 이상이 없을 때만 기록되며, 안 쓰는 스크립트는 목록에서 빠진다.
 
    ```powershell
    uv run --no-project scripts/ko-scripts.py pin
    ```
 
-6. `README.md`와 설정이 바뀌었는지 보고 [스크립트별 안내](guide.md#스크립트별-안내)를 고친다. 새 스크립트는 같은 다섯 항목을 모두 채우고(해당 없으면 `없음`), 로드맵과 검증 기록에도 한 줄씩 더한다.
-7. 설정 이름이나 선택지가 바뀌었으면 기본 그룹(`scripts/starter-groups/`)의 값도 고친다. 기본 그룹에는 제작자 기본값을 쓰고, 다르게 두는 값은 [스크립트별 안내](guide.md#스크립트별-안내)에 까닭이 있는 것만 둔다.
+7. `README.md`와 설정이 바뀌었는지 보고 [스크립트별 안내](guide.md#스크립트별-안내)를 고친다. 새 스크립트는 같은 다섯 항목을 모두 채우고(해당 없으면 `없음`), 로드맵과 검증 기록에도 한 줄씩 더한다.
+8. 설정 이름이나 선택지가 바뀌었으면 기본 그룹(`scripts/starter-groups/`)의 값도 고친다. 기본 그룹에는 제작자 기본값을 쓰고, 다르게 두는 값은 [스크립트별 안내](guide.md#스크립트별-안내)에 까닭이 있는 것만 둔다.
 
 ### 자체 제작 스크립트를 고칠 때
 

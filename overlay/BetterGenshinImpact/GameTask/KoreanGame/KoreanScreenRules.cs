@@ -122,6 +122,11 @@ public static class KoreanScreenRules
     // 다시 로그인할 때 뜨는 팝업의 단추
     public static bool IsKoreanEnterButton(string text) => Same(text, "게임시작") || Same(text, "게임접속");
 
+    // 중국어 간체 화면. 원본은 글자 그림으로 찾는데 밝은 배경에서는 놓칠 수 있어 글자로도 읽는다.
+    public static bool IsChineseEnterPrompt(string text) => Same(text, "点击进入");
+
+    public static bool IsChineseEnterButton(string text) => Same(text, "进入游戏");
+
     private static bool ContainsAny(string text, params string[] words) =>
         words.Any(w => text.Contains(w, StringComparison.Ordinal));
 }

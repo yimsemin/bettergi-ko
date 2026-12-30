@@ -23,6 +23,8 @@ COVERED = [
     "View/Controls/ChildSession/*",
     "View/Windows/ChildSession*",
     "ViewModel/Windows/ChildSession*",
+    "ViewModel/InstanceActivity.cs",
+    "ViewModel/ConnectedInstanceItem.cs",
 ]
 
 HAN = re.compile("[\u4e00-\u9fff]")

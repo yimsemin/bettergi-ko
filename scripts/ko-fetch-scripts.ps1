@@ -2,10 +2,31 @@
 # 배포 zip의 "스크립트_받기.cmd"가 실행한다. Git 없이 동작하며 원격 저장소에서 읽기만 한다.
 # 이미 있는 스크립트 폴더는 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣는다.
 # -Overwrite: 있는 것도 다시 받는다. 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
+# 받은 뒤에는 scripts-upstream.json의 edits를 적용한다(중국어 파티 이름 기본값 비우기). 이미 있는 스크립트에도 적용한다.
 # -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
 param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+
+# 받은 스크립트의 기본값 중 한국어 게임에서 쓸 수 없는 것을 바꾼다. 여러 번 실행해도 결과가 같다.
+function Set-ScriptEdits {
+    foreach ($script in $pin.edits.PSObject.Properties) {
+        foreach ($file in $script.Value.PSObject.Properties) {
+            $path = Join-Path $scriptRoot "$($script.Name)\$($file.Name)"
+            if (-not (Test-Path -LiteralPath $path)) { continue }
+            $original = [IO.File]::ReadAllText($path)
+            $text = $original
+            foreach ($pair in $file.Value) {
+                if ($text.Contains($pair[0])) { $text = $text.Replace($pair[0], $pair[1]) }
+                elseif (-not $text.Contains($pair[1])) { "바꿀 곳을 찾지 못했습니다: $($script.Name)\$($file.Name)" }
+            }
+            if ($text -cne $original) {
+                [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
+                "파티 이름 기본값을 비웠습니다: $($script.Name)\$($file.Name)"
+            }
+        }
+    }
+}
 
 # 처음 쓰는 사람을 위한 기본 그룹. 그룹이 하나라도 있으면 아무것도 하지 않는다.
 function Add-StarterGroups {
@@ -49,6 +70,7 @@ try {
     }
     if (-not $wanted) {
         '받을 스크립트가 없습니다.'
+        Set-ScriptEdits
         Add-StarterGroups
         exit 0
     }
@@ -120,6 +142,7 @@ try {
             "  이전 폴더: $backup"
         }
     }
+    Set-ScriptEdits
     Add-StarterGroups
     '완료했습니다.'
 }
