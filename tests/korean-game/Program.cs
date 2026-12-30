@@ -541,6 +541,25 @@ Check("다음 그룹을 읽지 못하면 그 그룹의 실패다", home.Current 
 Check("편지를 기다리는 시간", BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 0, 50, 0)) && !BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 1, 10, 0))
     && !BirthdayMailTime.IsWaiting(new DateTime(2026, 1, 1, 0, 10, 0)));
 
+// 이전 버전의 실행 상태
+var instances = System.IO.Directory.CreateTempSubdirectory("ko-state-");
+var instance = instances.CreateSubdirectory("primary").FullName;
+string StateFile(string name, string text)
+{
+    var path = System.IO.Path.Combine(instance, name);
+    System.IO.File.WriteAllText(path, text);
+    return path;
+}
+var oldState = StateFile("state.json", "{\"schema_version\": 7}");
+var sameState = StateFile("state.json.bak", "{\"schema_version\": 9}");
+OldRunState.SetAside(instances.FullName, 9, _ => { });
+Check("낮은 형식의 실행 상태만 이름을 바꾼다", !System.IO.File.Exists(oldState) && System.IO.File.Exists(sameState)
+    && System.IO.Directory.GetFiles(instance, "state.json.v7-*.old").Length == 1);
+var broken = StateFile("state.json", "{");
+var newer = StateFile("state.json.bak", "{\"schema_version\": 10}");
+OldRunState.SetAside(instances.FullName, 9, _ => { });
+Check("깨진 파일과 높은 형식은 그대로 둔다", System.IO.File.Exists(broken) && System.IO.File.Exists(newer));
+instances.Delete(recursive: true);
 
 Console.WriteLine(failed == 0 ? "검사 통과" : $"검사 실패 {failed}건");
 return failed == 0 ? 0 : 1;

@@ -1,7 +1,8 @@
 ﻿# 확인한 버전의 스크립트를 받아 User\JsScript에 넣는다. 버전은 scripts-upstream.json에 고정한다.
 # 배포 zip의 "스크립트_받기.cmd"가 실행한다. Git 없이 동작하며 원격 저장소에서 읽기만 한다.
-# 이미 있는 스크립트 폴더는 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣는다.
-# -Overwrite: 있는 것도 다시 받는다. 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
+# 없는 것과 확인한 버전보다 낮은 것을 받는다. 같거나 높은 것은 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣는다.
+# 바꾼 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
+# -Overwrite: 버전과 상관없이 모두 다시 받는다.
 # 받은 뒤에는 scripts-upstream.json의 edits를 적용한다(중국어 파티 이름 기본값 비우기). 이미 있는 스크립트에도 적용한다.
 # -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
 param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite)
@@ -50,31 +51,44 @@ function Add-StarterGroups {
     if (Get-Process BetterGI -ErrorAction SilentlyContinue) { 'BetterGI를 껐다 켜면 그룹이 보입니다.' }
 }
 
+# 설치한 버전을 확인한 버전과 비교해 받아야 하는지 정한다. 버전을 읽을 수 없으면 직접 고친 것일 수 있어 두고 알린다.
+function Test-Wanted([string]$name) {
+    $folder = Join-Path $scriptRoot $name
+    if ($Overwrite -or -not (Test-Path -LiteralPath $folder)) { return $true }
+    $installed = $null
+    try {
+        $manifest = Get-Content -LiteralPath (Join-Path $folder 'manifest.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+        $installed = [version]([string]$manifest.version).Trim()
+    } catch { }
+    if (-not $installed) { Write-Host "버전을 읽지 못해 건너뜁니다: $name"; return $false }
+    if ($installed -lt [version]$pin.scripts.$name) { return $true }
+    Write-Host "이미 있어 건너뜁니다: $name $installed"
+    return $false
+}
+
 $staging = $null
 try {
     # zip에서는 같은 폴더, 저장소에서는 한 단계 위에 있다.
     $pinFile = Join-Path $PSScriptRoot 'scripts-upstream.json'
-    if (-not (Test-Path $pinFile)) { $pinFile = Join-Path $PSScriptRoot '..\scripts-upstream.json' }
-    $pin = Get-Content $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not (Test-Path -LiteralPath $pinFile)) { $pinFile = Join-Path $PSScriptRoot '..\scripts-upstream.json' }
+    $pin = Get-Content -LiteralPath $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json
 
-    if (-not $PSBoundParameters.ContainsKey('AppDir') -and -not (Test-Path (Join-Path $AppDir 'BetterGI.exe'))) {
+    if (-not $PSBoundParameters.ContainsKey('AppDir') -and -not (Test-Path -LiteralPath (Join-Path $AppDir 'BetterGI.exe'))) {
         throw 'BetterGI.exe가 있는 폴더에서 실행하거나 -AppDir 로 폴더를 지정하세요.'
     }
     $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
     $scriptRoot = Join-Path $AppDir 'User\JsScript'
 
     $names = @($pin.scripts.PSObject.Properties.Name)
-    $wanted = @($names | Where-Object { $Overwrite -or -not (Test-Path -LiteralPath (Join-Path $scriptRoot $_)) })
-    foreach ($name in $names) {
-        if ($wanted -notcontains $name) { "이미 있어 건너뜁니다: $name" }
-    }
+    $wanted = @($names | Where-Object { Test-Wanted $_ })
     if (-not $wanted) {
         '받을 스크립트가 없습니다.'
         Set-ScriptEdits
         Add-StarterGroups
         exit 0
     }
-    if ($Overwrite -and (Get-Process BetterGI -ErrorAction SilentlyContinue)) {
+    $replacing = @($wanted | Where-Object { Test-Path -LiteralPath (Join-Path $scriptRoot $_) })
+    if ($replacing -and (Get-Process BetterGI -ErrorAction SilentlyContinue)) {
         throw 'BetterGI가 실행 중입니다. 종료한 뒤 다시 실행하세요.'
     }
 
@@ -86,7 +100,8 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $zip = Join-Path $staging 'repo.zip'
     $repo = ([Uri]$pin.repo).AbsolutePath.Trim('/')
-    Invoke-WebRequest "https://codeload.github.com/$repo/zip/$($pin.commit)" -OutFile $zip -UseBasicParsing
+    # Invoke-WebRequest -OutFile은 PowerShell 5.1에서 대괄호가 있는 경로에 쓰지 못한다.
+    (New-Object Net.WebClient).DownloadFile("https://codeload.github.com/$repo/zip/$($pin.commit)", $zip)
 
     # 필요한 스크립트 폴더만 푼다.
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -121,26 +136,30 @@ try {
     foreach ($name in $wanted) {
         $target = Join-Path $scriptRoot $name
         $backup = Join-Path $backupRoot $name
+        $source = Join-Path $staging $name
         $replaced = Test-Path -LiteralPath $target
         if ($replaced) {
-            New-Item -ItemType Directory -Force $backupRoot | Out-Null
-            Move-Item -LiteralPath $target -Destination $backup
-        }
-        Move-Item -LiteralPath (Join-Path $staging $name) -Destination $target
-        "받았습니다: $name $($pin.scripts.$name)"
-
-        if ($replaced) {
-            $manifest = Get-Content -LiteralPath (Join-Path $target 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+            # 저장 파일까지 새 폴더에 옮긴 뒤에 바꿔 넣는다. 도중에 멈추면 이전 폴더가 그대로 남는다.
+            $manifest = Get-Content -LiteralPath (Join-Path $source 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
             $patterns = @($manifest.saved_files | Where-Object { $_ } | ForEach-Object { if ($_.EndsWith('/')) { "$_*" } else { $_ } })
-            foreach ($file in Get-ChildItem -LiteralPath $backup -Recurse -File) {
-                $relative = $file.FullName.Substring($backup.Length + 1).Replace('\', '/')
+            foreach ($file in Get-ChildItem -LiteralPath $target -Recurse -File) {
+                $relative = $file.FullName.Substring($target.Length + 1).Replace('\', '/')
                 if (-not ($patterns | Where-Object { $relative -like $_ })) { continue }
-                $destination = Join-Path $target $relative
+                $destination = Join-Path $source $relative
                 [IO.Directory]::CreateDirectory((Split-Path $destination)) | Out-Null
                 Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
             }
-            "  이전 폴더: $backup"
+            New-Item -ItemType Directory -Force $backupRoot | Out-Null
+            Move-Item -LiteralPath $target -Destination $backup
         }
+        try {
+            Move-Item -LiteralPath $source -Destination $target
+        } catch {
+            if ($replaced) { Move-Item -LiteralPath $backup -Destination $target }
+            throw
+        }
+        "받았습니다: $name $($pin.scripts.$name)"
+        if ($replaced) { "  이전 폴더: $backup" }
     }
     Set-ScriptEdits
     Add-StarterGroups

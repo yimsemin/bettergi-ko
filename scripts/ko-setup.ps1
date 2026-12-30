@@ -33,28 +33,28 @@ try {
     }
 
     $updater = Join-Path $PSScriptRoot 'BetterGI.update.exe'
-    if (Test-Path $updater) {
-        Move-Item $updater "$updater.bak" -Force
+    if (Test-Path -LiteralPath $updater) {
+        Move-Item -LiteralPath $updater "$updater.bak" -Force
         '남아 있던 업데이트 프로그램을 BetterGI.update.exe.bak 으로 바꿨습니다(원본 중국어판 설치 방지).'
     }
 
     # 공식 스크립트 저장소 경로를 이 폴더에 맞춘다. 폴더를 옮기거나 이름을 바꾸면 저장된 경로가 낡아
     # 프로그램이 `官方仓库配置无效`로 저장소 업데이트를 거부한다.
     $registry = Join-Path $PSScriptRoot 'User\Pulonia\ScriptResources\repositories.json'
-    if (Test-Path $registry) {
+    if (Test-Path -LiteralPath $registry) {
         $regBefore = [IO.File]::ReadAllText($registry)
         $officialDir = (Join-Path $PSScriptRoot 'Repos\bettergi-scripts-list').Replace('\', '\\')
         $dirPattern = [regex]('("id"\s*:\s*"official"[^{}]*?"directory"\s*:\s*)"((?:[^"\\]|\\.)*)"')
         $dirMatch = $dirPattern.Match($regBefore)
         if ($dirMatch.Success -and -not [string]::Equals($dirMatch.Groups[2].Value, $officialDir, [StringComparison]::OrdinalIgnoreCase)) {
-            Copy-Item $registry "$registry.bak" -Force
+            Copy-Item -LiteralPath $registry "$registry.bak" -Force
             $regAfter = $dirPattern.Replace($regBefore, { param($m) $m.Groups[1].Value + '"' + $officialDir + '"' }, 1)
             [IO.File]::WriteAllText($registry, $regAfter, $utf8)
             '공식 스크립트 저장소 경로를 이 폴더에 맞췄습니다(이전 값은 repositories.json.bak에 있습니다).'
         }
     }
 
-    $exists = Test-Path $config
+    $exists = Test-Path -LiteralPath $config
     $before = if ($exists) { [IO.File]::ReadAllText($config) } else { '{}' }
     $after = Set-JsonText $before 'uiCultureInfoName' 'ko' 'otherConfig'
     $after = Set-JsonText $after 'notShowNewVersionNoticeEndVersion' $noticeOff ''
@@ -66,12 +66,12 @@ try {
 
     if ($after -ceq $before) {
         '이미 한국어 화면이고 업데이트 알림이 꺼져 있습니다. 바꾼 것이 없습니다.'
-        if (-not (Test-Path (Join-Path $PSScriptRoot 'User\ScriptGroup'))) { '다음: 스크립트_받기.cmd를 실행하세요.' }
+        if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'User\ScriptGroup'))) { '다음: 스크립트_받기.cmd를 실행하세요.' }
         exit 0
     }
 
     New-Item -ItemType Directory -Force (Split-Path $config) | Out-Null
-    if ($exists) { Copy-Item $config "$config.bak" -Force }
+    if ($exists) { Copy-Item -LiteralPath $config "$config.bak" -Force }
     [IO.File]::WriteAllText($config, $after, $utf8)
 
     '설정을 마쳤습니다.'
@@ -86,7 +86,7 @@ try {
         ''
         '다른 설정은 그대로입니다. 바꾸기 전 설정은 User\config.json.bak에 있습니다.'
     }
-    if (-not (Test-Path (Join-Path $PSScriptRoot 'User\ScriptGroup'))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'User\ScriptGroup'))) {
         ''
         '다음: 스크립트_받기.cmd를 실행하세요.'
     }

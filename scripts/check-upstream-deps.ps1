@@ -81,6 +81,20 @@ Test-Name ($logSource.Success -and $scriptLog.Contains("namespace $($logSource.G
 $oldModels = Get-ChildItem $app -Recurse -Filter *.cs | Select-String -Pattern 'PaddleOCR\\(Det|Rec)\\V[45]'
 Test-Name (-not $oldModels) '원본이 PaddleOCR V4·V5 모델을 씁니다. scripts\upstream.ps1 의 Remove-UnusedFiles 에서 그 모델을 남겨야 합니다.'
 
+# 원본은 저장 데이터를 변환하지 않는다. 형식이 바뀌면 쓰던 폴더에 덮어쓴 사람의 데이터가 읽히지 않는다.
+$formats = @{
+    PuloniaAccountProgressFiles = '1,1'; PuloniaCombatTeamSettings = '1'; PuloniaGenshinAccountSettings = '2'
+    PuloniaTaskPlan = '6'; PuloniaTaskPlanCatalog = '1'; PuloniaTaskPlanViewState = '1'; PuloniaTaskState = '9'; QuickRunSettings = '1'
+}
+$found = @{}
+foreach ($file in Get-ChildItem "$app\Pulonia" -Recurse -Filter *.cs -ErrorAction SilentlyContinue) {
+    $versions = [regex]::Matches((Read-Text $file.FullName), 'const int CurrentSchemaVersion = (\d+)')
+    if ($versions.Count) { $found[$file.BaseName] = ($versions | ForEach-Object { $_.Groups[1].Value }) -join ',' }
+}
+foreach ($name in @($formats.Keys) + @($found.Keys) | Sort-Object -Unique) {
+    Test-Name ($formats[$name] -eq $found[$name]) "저장 데이터 형식이 바뀌었습니다: $name $($formats[$name]) → $($found[$name]). docs\build.md의 '갱신'을 고치고 이 목록을 갱신해야 합니다."
+}
+
 # overlay 는 새 파일만 둔다. 원본에 같은 경로가 생기면 원본 파일을 덮어쓴다.
 $overlayRoot = Join-Path $Root 'overlay'
 foreach ($file in Get-ChildItem $overlayRoot -Recurse -File) {

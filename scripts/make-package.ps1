@@ -94,6 +94,9 @@ $notice = @(
     '  4. BetterGI.exe 실행'
     '자세한 안내: https://github.com/yimsemin/bettergi-ko/blob/main/docs/guide.md'
     ''
+    '쓰던 폴더를 갱신할 때는 BetterGI를 끄고 User 폴더를 복사해 둔 뒤 덮어쓰고, 스크립트_받기.cmd를 실행하세요.'
+    '  https://github.com/yimsemin/bettergi-ko/blob/main/docs/build.md'
+    ''
     "BetterGI $version 을 수정한 비공식 판입니다. 라이선스는 GPL-3.0(LICENSE)입니다."
     "이 판에서 수정한 소스: 한국어판_소스 폴더"
     "원본 소스: https://github.com/babalae/better-genshin-impact/tree/$version"
