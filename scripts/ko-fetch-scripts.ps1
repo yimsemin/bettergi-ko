@@ -1,11 +1,13 @@
 ﻿# 확인한 버전의 스크립트를 받아 User\JsScript에 넣는다. 버전은 scripts-upstream.json에 고정한다.
 # 배포 zip의 "스크립트_받기.cmd"가 실행한다. Git 없이 동작하며 원격 저장소에서 읽기만 한다.
-# 없는 것과 확인한 버전보다 낮은 것을 받는다. 같거나 높은 것은 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣는다.
+# 없는 것과 확인한 버전보다 낮은 것을 받는다. 같거나 높은 것은 건드리지 않는다. 작업 그룹이 하나도 없으면 기본 그룹(starter-groups)을 넣고, 있으면 그대로 둔다.
 # 바꾼 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
 # -Overwrite: 버전과 상관없이 모두 다시 받는다.
 # 받은 뒤에는 scripts-upstream.json의 edits를 적용한다(중국어 파티 이름 기본값 비우기). 이미 있는 스크립트에도 적용한다.
+# -ResetGroups: 작업 그룹을 모두 지우고 기본 그룹으로 새로 만든다. 지운 그룹은 User\ScriptBackup에 남는다.
+# -Ask: -ResetGroups를 하기 전에 물어본다("작업그룹_새로_만들기.cmd"가 쓴다).
 # -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
-param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite)
+param([string]$AppDir = $PSScriptRoot, [switch]$Overwrite, [switch]$ResetGroups, [switch]$Ask)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -29,12 +31,23 @@ function Set-ScriptEdits {
     }
 }
 
-# 처음 쓰는 사람을 위한 기본 그룹. 그룹이 하나라도 있으면 아무것도 하지 않는다.
+# 처음 쓰는 사람을 위한 기본 그룹. 그룹이 하나라도 있으면 아무것도 하지 않는다. -ResetGroups면 있는 그룹을 치우고 만든다.
 function Add-StarterGroups {
     $groupRoot = Join-Path $AppDir 'User\ScriptGroup'
-    if (Get-ChildItem -LiteralPath $groupRoot -Filter *.json -File -ErrorAction SilentlyContinue) { return }
+    $existing = @(Get-ChildItem -LiteralPath $groupRoot -Filter *.json -File -ErrorAction SilentlyContinue)
+    if ($existing -and -not $ResetGroups) { return }
+    # 덮어써 갱신한 폴더에는 이름이 바뀌기 전의 기본 그룹 파일이 남아 있어 뺀다.
+    $starters = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'starter-groups') -Filter *.json -File |
+        Where-Object { @('광물 대량 채굴', '필드 토벌') -notcontains $_.BaseName })
+    if (-not $starters) { throw '기본 그룹 파일이 없습니다. zip을 다시 풀어 주세요.' }
+    if ($existing) {
+        $old = Join-Path $AppDir ('User\ScriptBackup\' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '\ScriptGroup')
+        New-Item -ItemType Directory -Force $old | Out-Null
+        $existing | Move-Item -Destination $old
+        "기존 작업 그룹 $($existing.Count)개를 지웠습니다. 보관한 곳: $old"
+    }
     New-Item -ItemType Directory -Force $groupRoot | Out-Null
-    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'starter-groups') -Filter *.json -File) {
+    foreach ($file in $starters) {
         Copy-Item -LiteralPath $file.FullName -Destination $groupRoot
         "기본 그룹을 만들었습니다: $($file.BaseName)"
     }
@@ -78,6 +91,14 @@ try {
     }
     $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
     $scriptRoot = Join-Path $AppDir 'User\JsScript'
+    if ($ResetGroups) {
+        # 켜 둔 프로그램은 들고 있던 그룹을 다시 저장할 수 있다.
+        if (Get-Process BetterGI -ErrorAction SilentlyContinue) { throw 'BetterGI가 실행 중입니다. 종료한 뒤 다시 실행하세요.' }
+        if ($Ask -and (Read-Host '작업 그룹을 모두 지우고 기본 그룹으로 새로 만듭니다. 계속하려면 y를 입력하세요') -ne 'y') {
+            '아무것도 바꾸지 않았습니다.'
+            exit 0
+        }
+    }
 
     $names = @($pin.scripts.PSObject.Properties.Name)
     $wanted = @($names | Where-Object { Test-Wanted $_ })

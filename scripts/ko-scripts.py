@@ -176,7 +176,10 @@ def collect():
             else:
                 if name in pin and pin[name].strip() != row["installed"]:
                     row["problems"].append("채택한 버전과 다름")
-                if row["latest"] is None:
+                if not head:
+                    # 스크립트_받기.cmd로 받은 폴더에는 저장소 기록과 구독 정보가 없다. 채택한 버전과만 비교한다.
+                    pass
+                elif row["latest"] is None:
                     row["problems"].append("저장소에서 못 찾음")
                 else:
                     main = git(repo, "show", f"HEAD:repo/js/{name}/main.js")
@@ -188,7 +191,7 @@ def collect():
                         row["problems"].append("저장소와 내용 다름")
                     else:
                         row["match"] = True
-                if not row["subscribed"]:
+                if head and not row["subscribed"]:
                     row["problems"].append("구독 안 함")
         if row["todo"]:
             row["problems"].append(f"번역 {row['todo']}개 남음")
@@ -198,7 +201,8 @@ def collect():
 
 def status(args):
     head, rows = collect()
-    print(f"저장소 기준 커밋: {head[:8] or '없음'}")
+    print(f"저장소 기준 커밋: {head[:8]}" if head
+          else "저장소 기록 없음: 받은 스크립트는 채택한 버전과만 비교(내용과 구독은 확인하지 않음)")
     print(f"{'이름':<40}{'종류':<8}{'설치':<9}{'채택':<9}{'최신':<9}상태")
     for r in rows:
         shown = r["name"] if len(r["name"]) <= 18 else r["name"][:17] + "…"
@@ -212,6 +216,8 @@ def status(args):
 
 def pin(args):
     head, rows = collect()
+    if not head:
+        sys.exit("저장소 기록이 없어 기록하지 않음. 프로그램에서 저장소 업데이트를 누른 뒤 다시 실행")
     received = [r for r in rows if r["kind"] == "받은 것" and r["installed"]]
     blocked = [r for r in received if not r["match"]]
     if blocked:

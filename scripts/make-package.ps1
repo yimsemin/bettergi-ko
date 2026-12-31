@@ -73,6 +73,9 @@ $fetch = @(
     'pause'
 )
 [IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '스크립트_받기.cmd'), [string[]]$fetch, [Text.Encoding]::ASCII)
+# 갱신한 사용자가 원할 때만 작업 그룹을 새 기본 그룹으로 바꾼다.
+$reset = $fetch -replace 'ko-fetch-scripts.ps1"$', 'ko-fetch-scripts.ps1" -ResetGroups -Ask'
+[IO.File]::WriteAllLines((Join-Path (Resolve-Path $app) '작업그룹_새로_만들기.cmd'), [string[]]$reset, [Text.Encoding]::ASCII)
 # 지도 편집기는 라이선스 표시가 없어 배포하지 않는다.
 Remove-Item "$app\Assets\Map\Editor" -Recurse -Force -ErrorAction SilentlyContinue
 # GPL-3.0: 라이선스 전문, 수정판 표시, 소스 위치를 함께 배포한다.
@@ -95,6 +98,7 @@ $notice = @(
     '자세한 안내: https://github.com/yimsemin/bettergi-ko/blob/main/docs/guide.md'
     ''
     '쓰던 폴더를 갱신할 때는 BetterGI를 끄고 User 폴더를 복사해 둔 뒤 덮어쓰고, 스크립트_받기.cmd를 실행하세요.'
+    '  작업 그룹은 그대로 남습니다. 모두 지우고 새 기본 그룹으로 바꾸려면 작업그룹_새로_만들기.cmd를 실행하세요.'
     '  https://github.com/yimsemin/bettergi-ko/blob/main/docs/build.md'
     ''
     "BetterGI $version 을 수정한 비공식 판입니다. 라이선스는 GPL-3.0(LICENSE)입니다."

@@ -9,15 +9,17 @@
 | 순서 | 할 일 | 누가 | 다 됐는지 확인 |
 |---|---|---|---|
 | 1 | Git과 .NET 10 SDK를 설치한다: `winget install Git.Git`, `winget install Microsoft.DotNet.SDK.10`. 설치한 뒤 PowerShell 창을 새로 연다. | 에이전트 | `git --version`, `dotnet --list-sdks`(10.x) |
-| 2 | `git clone https://github.com/yimsemin/bettergi-ko.git`으로 받고 `cd bettergi-ko`로 들어간다. 빈 공간은 10GB 이상 둔다. | 에이전트 | |
+| 2 | 영문 경로에서 `git clone https://github.com/yimsemin/bettergi-ko.git`으로 받고 `cd bettergi-ko`로 들어간다. 빈 공간은 10GB 이상 둔다. | 에이전트 | |
 | 3 | `powershell -ExecutionPolicy Bypass -File scripts/make-package.ps1`로 설치용 ZIP을 만든다. 처음에는 원본 자료를 받아 6GB쯤 쓰며 10분 안팎 걸린다. | 에이전트 | `완성:` 뒤에 ZIP 경로가 나온다. |
-| 4 | ZIP을 `C:\BetterGI`처럼 영문 경로에 푼다. | 에이전트 | 폴더에 `BetterGI.exe`가 있다. |
+| 4 | ZIP을 저장소의 `dist/BetterGI`에 푼다. | 에이전트 | 폴더에 `BetterGI.exe`가 있다. |
 | 5 | BetterGI를 켜기 전에 그 폴더의 `한국어로_설정.cmd`와 `스크립트_받기.cmd`를 차례로 실행한다. | 에이전트 | 두 번째가 `완료했습니다.`로 끝난다. |
 | 6 | 원신을 1920×1080 창 모드, 키 설정 기본값, HDR 끄기로 두고 [파티를 만든다](#파티-만들기). | 사람 | |
-| 7 | `BetterGI.exe`를 실행해 관리자 권한을 허용하고, 정지는 `F10`, 일시정지는 `F9`다(`단축키`에서 바꾼다). | 사람 | 처음 열리는 `사용 안내`에서 준비 상태를 본다. |
+| 7 | `BetterGI.exe`를 실행해 관리자 권한을 허용한다. 정지는 `F10`, 일시정지는 `F9`다(`단축키`에서 바꾼다). | 사람 | 처음 열리는 `사용 안내`에서 준비 상태를 본다. |
 | 8 | 홈에서 그룹을 골라 `실행`을 누른다. | 사람 | |
 
 에이전트는 5번의 `.cmd` 대신 그 폴더의 `ko-setup.ps1`, `ko-fetch-scripts.ps1`을 실행한다(`.cmd`는 키 입력을 기다린다). 이미 쓰던 폴더가 있으면 이 순서가 아니라 [쓰던 폴더 갱신하기](build.md#쓰던-폴더-갱신하기)를 따른다.
+
+설정과 작업 그룹은 `dist/BetterGI` 안에 있다. 저장소 폴더를 지우면 함께 지워진다.
 
 ### 파티 만들기
 
