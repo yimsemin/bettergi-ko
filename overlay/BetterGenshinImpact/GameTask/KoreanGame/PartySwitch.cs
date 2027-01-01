@@ -109,7 +109,10 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
     {
         if (!await Open())
         {
-            return "파티 화면을 열지 못했습니다";
+            // 잠수 중처럼 파티 화면이 안 열리는 곳일 수 있어 안전한 곳으로 옮겨 한 번 더 연다.
+            _logger.LogWarning("파티 화면이 열리지 않아 안전한 곳으로 옮긴 뒤 다시 시도합니다");
+            await new GameLanguageSwitch(runtime, ct).MoveToSafePlace(closeGameOnFail: false);
+            if (!await Open()) return "파티 화면을 열지 못했습니다";
         }
 
         try
