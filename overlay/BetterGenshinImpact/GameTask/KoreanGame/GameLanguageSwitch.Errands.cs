@@ -108,6 +108,62 @@ public partial class GameLanguageSwitch
         }
     }
 
+    /// <summary>편지함을 열었다가 닫는다. 받기 단추는 누르지 않는다. 열지 못하면 알리고 이어 간다.</summary>
+    public async Task OpenMailbox()
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        try
+        {
+            await ReturnToMain();
+            Press(User32.VK.VK_ESCAPE);
+            if (!await WaitFor(KoreanScreenRules.IsPaimonMenu))
+            {
+                throw new InvalidOperationException("파이몬 메뉴를 확인하지 못했습니다");
+            }
+
+            if (!ClickMailIcon())
+            {
+                throw new InvalidOperationException("우편 아이콘을 찾지 못했습니다");
+            }
+
+            await runtime.Delay(3000, ct);
+            await ReturnToMain();
+            _logger.LogInformation("편지함을 열었다가 닫았습니다");
+        }
+        catch (System.Exception e) when (e is not (OperationCanceledException or NormalEndException) && !ct.IsCancellationRequested)
+        {
+            FailureReport.Report(_logger, $"편지함을 열어 보지 못했습니다: {e.Message}");
+            try
+            {
+                await ReturnToMain();
+            }
+            catch (InvalidOperationException back)
+            {
+                // 편지함 때문에 전체 작업을 멈추지 않는다. 다음 언어 전환이 화면을 다시 확인한다.
+                _logger.LogDebug(back, "편지함을 닫지 못했습니다");
+            }
+        }
+    }
+
+    // 한국어판: 원본의 그림은 새 우편 표시(빨간 점)까지 담고 있어, 점 아래의 봉투만 잘라 찾는다.
+    private bool ClickMailIcon()
+    {
+        using var capture = runtime.CaptureToRectArea();
+        using var marked = GameTaskManager.LoadAssetImage(@"Common\Element", "esc_mail_reward.png",
+            capture.Width, capture.Height);
+        var top = marked.Height * 35 / 100;
+        using var envelope = new Mat(marked, new Rect(0, top, marked.Width * 85 / 100, marked.Height - top)).Clone();
+        using var icon = capture.Find(new RecognitionObject
+        {
+            RecognitionType = RecognitionTypes.TemplateMatch,
+            TemplateImageMat = envelope,
+            RegionOfInterest = new Rect(0, capture.Height / 2, capture.Width / 10, capture.Height / 2),
+        }.InitTemplate());
+        if (!icon.IsExist()) return false;
+        icon.Click();
+        return true;
+    }
+
     // 한국어판: 전투 불능 화면은 ESC가 통하지 않고 주 화면 아이콘이 보여, 단추 글자로 알아보고 누른다.
     private async Task<bool> ReviveIfDown()
     {

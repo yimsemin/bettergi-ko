@@ -71,6 +71,9 @@ public partial class ScriptService
                 await Task.Delay(1000, ct);
             }
 
+            // 한국어판: 편지가 열 때의 언어로 남을 수 있어 한국어인 동안 편지함을 열어 둔다.
+            await new GameLanguageSwitch(runtime, ct).OpenMailbox();
+
             if (FromChinese())
             {
                 await new GameLanguageSwitch(runtime, ct).SwitchTo(KoreanScreenRules.Chinese);

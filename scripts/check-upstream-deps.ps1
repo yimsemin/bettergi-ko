@@ -30,6 +30,9 @@ foreach ($key in $keys) {
     Test-Name ($recognition.Contains("`"$key`"")) "화면 판정 이름이 없습니다: $key (Recognition.json)"
 }
 
+# 편지함 열기는 원본의 새 우편 그림에서 봉투를 잘라 찾는다.
+Test-Name (Test-Path "$app\GameTask\Common\Element\Assets\1920x1080\esc_mail_reward.png") '우편 아이콘 그림이 없습니다: esc_mail_reward.png'
+
 # 메뉴 숨김의 페이지 이름
 $pages = [regex]::Matches((Read-Text "$overlay\Service\Ui\KoreanMenuHider.cs"), '\("(\w+Page)",') |
     ForEach-Object { $_.Groups[1].Value }
