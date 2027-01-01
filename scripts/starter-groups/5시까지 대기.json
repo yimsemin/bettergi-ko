@@ -8,7 +8,7 @@
       "folderName": "WaitUntil",
       "jsScriptSettingsObject": {
         "until": "5:02",
-        "maxMinutes": "720"
+        "maxMinutes": "240"
       },
       "index": 1,
       "type": "Javascript",
