@@ -18,7 +18,7 @@ namespace BetterGenshinImpact.GameTask.KoreanGame;
 /// 한국어판: 게임 언어를 바꾸고 결과를 화면에서 확인한다. 스크립트에서 gameLanguageSwitch 로 부른다.
 /// 화면을 확인하지 못하면 누르지 않으며, 끝내 확인하지 못하면 설정 그룹 전체를 멈춘다.
 /// </summary>
-public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
+public partial class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
 {
     // 언어를 바꾼 회차는 다음 회차에서 확인하므로 한 번의 확인 몫을 더한다.
     private const int Attempts = 4;
@@ -214,6 +214,8 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
     {
         for (var i = 0; i < 8; i++)
         {
+            if (await ReviveIfDown()) continue;
+
             using (var capture = runtime.CaptureToRectArea())
             {
                 if (Bv.IsInMainUi(capture))
