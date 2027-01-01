@@ -25,6 +25,89 @@ namespace BetterGenshinImpact.GameTask.KoreanGame;
 // 한국어판: 기다리기 전후에 하는 일. 안전한 곳으로 옮기기와 편지함 열어 보기.
 public partial class GameLanguageSwitch
 {
+    // 한국어판: 몬드 '바람이 시작되는 곳'의 일곱신상. 원본 tp.json의 좌표다.
+    private const double SafeX = -1265.917, SafeY = 1928.381;
+
+    // 한국어판: 원본처럼 워프한 곳에서 신상 쪽으로 걸어가 회복한다. tp.json의 도착 좌표에서 신상 5m 앞이다.
+    private const double HealX = -1266.271, HealY = 1933.368;
+
+    // 한국어판: 옮긴 뒤 다른 작업이 돌지 않아 아직 신상 옆에 있다.
+    private static bool _atSafePlace;
+
+    // 한국어판: 옮기려고 중국어로 바꾼 뒤 아직 되돌리지 못했다. 도중에 멈춰도 원래 언어를 잊지 않게 한다.
+    private static bool _restoreKorean;
+
+    /// <summary>캐릭터를 움직이는 작업이 돌거나 새로 실행할 때 앞서 옮긴 기록을 지운다.</summary>
+    internal static void ForgetSafePlace() => (_atSafePlace, _restoreKorean) = (false, false);
+
+    /// <summary>
+    /// 전투 불능이면 부활하고 몬드의 일곱신상 옆으로 옮겨 회복한다. 이미 옮겨 둔 채면 부활만 확인한다.
+    /// 원본의 지도 이동은 중국어만 읽어, 한국어 게임이면 중국어로 바꿔 옮긴 뒤 되돌린다. 옮기지 못하면 알리고 이어 간다.
+    /// </summary>
+    /// <param name="closeGameOnFail">언어를 바꾸거나 되돌리지 못하면 게임도 끈다.</param>
+    public async Task MoveToSafePlace(bool closeGameOnFail)
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        if (_atSafePlace)
+        {
+            try
+            {
+                // 부활하면 _atSafePlace 가 꺼져 다시 옮긴다.
+                await ReturnToMain();
+                if (_atSafePlace) return;
+            }
+            catch (InvalidOperationException e)
+            {
+                _logger.LogDebug(e, "옮겨 둔 상태를 확인하지 못해 다시 옮깁니다");
+            }
+        }
+
+        var language = await new GameLanguageSwitch(runtime, ct).ReadCurrentLanguage();
+        if (language == null && !_restoreKorean)
+        {
+            _logger.LogWarning("게임 언어를 읽지 못해 안전한 곳으로 옮기지 않고 이어 갑니다");
+            return;
+        }
+
+        var korean = _restoreKorean || language == KoreanScreenRules.Korean;
+        if (korean)
+        {
+            _restoreKorean = true;
+            await new GameLanguageSwitch(runtime, ct).SwitchTo(KoreanScreenRules.Chinese, closeGameOnFail);
+        }
+
+        using (var limit = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        {
+            limit.CancelAfter(TimeSpan.FromMinutes(2));
+            try
+            {
+                var config = ConfigService.Config ?? throw new InvalidOperationException("설정을 읽지 못했습니다");
+                await Pluggable.Get<ITpTaskFactory>().Create(runtime, config, limit.Token).Tp(SafeX, SafeY);
+                var statue = new WaypointForTrack(new Waypoint
+                {
+                    X = HealX,
+                    Y = HealY,
+                    Type = WaypointType.Path.Code,
+                    MoveMode = MoveModeEnum.Walk.Code,
+                }, nameof(MapTypes.Teyvat), config.PathingConditionConfig.MapMatchingMethod);
+                await new PathExecutor(runtime, config, limit.Token).MoveTo(statue);
+                InputHub.Foreground.SimulateAction(GIActions.Drop);
+                await runtime.Delay((int)(config.TpConfig.HpRestoreDuration * 1000), limit.Token);
+                _atSafePlace = true;
+            }
+            catch (System.Exception e) when (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning("안전한 곳으로 옮기지 못했습니다. 그대로 이어 갑니다: {Reason}", e.Message);
+            }
+        }
+
+        if (korean)
+        {
+            await new GameLanguageSwitch(runtime, ct).SwitchTo(KoreanScreenRules.Korean, closeGameOnFail);
+            _restoreKorean = false;
+        }
+    }
+
     // 한국어판: 전투 불능 화면은 ESC가 통하지 않고 주 화면 아이콘이 보여, 단추 글자로 알아보고 누른다.
     private async Task<bool> ReviveIfDown()
     {
@@ -37,6 +120,7 @@ public partial class GameLanguageSwitch
 
         if (button == null) return false;
         _logger.LogWarning("전투 불능 화면이라 부활합니다");
+        _atSafePlace = false;
         await Click(button.Value);
         await runtime.Delay(3000, ct);
         for (var second = 0; second < 30; second++)

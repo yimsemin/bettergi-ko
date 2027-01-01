@@ -10,5 +10,11 @@
     "type": "input-text",
     "label": "최대 대기 시간(분)\n남은 시간이 이보다 길면 기다리지 않고 다음 작업으로 넘어갑니다",
     "default": "180"
+  },
+  {
+    "name": "safePlace",
+    "type": "checkbox",
+    "label": "기다리기 전에 몬드의 일곱신상으로 이동",
+    "default": true
   }
 ]

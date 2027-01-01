@@ -4,12 +4,9 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-using BetterGenshinImpact.Core.Config;
-using BetterGenshinImpact.Core.Plugins;
 using BetterGenshinImpact.Core.Script.Group;
 using BetterGenshinImpact.GameTask;
 using BetterGenshinImpact.GameTask.AutoGeniusInvokation.Exception;
-using BetterGenshinImpact.GameTask.AutoTrackPath;
 using BetterGenshinImpact.GameTask.KoreanGame;
 using BetterGenshinImpact.GameTask.Runtime;
 using BetterGenshinImpact.Service.Ui;
@@ -47,7 +44,14 @@ public partial class ScriptService
 
     // 한국어판: 호출자가 게임 연결 전에 알린 시작 시각과 목록. 범위를 벗어나면 이전 값으로 돌린다.
     internal static IDisposable BeginGroupRun(DateTime started, string[] groups) =>
-        new GroupRunScope(new ScheduledGroupPlan(started, groups));
+        new GroupRunScope(NewGroupRun(started, groups));
+
+    // 한국어판: 실행 사이에 직접 움직였을 수 있어 옮겨 둔 기록을 지운다.
+    private static ScheduledGroupPlan NewGroupRun(DateTime? started, string[] groups)
+    {
+        GameLanguageSwitch.ForgetSafePlace();
+        return new ScheduledGroupPlan(started, groups);
+    }
 
     private sealed class GroupRunScope : IDisposable
     {
@@ -62,7 +66,7 @@ public partial class ScriptService
     private IDisposable? EnterGroupRun(string group, CancellationToken ct)
     {
         if (_insertedGroup.Value != null || GroupPlan.Value?.Enter(group, ct) == true) return null;
-        var fallback = new ScheduledGroupPlan(null, [group]);
+        var fallback = NewGroupRun(null, [group]);
         fallback.Enter(group, ct);
         return new GroupRunScope(fallback);
     }
@@ -87,7 +91,7 @@ public partial class ScriptService
             if (inserted == null) await RestoreGameState(runtime, project, restore, ct);
             if (project.GroupInfo == null)
             {
-                await ExecuteProject(runtime, project, ct);
+                await ExecuteItem(runtime, project, ct);
                 return;
             }
 
@@ -99,7 +103,7 @@ public partial class ScriptService
             {
                 interrupts.Add(ScheduledGroupInterrupt(runtime, project, restore, plan, ct));
             }
-            await ScheduledInterrupt.RunAsync(token => ExecuteProject(runtime, project, token), interrupts,
+            await ScheduledInterrupt.RunAsync(token => ExecuteItem(runtime, project, token), interrupts,
                 canStop: !DoNotStop.Contains(project.FolderName), isPaused: () => RunnerContext.Instance.IsSuspend, ct,
                 // 한국어판: 원본은 취소된 대기에서도 NormalEndException을 던지므로(JS가 아닌 항목), 게임이 꺼진 경우만 그룹을 멈춘다.
                 stopsGroup: error => error is NormalEndException && (runtime.IsStopping || !runtime.Window.IsAlive));
@@ -123,6 +127,13 @@ public partial class ScriptService
             }
             if (ct.IsCancellationRequested) tracker.StopRequested();
         }
+    }
+
+    // 한국어판: 대기 말고는 캐릭터를 움직일 수 있어, 다음 대기 때 안전한 곳으로 다시 옮긴다.
+    private Task ExecuteItem(GameRuntime runtime, ScriptGroupProject project, CancellationToken ct)
+    {
+        if (project.FolderName != "WaitUntil") GameLanguageSwitch.ForgetSafePlace();
+        return ExecuteProject(runtime, project, ct);
     }
 
     // 한국어판: 같은 자리에서 시작할 때만 상태를 되돌리며, 항목이 스스로 바꾸는 상태는 건너뛴다.
@@ -200,21 +211,5 @@ public partial class ScriptService
         RunnerContext.Instance.ClearCombatScenes();
         RunnerContext.Instance.SuspendableDictionary.Clear();
         RunnerContext.Instance.isAutoFetchDispatch = false;
-    }
-
-    // 한국어판: 전투·낙하·사망 중에는 메뉴가 열리지 않을 수 있다. 이동에 실패해도 이어 간다.
-    private async Task MoveToSafePlace(GameRuntime runtime, CancellationToken ct)
-    {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(TimeSpan.FromMinutes(2));
-        try
-        {
-            var config = ConfigService.Config ?? throw new InvalidOperationException("설정을 읽지 못했습니다");
-            await Pluggable.Get<ITpTaskFactory>().Create(runtime, config, limit.Token).TpToStatueOfTheSeven();
-        }
-        catch (System.Exception e) when (!ct.IsCancellationRequested)
-        {
-            _logger.LogWarning("일곱신상으로 옮기지 못했습니다. 그대로 이어 갑니다: {Reason}", e.Message);
-        }
     }
 }

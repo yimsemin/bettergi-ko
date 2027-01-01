@@ -63,7 +63,7 @@ public partial class ScriptService
             if (stopped) ResetAfterStop();
             var blessing = new BlessingOfTheWelkinMoonTask(runtime);
             await blessing.Start(ct);
-            await MoveToSafePlace(runtime, ct);
+            await new GameLanguageSwitch(runtime, ct).MoveToSafePlace(closeGameOnFail: false);
             await blessing.Start(ct);
             ct.ThrowIfCancellationRequested();
 

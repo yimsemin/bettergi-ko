@@ -24,7 +24,12 @@
         return;
     }
 
-    log.info(`${text}까지 ${minutes}분 기다립니다`);
+    // 서 있는 동안 죽지 않게 옮긴 뒤 기다린다.
+    if (settings.safePlace !== false) {
+        await gameLanguageSwitch.MoveToSafePlace(false);
+    }
+
+    log.info(`${text}까지 ${Math.ceil((target.getTime() - Date.now()) / 60000)}분 기다립니다`);
     let remaining;
     while ((remaining = target.getTime() - Date.now()) > 0) {
         await sleep(Math.min(remaining, 30000));
