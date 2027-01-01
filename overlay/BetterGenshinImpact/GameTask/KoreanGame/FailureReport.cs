@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using BetterGenshinImpact.GameTask.AutoGeniusInvokation.Exception;
 using BetterGenshinImpact.GameTask.Common;
 using BetterGenshinImpact.GameTask.Runtime;
@@ -32,8 +34,9 @@ internal static class FailureReport
     }
 
     /// <summary>실패 화면을 남기고 알린 뒤 설정 그룹 전체를 멈춘다. 돌려준 예외를 던져야 한다.</summary>
-    public static NormalEndException Stop(GameRuntime runtime, ILogger logger, string message, string screenshot,
-        bool closeGame = false)
+    /// <remarks>생일 편지 기능을 켰으면 멈춘 뒤의 편지가 중국어로 오지 않게 한국어로 바꾸고, 못 바꾸면 게임을 끈다.</remarks>
+    public static async Task<NormalEndException> StopAsync(GameRuntime runtime, ILogger logger, string message,
+        string screenshot, CancellationToken ct, bool closeGame = false)
     {
         try
         {
@@ -48,6 +51,12 @@ internal static class FailureReport
         Report(logger, message);
         // 정지 요청을 쓰므로, 홈이 사용자의 정지와 가리도록 이유를 먼저 남긴다.
         HomeRunTracker.Instance.GroupStopped(message);
+        if (!closeGame && BirthdayMailConfig.Instance.Enabled && !await new GameLanguageSwitch(runtime, ct).TryLeaveKorean())
+        {
+            Report(logger, "게임을 한국어로 바꾸지 못해 게임을 끕니다.");
+            closeGame = true;
+        }
+
         // 스크립트 예외만 던지면 설정 그룹의 다음 항목이 계속 실행되므로 작업 정지를 요청한다.
         App.GetService<TaskStopService>()?.StopAll(TaskStopReason.UserRequested);
         if (closeGame)

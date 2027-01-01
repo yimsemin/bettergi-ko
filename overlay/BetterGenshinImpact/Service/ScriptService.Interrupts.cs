@@ -120,6 +120,8 @@ public partial class ScriptService
         }
         finally
         {
+            // 한국어판: 실패 정지가 한국어로 바꿨으면 '멈춘 작업부터 실행'에서 중국어로 되돌린다.
+            if (GameLanguageSwitch.TakeLeftChinese()) restore.Language ??= KoreanScreenRules.Chinese;
             if (inserted == null)
             {
                 if (restore.Language != null || restore.Party != null) _pendingRestore = restore;

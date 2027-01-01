@@ -43,8 +43,8 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
         var reason = await TrySwitchTo(partyName, fromOcr);
         if (reason.Length > 0)
         {
-            throw FailureReport.Stop(runtime, _logger,
-                $"파티 [{partyName}](으)로 바꾸지 못해 작업을 멈춥니다: {reason}", "ko-party-fail");
+            throw await FailureReport.StopAsync(runtime, _logger,
+                $"파티 [{partyName}](으)로 바꾸지 못해 작업을 멈춥니다: {reason}", "ko-party-fail", ct);
         }
     }
 

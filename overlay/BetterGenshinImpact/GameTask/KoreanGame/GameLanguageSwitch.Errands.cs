@@ -37,6 +37,34 @@ public partial class GameLanguageSwitch
     // 한국어판: 옮기려고 중국어로 바꾼 뒤 아직 되돌리지 못했다. 도중에 멈춰도 원래 언어를 잊지 않게 한다.
     private static bool _restoreKorean;
 
+    // 한국어판: 실패해 멈추면서 중국어에서 한국어로 바꿨다.
+    private static bool _leftChinese;
+
+    /// <summary>실패 정지가 중국어에서 한국어로 바꿨으면 한 번만 true. 이어 갈 때 중국어로 되돌린다.</summary>
+    internal static bool TakeLeftChinese()
+    {
+        var left = _leftChinese;
+        _leftChinese = false;
+        return left;
+    }
+
+    /// <summary>멈추기 전에 한국어로 바꾼다. 바꾸지 못하면 false.</summary>
+    internal async Task<bool> TryLeaveKorean()
+    {
+        using var scriptOperation = ScriptHostOperations.Enter();
+        try
+        {
+            if ((await TrySwitch(KoreanScreenRules.Korean)).Length > 0) return false;
+            if (PreviousLanguage == KoreanScreenRules.Chinese) _leftChinese = true;
+            return true;
+        }
+        catch (System.Exception e) when (e is not (OperationCanceledException or NormalEndException) && !ct.IsCancellationRequested)
+        {
+            _logger.LogDebug(e, "멈추기 전 언어 전환 실패");
+            return false;
+        }
+    }
+
     /// <summary>캐릭터를 움직이는 작업이 돌거나 새로 실행할 때 앞서 옮긴 기록을 지운다.</summary>
     internal static void ForgetSafePlace() => (_atSafePlace, _restoreKorean) = (false, false);
 
