@@ -80,6 +80,12 @@ $reset = $fetch -replace 'ko-fetch-scripts.ps1"$', 'ko-fetch-scripts.ps1" -Reset
 Remove-Item "$app\Assets\Map\Editor" -Recurse -Force -ErrorAction SilentlyContinue
 # GPL-3.0: 라이선스 전문, 수정판 표시, 소스 위치를 함께 배포한다.
 $release = "$version-ko"
+# 홈의 새 버전 확인이 GitHub의 main과 비교할 커밋. 저장소 없이 만들면 적지 않는다.
+$commit = if (Get-Command git -ErrorAction SilentlyContinue) { git -C $Root rev-parse HEAD 2>$null }
+if ($commit) {
+    $info = @{ commit = "$commit"; date = (git -C $Root show -s --format=%cs HEAD) } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText((Join-Path (Resolve-Path $app) 'korean-version.json'), $info, (New-Object Text.UTF8Encoding($false)))
+}
 Copy-Item LICENSE $app -Force
 # GPL-3.0: 수정분 소스를 함께 담는다(원본 소스는 태그 주소로 안내한다).
 $mine = Join-Path $app '한국어판_소스'
