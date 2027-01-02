@@ -53,6 +53,7 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
             new("•", "오토토벌런(토벌런): 4번 실드. 예: 카즈하, 콜롬비나, 린네아, 이네파"),
             new("•", "오토광물런(광물런): 린네아나 노엘, 4번 실드. 예: 마비카, 콜롬비나, 린네아, 이네파"),
             new("•", "오토파밍(낚시, 특산물채집, 벌목): 1번 소년 체형. 예: 카즈하, 바바라, 야에 미코, 노엘. 벌목은 소도구 ‘나무왕의 가호’를 장착합니다."),
+            new("•", "호감작(매일 하는 일, 선택): 호감도를 올릴 캐릭터. 없으면 지금 파티로 보상을 받습니다."),
         ]),
         new("첫 실행", SymbolRegular.TaskListLtr24,
         [
