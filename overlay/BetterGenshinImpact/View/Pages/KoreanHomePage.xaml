@@ -40,9 +40,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="Back"
-                                MinHeight="48"
+                                MinHeight="42"
                                 Margin="0,1"
-                                Padding="10,4,6,4"
+                                Padding="10,2,6,2"
                                 Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="3,0,0,0"
@@ -95,7 +95,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <local:KoreanHomeStatus Margin="0,0,0,12" />
+        <local:KoreanHomeStatus Margin="0,0,0,8" />
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -116,7 +116,17 @@
                                    Command="{Binding AddGroupCommand}"
                                    Content="새 그룹"
                                    DockPanel.Dock="Right"
-                                   Icon="{ui:SymbolIcon Add24}" />
+                                   Icon="{ui:SymbolIcon Add24}">
+                            <ui:Button.Style>
+                                <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasNoGroups}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
                         <TextBlock>
                             <TextBlock.Style>
                                 <Style BasedOn="{StaticResource CardTitle}" TargetType="TextBlock">
@@ -163,11 +173,6 @@
                         </StackPanel>
                     </Border>
                     <Grid>
-                        <TextBlock Margin="20,32"
-                                   HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                   Text="아직 그룹이 없습니다."
-                                   Visibility="{Binding HasNoGroups, Converter={StaticResource Show}}" />
                         <ListBox x:Name="GroupList"
                                  dd:DragDrop.DropHandler="{Binding}"
                                  dd:DragDrop.IsDragSource="{Binding CanReorder}"
@@ -244,7 +249,7 @@
                         <TextBlock Margin="0,0,0,12"
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                   Text="새 그룹을 만들어 시작하세요." />
+                                   Text="아직 그룹이 없습니다." />
                         <ui:Button HorizontalAlignment="Center"
                                    Appearance="Primary"
                                    Command="{Binding AddGroupCommand}"
@@ -424,12 +429,17 @@
                                                     <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
                                                 </ui:ToggleSwitch.LayoutTransform>
                                             </ui:ToggleSwitch>
-                                            <ui:Button Appearance="Transparent" BorderThickness="0"
+                                            <ui:Button Width="34"
+                                                       Height="32"
+                                                       Padding="0"
+                                                       Appearance="Transparent"
+                                                       BorderThickness="0"
                                                        AutomationProperties.Name="{Binding Title, StringFormat={}{0} 설정}"
                                                        Command="{Binding DataContext.OpenItemSettingsCommand, ElementName=Root}"
                                                        CommandParameter="{Binding}"
-                                                       Content="작업 설정"
                                                        DockPanel.Dock="Right"
+                                                       Icon="{ui:SymbolIcon Settings24}"
+                                                       ToolTip="작업 설정"
                                                        Visibility="{Binding DataContext.IsEditable, ElementName=Root, Converter={StaticResource Show}}" />
                                             <ui:SymbolIcon x:Name="Kind"
                                                            Margin="0,0,12,0"
@@ -501,8 +511,8 @@
 
         <!-- 모든 그룹에 적용하는 설정 -->
         <Border Grid.Row="2"
-                Margin="0,12,0,0"
-                Padding="16,8"
+                Margin="0,8,0,0"
+                Padding="16,4"
                 Style="{StaticResource Card}">
             <!-- 설명은 단추에 밀려 두 줄이 되지 않도록 아래 줄 전체를 쓴다. -->
             <Grid>
@@ -524,15 +534,43 @@
                                      AutomationProperties.Name="생일 편지를 한국어로 받기"
                                      DockPanel.Dock="Right"
                                      IsChecked="{Binding BirthdayMail.Enabled, Mode=TwoWay}" />
-                    <CheckBox x:Name="BirthdayMailNotify"
-                              MinWidth="0"
-                              Margin="16,0,0,0"
-                              VerticalAlignment="Center"
-                              Content="알림"
-                              DockPanel.Dock="Right"
-                              IsChecked="{Binding BirthdayMail.Notify, Mode=TwoWay}"
-                              ToolTip="기다리기 시작할 때와 이어 갈 때 ‘알림’에서 정한 곳으로 보냅니다"
-                              Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}" />
+                    <!-- 켜짐과 꺼짐은 종 모양으로 보인다. -->
+                    <ToggleButton x:Name="BirthdayMailNotify"
+                                  Width="34"
+                                  Height="32"
+                                  Margin="16,0,0,0"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="생일 편지 알림"
+                                  DockPanel.Dock="Right"
+                                  IsChecked="{Binding BirthdayMail.Notify, Mode=TwoWay}"
+                                  Visibility="{Binding BirthdayMail.Enabled, Converter={StaticResource Show}}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Back" Background="Transparent" CornerRadius="4">
+                                    <ui:SymbolIcon x:Name="Bell" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Symbol="AlertOff24" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bell" Property="Symbol" Value="Alert24" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Setter Property="ToolTip" Value="알림 꺼짐. 누르면 켭니다." />
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="ToolTip" Value="알림 켜짐. 기다리기 시작할 때와 이어 갈 때&#10;‘알림’에서 정한 곳으로 알립니다." />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
                     <ui:Button x:Name="BirthdaySkipButton"
                                Margin="16,0,0,0"
                                VerticalAlignment="Center"
@@ -572,12 +610,12 @@
                 <!-- 서로 다른 두 설정이 한 덩어리로 읽히지 않게 나눈다. -->
                 <Border Grid.Row="2"
                         Grid.ColumnSpan="2"
-                        Margin="0,6,0,0"
+                        Margin="0,2,0,0"
                         VerticalAlignment="Top"
                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                         BorderThickness="0,1,0,0" />
-                <ui:SymbolIcon Grid.Row="2" Margin="0,8,12,0" VerticalAlignment="Center" FontSize="20" Symbol="Clock24" />
-                <DockPanel Grid.Row="2" Grid.Column="1" MinHeight="32" Margin="0,8,0,0">
+                <ui:SymbolIcon Grid.Row="2" Margin="0,4,12,0" VerticalAlignment="Center" FontSize="20" Symbol="Clock24" />
+                <DockPanel Grid.Row="2" Grid.Column="1" MinHeight="32" Margin="0,4,0,0">
                     <ui:ToggleSwitch MinWidth="0"
                                      Margin="16,0,0,0"
                                      VerticalAlignment="Center"
@@ -585,11 +623,17 @@
                                      Command="{Binding ToggleScheduledGroupCommand, Mode=OneWay}"
                                      DockPanel.Dock="Right"
                                      IsChecked="{Binding ScheduledGroupEnabled, Mode=OneWay}" />
-                    <ui:Button Margin="16,0,0,0"
+                    <ui:Button Width="34"
+                               Height="32"
+                               Margin="16,0,0,0"
+                               Padding="0"
                                VerticalAlignment="Center"
+                               Appearance="Transparent"
+                               BorderThickness="0"
                                AutomationProperties.Name="그룹 끼워 넣기 설정"
                                Command="{Binding SetScheduledGroupCommand, Mode=OneWay}"
-                               Content="설정"
+                               Icon="{ui:SymbolIcon Settings24}"
+                               ToolTip="끼워 넣기 설정"
                                DockPanel.Dock="Right"
                                Visibility="{Binding ScheduledGroupEnabled, Mode=OneWay, Converter={StaticResource Show}}" />
                     <TextBlock VerticalAlignment="Center"
@@ -632,28 +676,26 @@
                            Content="분리 데스크톱의 BetterGI 켜기"
                            Visibility="{Binding ShowChildLaunch, Mode=OneWay, Converter={StaticResource Show}}" />
                 <ui:Button Appearance="Transparent" BorderThickness="0"
-                           Command="{Binding OpenScriptRepoCommand}"
-                           Content="스크립트 받기"
-                           ToolTip="원본 저장소를 엽니다. 확인한 버전과 기본 그룹은 프로그램 폴더의 ‘스크립트_받기.cmd’로 받습니다"
-                           Icon="{ui:SymbolIcon ArrowDownload24}" />
-                <ui:Button Appearance="Transparent" BorderThickness="0"
                            Command="{Binding OpenNotificationCommand}"
                            Content="알림"
                            Icon="{ui:SymbolIcon Alert24}" />
-                <ui:Button Appearance="Transparent" BorderThickness="0"
-                           Command="{Binding OpenHotKeyCommand}"
-                           Content="단축키"
-                           Icon="{ui:SymbolIcon Keyboard24}" />
-                <ui:Button Appearance="Transparent" BorderThickness="0"
-                           Command="{Binding OpenSettingsCommand}"
-                           Content="프로그램 설정"
-                           Icon="{ui:SymbolIcon Settings24}" />
                 <ui:Button x:Name="GuideButton"
-                           Appearance="Transparent"
-                           BorderThickness="0"
                            Command="{Binding OpenGuideCommand}"
-                           Content="사용 안내"
-                           Icon="{ui:SymbolIcon QuestionCircle24}" />
+                           Icon="{ui:SymbolIcon QuestionCircle24}">
+                    <ui:Button.Style>
+                        <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                            <Setter Property="Appearance" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Content" Value="설정 및 정보" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Update.IsAvailable}" Value="True">
+                                    <Setter Property="Appearance" Value="Primary" />
+                                    <Setter Property="Content" Value="설정 및 정보 · 새 버전" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:Button.Style>
+                </ui:Button>
             </WrapPanel>
         </DockPanel>
 

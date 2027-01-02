@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using BetterGenshinImpact.Core.Config;
-using BetterGenshinImpact.Core.Script.Group;
+using BetterGenshinImpact.Model;
+using BetterGenshinImpact.Service;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Wpf.Ui.Controls;
@@ -21,14 +24,13 @@ public sealed record GuideSection(string Title, SymbolRegular Icon, IReadOnlyLis
     public override string ToString() => Title;
 }
 
-/// <summary>한국어판: 사용 안내의 준비 확인 한 줄. IsDone 이 null 이면 하지 않아도 되는 항목이다.</summary>
-public sealed record GuideCheck(string Title, string Text, bool? IsDone, string Button, IRelayCommand Command)
+public sealed record KeyRow(string Title, HotKeySettingModel Model)
 {
     public override string ToString() => Title;
 }
 
 /// <summary>한국어판: 처음 쓰는 사람을 위한 사용 안내. 처음 켰을 때 한 번 열리고, 홈에서 다시 연다.</summary>
-public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig config) : ViewModel
+public partial class KoreanGuideViewModel(KoreanHomeViewModel home, HotKeyPageViewModel hotKeys) : ViewModel
 {
     private static string SeenFile => Global.Absolute(@"User\korean-guide-seen.txt");
 
@@ -36,7 +38,64 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
 
     public KoreanHomeViewModel Home { get; } = home;
 
-    [ObservableProperty] private IReadOnlyList<GuideCheck> _checks = [];
+    public KoreanUpdate Update => KoreanUpdate.Instance;
+
+    // 처음 열 때만 사용 안내를 펼쳐 둔다.
+    [ObservableProperty] private bool _isFirstVisit;
+
+    // 한 단축키를 다른 쪽과 같게 하면 원본이 다른 쪽을 비우므로 알린다.
+    [ObservableProperty] private string _keyNotice = "";
+
+    private readonly Dictionary<HotKeySettingModel, HotKey> _shownKeys = [];
+
+    private void WatchKeys()
+    {
+        KeyNotice = "";
+        foreach (var row in Keys)
+        {
+            if (!_shownKeys.ContainsKey(row.Model)) PropertyChangedEventManager.AddHandler(row.Model, OnKeyChanged, nameof(HotKeySettingModel.HotKey));
+            _shownKeys[row.Model] = row.Model.HotKey;
+        }
+    }
+
+    private void OnKeyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        var row = Keys.First(key => key.Model == sender);
+        var other = Keys.First(key => key.Model != sender);
+        var before = _shownKeys[row.Model];
+        _shownKeys[row.Model] = row.Model.HotKey;
+        if (row.Model.HotKey.IsEmpty && !before.IsEmpty && other.Model.HotKey == before)
+        {
+            KeyNotice = $"‘{other.Title}’에 같은 키를 넣어 ‘{row.Title}’ 키를 비웠습니다.";
+        }
+        else if (!row.Model.HotKey.IsEmpty && other.Model.HotKey != HotKey.None)
+        {
+            KeyNotice = "";
+        }
+    }
+
+    // 원본 단축키 화면의 항목을 그대로 써서 저장과 등록은 원본이 한다.
+    public IReadOnlyList<KeyRow> Keys { get; } =
+    [
+        new("정지", Find(hotKeys.HotKeySettingModels, nameof(HotKeyConfig.CancelTaskHotkey))),
+        new("일시정지", Find(hotKeys.HotKeySettingModels, nameof(HotKeyConfig.SuspendHotkey))),
+    ];
+
+    private static HotKeySettingModel Find(IEnumerable<HotKeySettingModel> models, string property) =>
+        Flatten(models).First(model => model.ConfigPropertyName == property);
+
+    private static IEnumerable<HotKeySettingModel> Flatten(IEnumerable<HotKeySettingModel> models) =>
+        models.SelectMany(model => Flatten(model.Children).Prepend(model));
+
+    [RelayCommand]
+    private void ClearKey(KeyRow row)
+    {
+        KeyNotice = "";
+        row.Model.HotKey = HotKey.None;
+    }
+
+    [RelayCommand]
+    private static void OpenLink(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
     public IReadOnlyList<GuideSection> Sections { get; } =
     [
@@ -44,7 +103,6 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         [
             new("•", "원신은 1920×1080 창 모드, HDR 끄기, 키 설정 기본값으로 둡니다."),
             new("•", "실행 중에는 게임 창을 앞에 둡니다. PC를 같이 쓰려면 ‘분리 데스크톱’에서 실행합니다."),
-            new("•", "프로그램 업데이트는 설치하지 않습니다. 중국어 원본으로 바뀝니다."),
         ]),
         new("파티 만들기", SymbolRegular.People24,
         [
@@ -70,7 +128,8 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
 
     public override void OnNavigatedTo()
     {
-        Refresh();
+        WatchKeys();
+        IsFirstVisit = !IsSeen;
         try
         {
             if (!IsSeen) File.WriteAllText(SeenFile, "사용 안내를 이미 보았다는 표시입니다. 지우면 다음에 켤 때 안내가 다시 열립니다.");
@@ -79,28 +138,5 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         {
             // 표시를 남기지 못하면 다음에 한 번 더 열릴 뿐이다.
         }
-    }
-
-    private void Refresh()
-    {
-        var stopKey = KoreanHomeViewModel.KeyText(config.HotKeyConfig.CancelTaskHotkey);
-        // 함께 넣은 스크립트는 언제나 있으므로 받았는지의 근거로 세지 않는다.
-        var scripts = ScriptControlViewModel.LoadAllJsScriptProjects()
-            .Count(script => !HomeText.IsBuiltIn(new ScriptGroupProject(script)));
-        var notice = config.NotificationConfig;
-        var sends = notice.GetType().GetProperties()
-            .Any(property => property.PropertyType == typeof(bool) && property.Name.EndsWith("NotificationEnabled")
-                             && property.Name != nameof(notice.JsNotificationEnabled) && (bool)property.GetValue(notice)!)
-                    || notice.WebhookEnabled;
-        Checks =
-        [
-            new("정지 키", stopKey.Length > 0 ? stopKey : "‘현재 스크립트/개별 작업 정지’에 키를 정하세요. 예: F10",
-                stopKey.Length > 0, "단축키", Home.OpenHotKeyCommand),
-            new("스크립트", scripts > 0 ? $"{scripts}개 받음"
-                    : "BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행하세요. 그룹이 없으면 기본 그룹도 만듭니다.",
-                scripts > 0, "프로그램 폴더 열기", Home.OpenAppFolderCommand),
-            new("알림", sends ? "켜짐" : "선택 사항입니다. 디스코드 등으로 시작과 끝을 알립니다.",
-                sends ? true : null, "알림", Home.OpenNotificationCommand),
-        ];
     }
 }

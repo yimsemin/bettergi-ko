@@ -45,6 +45,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private Action? _undo;
     private DateTime _toastUntil;
 
+    public KoreanUpdate Update => KoreanUpdate.Instance;
+
     public ObservableCollection<HomeGroupRow> Groups { get; } = [];
     public ObservableCollection<HomeItemRow> Items { get; } = [];
 
@@ -108,7 +110,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     // 한국어판: 저장이 끝난 뒤 스위치와 설정 단추에 반영한다.
     [ObservableProperty] private bool _scheduledGroupEnabled;
     // 한국어판: 시각과 그룹을 한 줄로 보인다.
-    [ObservableProperty] private string _scheduledGroupText = "정한 시각에 그룹 끼워 넣기";
+    [ObservableProperty] private string _scheduledGroupText = "";
     // 한국어판: 켜져 있을 때는 말줄임 없이 전체 문구를 보인다.
     [ObservableProperty] private string _scheduledGroupTip = "실행 중인 작업을 멈추고 고른 그룹을 실행한 뒤 이어 갑니다.";
 
@@ -134,6 +136,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     // 창이 안 보일 때는 실행 상태만 따라간다.
     private void OnTick()
     {
+        if (!_isChildSession) KoreanUpdate.Instance.CheckIfDue();
+
         if (_isChildSession && ChildRunStore.Take(DateTime.UtcNow) is { } command)
         {
             _reply = new ChildRunReply(command.Id, Obey(command));
@@ -282,7 +286,8 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
         var today = DateTime.Today;
         var timeText = time.ToString(@"hh\:mm");
         string text;
-        if (!ScheduledGroupEnabled) text = "정한 시각에 그룹 끼워 넣기";
+        // 꺼져 있어도 무엇을 켜는지 같은 이름으로 보인다.
+        if (!ScheduledGroupEnabled) text = $"{timeText}에 ‘{(FindGroup(group) == null ? "특정 작업 그룹" : group)}’ 끼워 실행";
         else if (FindGroup(group) == null) text = $"{timeText}에 끼워 실행할 그룹을 다시 골라 주세요";
         else
         {
@@ -1013,7 +1018,7 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
             .Select(item => new CheckBox { Content = HomeText.Title(item), Tag = item, ToolTip = item.FolderName }).ToList();
         if (choices.Count == 0)
         {
-            ShowToast("받은 스크립트가 없습니다. ‘스크립트 받기’에서 먼저 받아 주세요.");
+            ShowToast("받은 스크립트가 없습니다. BetterGI를 끄고 프로그램 폴더의 ‘스크립트_받기.cmd’를 실행해 주세요.");
             return;
         }
 
@@ -1118,16 +1123,11 @@ public partial class KoreanHomeViewModel : ViewModel, IDropTarget
     private void OpenChildSession() => _childSession.ShowWindow();
 
     [RelayCommand]
-    private void OpenScriptRepo() => _scheduler.OpenLocalScriptRepoCommand.Execute(null);
-
-    [RelayCommand]
     private void OpenNotification() => _navigation.Navigate(typeof(NotificationSettingsPage));
 
+    // 단축키는 ‘설정 및 정보’에서 정한다.
     [RelayCommand]
-    private void OpenHotKey() => _navigation.Navigate(typeof(HotKeyPage));
-
-    [RelayCommand]
-    private void OpenSettings() => _navigation.Navigate(typeof(CommonSettingsPage));
+    private void OpenHotKey() => _navigation.Navigate(typeof(KoreanGuidePage));
 
     [RelayCommand]
     private void OpenGamePath() => _navigation.Navigate(typeof(HomePage));

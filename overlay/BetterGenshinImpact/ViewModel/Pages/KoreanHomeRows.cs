@@ -120,7 +120,7 @@ public static partial class HomeText
     {
         if (item.Type == "Javascript" && !File.Exists(Path.Combine(Global.ScriptPath(), item.FolderName, "manifest.json")))
         {
-            return "받은 스크립트가 없습니다. ‘스크립트 받기’에서 다시 받아 주세요.";
+            return "받은 스크립트가 없습니다. ‘스크립트_받기.cmd’로 다시 받아 주세요.";
         }
 
         if (item.Status != "Enabled") return "꺼짐 · 건너뜁니다";
