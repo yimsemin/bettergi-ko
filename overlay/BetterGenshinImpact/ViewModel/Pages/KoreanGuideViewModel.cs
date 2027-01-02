@@ -44,7 +44,6 @@ public partial class KoreanGuideViewModel(KoreanHomeViewModel home, AllConfig co
         [
             new("•", "원신은 1920×1080 창 모드, HDR 끄기, 키 설정 기본값으로 둡니다."),
             new("•", "실행 중에는 게임 창을 앞에 둡니다. PC를 같이 쓰려면 ‘분리 데스크톱’에서 실행합니다."),
-            new("•", "폐지런의 성유물 처리 방식은 ‘보관’으로 둡니다. 다른 값은 성유물을 분해하거나 파괴합니다."),
             new("•", "프로그램 업데이트는 설치하지 않습니다. 중국어 원본으로 바뀝니다."),
         ]),
         new("파티 만들기", SymbolRegular.People24,
