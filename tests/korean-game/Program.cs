@@ -26,6 +26,12 @@ Check("중국어 메뉴", Rules.IsPaimonMenu(Screen(At("背包", 300, 400), At("
 Check("한국어 메뉴(공백 포함)", Rules.IsPaimonMenu(Screen(At("가방", 300, 400), At("캐릭터", 420, 400), At("파티 편성", 540, 400))));
 Check("임무 추적만 보이는 주 화면", !Rules.IsPaimonMenu(Screen(At("任务", 100, 300), At("地图", 100, 100))));
 
+// 전투 불능
+Check("한국어 부활 단추", Rules.FindReviveButton(Screen(At("부활", 975, 983))) != null);
+Check("중국어 부활 단추", Rules.FindReviveButton(Screen(At("O 复苏", 960, 983))) != null);
+Check("위쪽 글자는 단추가 아니다", Rules.FindReviveButton(Screen(At("부활", 960, 450))) == null);
+Check("긴 문장은 단추가 아니다", Rules.FindReviveButton(Screen(At("파티를 부활시킵니다", 960, 983))) == null);
+
 // 설정 화면
 var zhSettings = Screen(At("设置", 150, 40), At("控制", 200, 200), At("语言", 200, 500));
 var koSettings = Screen(At("설정", 150, 40), At("조작", 200, 200), At("언어", 200, 500));

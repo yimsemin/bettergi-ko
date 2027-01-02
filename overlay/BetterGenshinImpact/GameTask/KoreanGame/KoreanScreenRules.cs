@@ -101,6 +101,21 @@ public static class KoreanScreenRules
         return matches.Count == 0 ? null : matches[0].Item;
     }
 
+    // 전투 불능 화면 아래 가운데의 부활 단추. 단추 그림이 글자로 섞여 읽힐 수 있어 짧은 글자까지 받는다.
+    public static ScreenText? FindReviveButton(IReadOnlyList<ScreenText> texts)
+    {
+        foreach (var t in texts)
+        {
+            var s = Normalize(t.Text);
+            if (s.Length <= 3 && ContainsAny(s, "부활", "复苏") && t.CenterX is > 760 and < 1160 && t.CenterY > 850)
+            {
+                return t;
+            }
+        }
+
+        return null;
+    }
+
     // 문 앞 시작 화면의 안내. 한국어 게임에서도 영어로 표시된다.
     public static bool IsPressToStart(string text) =>
         Normalize(text).Contains("PRESSTOSTART", StringComparison.OrdinalIgnoreCase);

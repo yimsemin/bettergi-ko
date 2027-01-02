@@ -18,7 +18,7 @@ namespace BetterGenshinImpact.GameTask.KoreanGame;
 /// 한국어판: 게임 언어를 바꾸고 결과를 화면에서 확인한다. 스크립트에서 gameLanguageSwitch 로 부른다.
 /// 화면을 확인하지 못하면 누르지 않으며, 끝내 확인하지 못하면 설정 그룹 전체를 멈춘다.
 /// </summary>
-public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
+public partial class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
 {
     // 언어를 바꾼 회차는 다음 회차에서 확인하므로 한 번의 확인 몫을 더한다.
     private const int Attempts = 4;
@@ -46,6 +46,17 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
             _ => throw new ArgumentException($"지원하지 않는 게임 언어입니다: {language}"),
         };
 
+        var reason = await TrySwitch(target);
+        if (reason.Length == 0) return;
+
+        var action = closeGameOnFail ? "작업을 멈추고 게임을 끕니다" : "작업을 멈춥니다";
+        throw await FailureReport.StopAsync(runtime, _logger,
+            $"게임 언어를 {target}(으)로 바꾸지 못해 {action}: {reason}", "ko-language-fail", ct, closeGameOnFail);
+    }
+
+    // 한국어판: 성공하면 빈 문자열, 아니면 이유를 돌려준다. 그룹은 멈추지 않는다.
+    private async Task<string> TrySwitch(string target)
+    {
         // 게임이 로딩 중이면 아무것도 누르지 않고 조작할 수 있는 화면을 기다린다.
         // 다른 메뉴가 열려 있어 못 알아본 경우는 아래의 ESC 처리가 맡는다.
         for (var second = 0; second < LoadingWaitSeconds && !IsGameReady(); second++)
@@ -64,7 +75,7 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
                 {
                     await ReturnToMain();
                     _logger.LogInformation("게임 언어 확인: {Language}", target);
-                    return;
+                    return "";
                 }
             }
             catch (System.Exception e) when (e is not (OperationCanceledException or NormalEndException))
@@ -76,9 +87,7 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
             _logger.LogWarning("게임 언어 전환 {Attempt}/{Max}: {Reason}", attempt, Attempts, reason);
         }
 
-        var action = closeGameOnFail ? "작업을 멈추고 게임을 끕니다" : "작업을 멈춥니다";
-        throw FailureReport.Stop(runtime, _logger,
-            $"게임 언어를 {target}(으)로 바꾸지 못해 {action}: {reason}", "ko-language-fail", closeGameOnFail);
+        return reason;
     }
 
     private bool IsGameReady()
@@ -214,6 +223,8 @@ public class GameLanguageSwitch(GameRuntime runtime, CancellationToken ct)
     {
         for (var i = 0; i < 8; i++)
         {
+            if (await ReviveIfDown()) continue;
+
             using (var capture = runtime.CaptureToRectArea())
             {
                 if (Bv.IsInMainUi(capture))

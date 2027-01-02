@@ -51,7 +51,7 @@ public partial class ScriptService
         var previous = tracker.Current.Interlude;
         tracker.SetInterlude("생일 편지를 한국어로 기다리는 중");
         ResetAfterStop();
-        if (stopped) await MoveToSafePlace(runtime, ct);
+        await new GameLanguageSwitch(runtime, ct).MoveToSafePlace(closeGameOnFail: true);
 
         // 한국어판: 한국어로 바꾸지 못하면 중국어로 편지를 받지 않게 게임을 끈다.
         var toKorean = new GameLanguageSwitch(runtime, ct);
@@ -70,6 +70,9 @@ public partial class ScriptService
             {
                 await Task.Delay(1000, ct);
             }
+
+            // 한국어판: 편지가 열 때의 언어로 남을 수 있어 한국어인 동안 편지함을 열어 둔다.
+            await new GameLanguageSwitch(runtime, ct).OpenMailbox();
 
             if (FromChinese())
             {
