@@ -56,11 +56,11 @@ function Add-StarterGroups {
     $parties = Get-ChildItem -LiteralPath $groupRoot -Filter *.json -File | ForEach-Object {
         $group = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
         $group.projects | Where-Object { $_.folderName -eq 'PartySwitch' -and $_.status -eq 'Enabled' } |
-            ForEach-Object { [pscustomobject]@{ Party = $_.jsScriptSettingsObject.partyName; Group = $group.name } }
+            ForEach-Object { [pscustomobject]@{ Order = $group.index; Party = $_.jsScriptSettingsObject.partyName; Group = $group.name } }
     }
     ''
     '다음: 게임에서 쓸 그룹의 파티를 아래 이름 그대로 만드세요.'
-    $parties | Group-Object Party | ForEach-Object { "  $($_.Name)  ($($_.Group.Group -join ', '))" }
+    $parties | Sort-Object Order | Group-Object Party | ForEach-Object { "  $($_.Name)  ($($_.Group.Group -join ', '))" }
     ''
     if (Get-Process BetterGI -ErrorAction SilentlyContinue) { 'BetterGI를 껐다 켜면 그룹이 보입니다.' }
 }
