@@ -51,7 +51,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 
 ## 확인한 스크립트 받기
 
-`스크립트_받기.cmd`(`scripts/ko-fetch-scripts.ps1`)가 [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)의 압축(`codeload.github.com`)을 받아 [scripts-upstream.json](../scripts-upstream.json)의 커밋에서 그 파일에 적힌 스크립트만 푼다. Git이 필요 없다. 파일 해시는 대조하지 않고 커밋 지정과 manifest 버전을 확인한다.
+`스크립트_받기.cmd`(`scripts/ko-fetch-scripts.ps1`)가 [babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)의 압축(`codeload.github.com`)을 받아 [scripts-upstream.json](../scripts-upstream.json)에 기록한 JS 스크립트와 특산물 경로(`repo/pathing/地方特产`, 라이선스 표시 없음)를 푼다. 경로 커밋은 JS 스크립트와 별도로 고정하며, 경로 파일은 설치용 ZIP에 넣지 않는다. 내려받을 때 Git이 필요 없다. JS 스크립트는 커밋과 manifest 버전을 확인한다.
 
 ## 개발 도구
 
@@ -65,7 +65,7 @@ ZIP을 만들 때(`scripts/make-package.ps1`)만 더 필요한 것이다. 컴파
 |---|---|
 | 컴파일 확인 | Windows, PowerShell, Git, .NET 10 SDK, 인터넷 |
 | 설치용 ZIP 만들기([처음 설치](guide.md#준비-처음-한-번)) | 위와 같음 |
-| 번역·용어 사전·스크립트 관리 등 개발 | 위의 것과 `uv`, 원본 업데이트에는 로그인한 `gh` |
+| 번역·용어 사전·스크립트 관리 등 개발 | 위의 것과 `uv`, 특산물 채집 검사에는 Node.js, 원본 업데이트에는 로그인한 `gh` |
 | 만든 ZIP을 쓰기만 할 때 | Windows. .NET은 ZIP에 들어 있다. 일부 화면이 Microsoft Edge WebView2 런타임을 쓰며 Windows 11에는 기본으로 있다 |
 
 ## 못 찾거나 받기에 실패하면

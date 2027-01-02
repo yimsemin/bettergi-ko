@@ -434,6 +434,16 @@ Check("남은 시간을 못 구하면 경로 수만", RunProgress.Parse("当前�
 Check("다른 로그와 한 개짜리 묶음은 무시", RunProgress.Parse("开始处理第 1 组第 7/40 个가.json") == null
     && RunProgress.Parse("当前进度：가.json为나第1/1个") == null && RunProgress.Parse("当前进度：120/480个") == null);
 var seven = new RunProgress(7, 40, new TimeSpan(0, 37, 55));
+Check("특산물 채집 경로 수", RunProgress.Parse("특산물 채집 경로 1/1") == new RunProgress(1, 1, null)
+    && RunProgress.Parse("특산물 채집 경로 2/7") == new RunProgress(2, 7, null)
+    && RunProgress.Parse("특산물 채집 경로 0/1") == null
+    && RunProgress.Parse("특산물 채집 경로 8/7") == null);
+Check("특산물 채집 설정 요약", SpecialtyGatherText.Summary(null).Contains("골라 주세요")
+    && SpecialtyGatherText.Summary(new Dictionary<string, object?>
+    {
+        ["materials_mondstadt"] = new List<object> { "통통 연꽃", "민들레 씨앗", "바람버섯" },
+        ["materials_liyue"] = new List<string> { "절운고추", "절운고추" },
+    }) == "통통 연꽃, 민들레 씨앗, 바람버섯 외 1종");
 Check("진행 상황 문구", seven.ToText(T(25, 13, 0), T(25, 13, 38), false) == "경로 7/40 · 이 작업 약 38분 남음(13:38쯤)"
     && seven.ToText(T(25, 13, 0), T(25, 14, 5), true) == "경로 7/40 · 이 작업 약 1시간 5분 남음"
     && seven.ToText(T(25, 13, 0), T(25, 12, 50), false) == "경로 7/40 · 이 작업 곧 끝남"

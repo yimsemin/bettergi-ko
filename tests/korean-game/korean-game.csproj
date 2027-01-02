@@ -18,6 +18,7 @@
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\ChildSession\ChildBetterGiLaunchGuard.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\ChildRunCommand.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\RunProgress.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\SpecialtyGatherText.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\OldRunState.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\DailyRewardText.cs" />
   </ItemGroup>

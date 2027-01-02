@@ -1,6 +1,7 @@
 {
   "repo": "https://github.com/babalae/bettergi-scripts-list",
   "commit": "9bf661f0e20142eb9be5c5d0fb574ff633ea4774",
+  "specialtyPathingCommit": "27b056bec3228e3a72a3730fd12a83f946727407",
   "scripts": {
     "AAA-Artifacts-Bulk-Supply": "2.6.6",
     "AbundantOre": "0.35.4",
@@ -10,6 +11,24 @@
     "七圣召唤全自动打牌（实时计算临场变招）": "2.1.4"
   },
   "edits": {
+    "AutoFishingTeyvat": {
+      "main.js": [
+        [
+          "getDate(), 4, 0, 0)",
+          "getDate(), 5, 0, 0)"
+        ],
+        [
+          "time_4.getSeconds() + 5)",
+          "time_4.getSeconds() + 60)"
+        ]
+      ],
+      "settings.json": [
+        [
+          "启用4点领取月卡",
+          "启用5点领取月卡"
+        ]
+      ]
+    },
     "AAA-Artifacts-Bulk-Supply": {
       "main.js": [
         [

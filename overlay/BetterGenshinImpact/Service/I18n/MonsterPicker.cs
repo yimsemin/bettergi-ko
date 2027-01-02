@@ -140,17 +140,19 @@ public sealed class MonsterPickerWindow : Window
             .Select(value => new MonsterKeywordCatalog.Entry(value, catalog.Korean(value), false))
             .Concat(catalog.Entries)
             .Select(entry => (Entry: entry, Routes: catalog.CountRoutes(entry.Value, targetMode)))
-            // 한국어판: 고른 것, 분류, 경로가 있는 몬스터, 나머지 순
+            // 한국어판: 경로가 없는 말은 골라도 달라지는 것이 없어 숨긴다. 이미 고른 값은 남긴다.
+            .Where(item => item.Routes > 0 || previous.Contains(item.Entry.Value))
+            // 한국어판: 고른 것, 분류, 몬스터 순
             .OrderByDescending(item => previous.Contains(item.Entry.Value))
-            .ThenBy(item => item.Entry.IsMonster)
-            .ThenByDescending(item => item.Routes > 0);
+            .ThenBy(item => item.Entry.IsMonster);
 
         var list = new StackPanel();
         foreach (var (entry, routes) in entries)
         {
             var label = entry.Korean == entry.Value ? entry.Value : $"{entry.Korean} ({entry.Value})";
             var text = $"{label} · 경로 {routes}개" + (entry.IsMonster ? "" : " · 분류·직접 입력");
-            var others = catalog.AlsoMatched(entry.Value);
+            var others = catalog.AlsoMatched(entry.Value)
+                .Where(other => catalog.CountRoutes(other.Value, targetMode) > 0).ToList();
             if (others.Count > 0)
             {
                 text += $"\n이름이 겹쳐 함께 걸림: {string.Join(", ", others.Take(3).Select(other => other.Korean))}"

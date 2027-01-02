@@ -36,14 +36,12 @@
       "name": "矿产资源批发",
       "folderName": "AbundantOre",
       "jsScriptSettingsObject": {
-        "target_amount": "480",
+        "target_amount": "",
         "fight_option": "只跳过与精英怪战斗的路线",
-        "exclude_regions": [
-          "须弥"
-        ],
+        "exclude_regions": [],
         "exclude_ore_types": [],
         "route_optimization": "根据运行记录优化",
-        "curiosity_factor": "0"
+        "curiosity_factor": "0.3"
       },
       "index": 3,
       "type": "Javascript",

@@ -15,35 +15,35 @@
       "schedule": "Daily"
     },
     {
-      "name": "농축 레진 합성",
-      "folderName": "CraftResin",
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
       "jsScriptSettingsObject": {
-        "craftCount": "1",
-        "country": "폰타인"
+        "partyName": "호감작",
+        "continueOnFail": true
       },
       "index": 2,
       "type": "Javascript",
-      "status": "Disabled",
+      "status": "Enabled",
       "schedule": "Daily"
     },
     {
-      "name": "수련 포인트 단계 보상 받기",
-      "folderName": "EncounterPoints",
+      "name": "농축 레진 합성",
+      "folderName": "CraftResin",
+      "jsScriptSettingsObject": {
+        "craftCount": "2",
+        "country": "폰타인"
+      },
       "index": 3,
       "type": "Javascript",
       "status": "Enabled",
       "schedule": "Daily"
     },
     {
-      "name": "파티 전환",
-      "folderName": "PartySwitch",
-      "jsScriptSettingsObject": {
-        "partyName": "",
-        "continueOnFail": true
-      },
+      "name": "수련 포인트 단계 보상 받기",
+      "folderName": "EncounterPoints",
       "index": 4,
       "type": "Javascript",
-      "status": "Disabled",
+      "status": "Enabled",
       "schedule": "Daily"
     },
     {

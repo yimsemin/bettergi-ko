@@ -1,0 +1,61 @@
+{
+  "index": 8,
+  "name": "특산물채집",
+  "config": {
+    "pathingConfig": {
+      "mainAvatarIndex": "2",
+      "autoFightConfig": {
+        "pickDropsAfterFightEnabled": false,
+        "guardianAvatar": "4"
+      }
+    }
+  },
+  "projects": [
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "간체 중국어"
+      },
+      "index": 1,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "파티 전환",
+      "folderName": "PartySwitch",
+      "jsScriptSettingsObject": {
+        "partyName": "오토파밍"
+      },
+      "index": 2,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "특산물 채집",
+      "folderName": "SpecialtyGather",
+      "jsScriptSettingsObject": {
+        "fightRoutes": "건너뛰기",
+        "abilityRoutes": "돌기"
+      },
+      "index": 3,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    },
+    {
+      "name": "게임 언어 전환",
+      "folderName": "GameLanguageSwitch",
+      "jsScriptSettingsObject": {
+        "language": "한국어",
+        "closeGameOnFail": true
+      },
+      "index": 4,
+      "type": "Javascript",
+      "status": "Enabled",
+      "schedule": "Daily"
+    }
+  ]
+}

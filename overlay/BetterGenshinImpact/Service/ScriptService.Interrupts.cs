@@ -38,6 +38,7 @@ public partial class ScriptService
     {
         public string? Language { get; set; }
         public PartyToRestore? Party { get; set; }
+        public SpecialtyGatherRun? Gather { get; set; }
     }
 
     private sealed record InsertedGroup(ScriptGroup Group, RestorePoint Restore);
@@ -80,6 +81,9 @@ public partial class ScriptService
         var index = FindItemIndex(project);
         if (inserted == null) GroupPlan.Value?.BeginItem(DateTime.Now);
         var restore = inserted?.Restore ?? StartTrackedItem(project, group, index);
+        var previousGather = SpecialtyGatherRun.Current.Value;
+        if (project.FolderName == "SpecialtyGather")
+            SpecialtyGatherRun.Current.Value = (inserted == null ? restore.Gather : null) ?? new SpecialtyGatherRun();
         if (inserted != null)
         {
             var enabled = inserted.Group.Projects.Where(item => item.Status == "Enabled").ToList();
@@ -120,11 +124,14 @@ public partial class ScriptService
         }
         finally
         {
+            if (project.FolderName == "SpecialtyGather" && inserted == null)
+                restore.Gather = ct.IsCancellationRequested ? SpecialtyGatherRun.Current.Value : null;
+            SpecialtyGatherRun.Current.Value = previousGather;
             // 한국어판: 실패 정지가 한국어로 바꿨으면 '멈춘 작업부터 실행'에서 중국어로 되돌린다.
             if (GameLanguageSwitch.TakeLeftChinese()) restore.Language ??= KoreanScreenRules.Chinese;
             if (inserted == null)
             {
-                if (restore.Language != null || restore.Party != null) _pendingRestore = restore;
+                if (restore.Language != null || restore.Party != null || restore.Gather != null) _pendingRestore = restore;
                 tracker.SetInterlude(null);
             }
             if (ct.IsCancellationRequested) tracker.StopRequested();
