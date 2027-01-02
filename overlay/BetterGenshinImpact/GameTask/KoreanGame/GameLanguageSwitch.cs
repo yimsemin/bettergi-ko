@@ -36,7 +36,10 @@ public partial class GameLanguageSwitch(GameRuntime runtime, CancellationToken c
 
     /// <param name="language">"간체 중국어"·"简体中文" 또는 "한국어"</param>
     /// <param name="closeGameOnFail">끝내 확인하지 못하면 게임도 끈다. 다른 언어인 채로 우편을 받지 않게 할 때 쓴다.</param>
-    public async Task SwitchTo(string language, bool closeGameOnFail = false)
+    public Task SwitchTo(string language, bool closeGameOnFail = false) =>
+        FailureReport.Observed(Switch(language, closeGameOnFail));
+
+    private async Task Switch(string language, bool closeGameOnFail)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
         var target = language switch

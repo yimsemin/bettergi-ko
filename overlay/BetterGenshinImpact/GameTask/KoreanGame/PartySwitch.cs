@@ -34,7 +34,7 @@ public class PartySwitch(GameRuntime runtime, CancellationToken ct)
 
     /// <summary>파티를 바꾸고, 못 바꾸면 설정 그룹을 멈춘다.</summary>
     /// <param name="partyName">파티 화면에 적힌 파티 이름. 한글·한자·영문 모두 된다.</param>
-    public Task SwitchTo(string partyName) => SwitchTo(partyName, fromOcr: false);
+    public Task SwitchTo(string partyName) => FailureReport.Observed(SwitchTo(partyName, fromOcr: false));
 
     // 한국어판: 설정 이름이 없는 경우에만 앞서 읽은 이름의 잡음도 허용한다.
     internal async Task SwitchTo(string partyName, bool fromOcr)
