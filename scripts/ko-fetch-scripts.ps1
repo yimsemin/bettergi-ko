@@ -4,7 +4,7 @@
 # 바꾼 이전 폴더는 User\ScriptBackup에 남기고 기록 파일(saved_files)은 옮겨 온다.
 # -Overwrite: 버전과 상관없이 모두 다시 받는다.
 # 특산물 경로는 User\AutoPathing에 빠진 파일만 넣는다. -Overwrite는 겹치는 파일을 백업 후 교체한다.
-# 받은 뒤에는 scripts-upstream.json의 edits를 적용한다(중국어 파티 이름 기본값 비우기). 이미 있는 스크립트에도 적용한다.
+# 받은 뒤에는 scripts-upstream.json의 edits를 적용한다(중국어 파티 이름 기본값 비우기, 낚시의 공월의 축복 시각). 이미 있는 스크립트에도 적용한다.
 # -ResetGroups: 작업 그룹을 모두 지우고 기본 그룹으로 새로 만든다. 지운 그룹은 User\ScriptBackup에 남는다.
 # -Ask: -ResetGroups를 하기 전에 물어본다("작업그룹_새로_만들기.cmd"가 쓴다).
 # -AppDir: BetterGI 폴더. 생략하면 이 파일이 있는 폴더다.
@@ -26,7 +26,7 @@ function Set-ScriptEdits {
             }
             if ($text -cne $original) {
                 [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
-                "파티 이름 기본값을 비웠습니다: $($script.Name)\$($file.Name)"
+                "확인한 수정을 적용했습니다: $($script.Name)\$($file.Name)"
             }
         }
     }

@@ -11,6 +11,24 @@
     "七圣召唤全自动打牌（实时计算临场变招）": "2.1.4"
   },
   "edits": {
+    "AutoFishingTeyvat": {
+      "main.js": [
+        [
+          "getDate(), 4, 0, 0)",
+          "getDate(), 5, 0, 0)"
+        ],
+        [
+          "time_4.getSeconds() + 5)",
+          "time_4.getSeconds() + 60)"
+        ]
+      ],
+      "settings.json": [
+        [
+          "启用4点领取月卡",
+          "启用5点领取月卡"
+        ]
+      ]
+    },
     "AAA-Artifacts-Bulk-Supply": {
       "main.js": [
         [

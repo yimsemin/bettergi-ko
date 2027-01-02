@@ -42,7 +42,7 @@
         "time_out_whole": "300",
         "notification": true,
         "auto_pick": false,
-        "auto_skip": false,
+        "auto_skip": true,
         "fishing_cd": true,
         "archive_force": "",
         "route_stop_count": "0",
