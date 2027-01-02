@@ -577,5 +577,17 @@ OldRunState.SetAside(instances.FullName, 9, _ => { });
 Check("깨진 파일과 높은 형식은 그대로 둔다", System.IO.File.Exists(broken) && System.IO.File.Exists(newer));
 instances.Delete(recursive: true);
 
+string Compare(string status, string file) => $$"""{"status":"{{status}}","files":[{"filename":"{{file}}"}]}""";
+bool NewVersion(string status, string file) => BetterGenshinImpact.Service.Ui.KoreanUpdateRule.Read(Compare(status, file))
+    == BetterGenshinImpact.Service.Ui.KoreanUpdateState.Available;
+Check("main 에 프로그램 변경이 있으면 새 버전", NewVersion("ahead", "overlay/a.cs"));
+Check("문서만 바뀌면 새 버전이 아니다", !NewVersion("ahead", "docs/guide.md"));
+Check("같거나 뒤처진 main 은 새 버전이 아니다", !NewVersion("identical", "overlay/a.cs") && !NewVersion("behind", "overlay/a.cs"));
+var today = new DateTime(2027, 1, 10);
+bool CheckDue(DateTime? last, int days, bool checkedSinceStart = false) =>
+    BetterGenshinImpact.Service.Ui.KoreanUpdateRule.IsDue(last, days, today, checkedSinceStart);
+Check("처음과 주기가 지난 뒤에 확인한다", CheckDue(null, 7) && CheckDue(today.AddDays(-7), 7) && !CheckDue(today.AddDays(-6), 7));
+Check("켤 때마다는 한 번만, 확인 안 함은 하지 않는다", CheckDue(today, 0) && !CheckDue(today, 0, true) && !CheckDue(null, -1));
+
 Console.WriteLine(failed == 0 ? "검사 통과" : $"검사 실패 {failed}건");
 return failed == 0 ? 0 : 1;

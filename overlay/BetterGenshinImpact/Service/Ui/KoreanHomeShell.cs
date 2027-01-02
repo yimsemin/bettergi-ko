@@ -60,6 +60,8 @@ internal static class KoreanHomeShell
     {
         // 중국 서버의 리딤코드는 한국에서 쓰는 계정에 맞지 않으므로 새 코드 알림을 끈다. 원본은 창이 열린 뒤에 확인한다.
         config.CommonConfig.RedeemCodeCnFeedsNotificationEnabled = false;
+        // 원본(중국어판)의 새 버전 창도 띄우지 않는다. 새 버전은 KoreanUpdate 가 내 저장소에서 확인한다.
+        config.NotShowNewVersionNoticeEndVersion = "999.0.0";
 
         // 복사한 글자가 리딤코드처럼 생기면 뜨는 창은 처음 한 번만 끈다. 그 뒤에 사용자가 켜면 그대로 둔다.
         var marker = Global.Absolute(@"User\korean-clipboard-code-off.txt");

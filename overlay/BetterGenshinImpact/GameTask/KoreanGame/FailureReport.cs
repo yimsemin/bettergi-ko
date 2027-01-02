@@ -33,6 +33,18 @@ internal static class FailureReport
         }
     }
 
+    /// <summary>스크립트에 돌려주는 작업의 실패를 읽은 것으로 표시한다.</summary>
+    /// <remarks>
+    /// 그룹을 멈추면 스크립트가 그 실패를 받기 전에 끝나, 나중에 처리하지 않은 오류로 한 번 더 기록된다.
+    /// 스크립트가 받는 작업과 예외는 그대로다.
+    /// </remarks>
+    public static Task Observed(Task task)
+    {
+        _ = task.ContinueWith(failed => failed.Exception, CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return task;
+    }
+
     /// <summary>실패 화면을 남기고 알린 뒤 설정 그룹 전체를 멈춘다. 돌려준 예외를 던져야 한다.</summary>
     /// <remarks>생일 편지 기능을 켰으면 멈춘 뒤의 편지가 중국어로 오지 않게 한국어로 바꾸고, 못 바꾸면 게임을 끈다.</remarks>
     public static async Task<NormalEndException> StopAsync(GameRuntime runtime, ILogger logger, string message,

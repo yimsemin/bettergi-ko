@@ -73,7 +73,9 @@ public partial class GameLanguageSwitch
     /// 원본의 지도 이동은 중국어만 읽어, 한국어 게임이면 중국어로 바꿔 옮긴 뒤 되돌린다. 옮기지 못하면 알리고 이어 간다.
     /// </summary>
     /// <param name="closeGameOnFail">언어를 바꾸거나 되돌리지 못하면 게임도 끈다.</param>
-    public async Task MoveToSafePlace(bool closeGameOnFail)
+    public Task MoveToSafePlace(bool closeGameOnFail) => FailureReport.Observed(Move(closeGameOnFail));
+
+    private async Task Move(bool closeGameOnFail)
     {
         using var scriptOperation = ScriptHostOperations.Enter();
         if (_atSafePlace)

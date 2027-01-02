@@ -21,5 +21,6 @@
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\SpecialtyGatherText.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\OldRunState.cs" />
     <Compile Include="..\..\overlay\BetterGenshinImpact\GameTask\KoreanGame\DailyRewardText.cs" />
+    <Compile Include="..\..\overlay\BetterGenshinImpact\Service\Ui\KoreanUpdateRule.cs" />
   </ItemGroup>
 </Project>

@@ -6,12 +6,12 @@
 
 `scripts/make-package.ps1`은 원본 공식 배포본(`dist/BetterGI_v<버전>.7z`, 없으면 내려받음) 위에 조립한 한국어판 Release 빌드, 번역표, `한국어로_설정.cmd`를 얹어 `dist/BetterGI_v<원본 버전>-ko.zip`을 만든다. 공식 배포본에서는 스크립트 저장소 화면을 가져오고 업데이트 프로그램(`BetterGI.update.exe`)은 뺀다. `스크립트_받기.cmd`, `작업그룹_새로_만들기.cmd`, 기본 그룹(`starter-groups/`)을 함께 넣는다. 개인 설정(`User/config.json`), 구독 스크립트, 라이선스가 표시되지 않은 지도 편집기는 ZIP에서 제외한다. 수정 소스는 `한국어판_소스/`에 담는다.
 
-프로그램이 쓰지 않는 파일은 뺀다(약 77MB). 빼는 목록은 `scripts/upstream.ps1`의 `Remove-UnusedFiles`에 있고, 원본이 그 모델을 다시 쓰는지는 [원본 의존 검사](update-upstream.md#올리기)가 본다.
+프로그램이 쓰지 않는 파일은 뺀다. 빼는 목록은 `scripts/upstream.ps1`의 `Remove-UnusedFiles`에 있고, 원본이 그 모델을 다시 쓰는지는 [원본 의존 검사](update-upstream.md#올리기)가 본다.
 
 - 예전 글자 인식 모델(PaddleOCR V4, 한국어를 뺀 V5)
 - 한국어·중국어를 뺀 .NET 언어 파일, 개발용 파일(`DirectML.Debug.dll`, WebView2 설명 파일)
 
-실행 파일은 압축하지 않는다. 압축하면 294MB가 122MB로 줄지만 켜 둔 동안 메모리를 약 100MB 더 쓴다(2026-12-24 측정).
+실행 파일은 압축하지 않는다. 압축하면 파일은 줄지만 켜 둔 동안 메모리를 더 쓴다.
 
 ## 개발 환경 준비
 
@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File scripts/make-package.ps1
 
 ### 쓰던 폴더 갱신하기
 
-에이전트에게 맡기면 저장소를 최신으로 받아 [ZIP을 만든](#zip-만들기) 뒤 아래 순서를 따른다. `.cmd`는 키 입력을 기다리므로 `스크립트_받기.cmd` 대신 그 폴더의 `ko-fetch-scripts.ps1`을 실행한다.
+저장소의 `dist/BetterGI`는 [`scripts/ko-update.ps1`](guide.md#업데이트)이 아래 순서를 한 번에 한다. 에이전트도 BetterGI가 꺼진 상태에서 같은 스크립트를 실행한다. 다른 위치의 폴더는 [ZIP을 만든](#zip-만들기) 뒤 직접 한다.
 
 1. 분리 데스크톱 창을 닫고 BetterGI를 끈다.
 2. 되돌릴 수 있게 `User` 폴더를 다른 곳에 복사해 둔다.
@@ -69,7 +69,7 @@ powershell -ExecutionPolicy Bypass -File scripts/make-package.ps1
 
 ## 앱 아이콘
 
-`branding/`의 `logo.png`와 `logo.ico`가 조립할 때 원본 아이콘을 대신한다. 원본의 키라라와 짝이 되는 카치나이며 ChatGPT로 만든 그림이다. 모양을 바꾸려면 배경이 투명한 정사각형 그림으로 `logo-source.png`를 바꾸고, `make-logo.py`에서 작은 아이콘에 쓸 얼굴 자리를 맞춘 뒤 다시 만든다.
+`branding/`의 `logo.png`와 `logo.ico`가 조립할 때 원본 아이콘을 대신한다. 모양을 바꾸려면 배경이 투명한 정사각형 그림으로 `logo-source.png`를 바꾸고, `make-logo.py`에서 작은 아이콘에 쓸 얼굴 자리를 맞춘 뒤 다시 만든다.
 
 ```powershell
 uv run --no-project --with pillow branding/make-logo.py
@@ -83,7 +83,7 @@ uv run --no-project --with pillow branding/make-logo.py
 
 ## 판정 규칙과 실행 순서 검사
 
-화면 글자 판정, 파티 이름 비교, 생일 목록과 건너뛰기, 그룹을 끼울 시각과 건너뛰는 조건, 생일 편지와 끼워 넣기의 우선순위, 멈춘 작업을 다시 시작하는 순서, 홈의 실행 상태와 남은 시간 표시, 분리 데스크톱의 상태와 본창이 시키는 일의 유효 시간, 이전 형식의 작업 실행 상태 보관을 게임 없이 검사한다.
+화면 글자 판정, 파티 이름 비교, 생일 목록과 건너뛰기, 그룹을 끼울 시각과 건너뛰는 조건, 생일 편지와 끼워 넣기의 우선순위, 멈춘 작업을 다시 시작하는 순서, 홈의 실행 상태와 남은 시간 표시, 분리 데스크톱의 상태와 본창이 시키는 일의 유효 시간, 이전 형식의 작업 실행 상태 보관, 보상 받기의 결과 문구, 특산물 채집의 진행 표시, 새 버전 판단을 게임 없이 검사한다.
 
 ```powershell
 dotnet run --project tests/korean-game
