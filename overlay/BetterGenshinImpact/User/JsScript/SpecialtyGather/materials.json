@@ -1,0 +1,346 @@
+[
+  {
+    "path": "地方特产/蒙德/钩钩果",
+    "region": "mondstadt",
+    "name": "고리고리 열매",
+    "note": "바람 캐릭터(카즈하 등) 1명이 있으면 경로 증가"
+  },
+  {
+    "path": "地方特产/蒙德/空羽蛾",
+    "region": "mondstadt",
+    "name": "공간 나방"
+  },
+  {
+    "path": "地方特产/蒙德/落落莓",
+    "region": "mondstadt",
+    "name": "낙락베리"
+  },
+  {
+    "path": "地方特产/蒙德/小灯草",
+    "region": "mondstadt",
+    "name": "등불꽃"
+  },
+  {
+    "path": "地方特产/蒙德/蒲公英籽",
+    "region": "mondstadt",
+    "name": "민들레 씨앗",
+    "note": "바람 캐릭터(카즈하 등) 1명 필요"
+  },
+  {
+    "path": "地方特产/蒙德/慕风蘑菇",
+    "region": "mondstadt",
+    "name": "바람버섯"
+  },
+  {
+    "path": "地方特产/蒙德/塞西莉亚花",
+    "region": "mondstadt",
+    "name": "세실리아꽃"
+  },
+  {
+    "path": "地方特产/蒙德/嘟嘟莲",
+    "region": "mondstadt",
+    "name": "통통 연꽃",
+    "note": "바바라로 이동(기본 그룹은 2번 자리). 제외: 이동속도 증가 캐릭터(데히야, 가명, 로자리아 등), 바람 2명"
+  },
+  {
+    "path": "地方特产/蒙德/风车菊",
+    "region": "mondstadt",
+    "name": "풍차 국화"
+  },
+  {
+    "path": "地方特产/璃月/星螺",
+    "region": "liyue",
+    "name": "별소라"
+  },
+  {
+    "path": "地方特产/璃月/夜泊石",
+    "extraBundles": [
+      "夜泊石地下@烤鱼"
+    ],
+    "region": "liyue",
+    "name": "야박석",
+    "note": "광석을 캐는 캐릭터(데히야, 노엘 등) 필요. 전투 경로를 켜면 경로 증가"
+  },
+  {
+    "path": "地方特产/璃月/霓裳花",
+    "region": "liyue",
+    "name": "예상꽃"
+  },
+  {
+    "path": "地方特产/璃月/琉璃百合",
+    "region": "liyue",
+    "name": "유리백합"
+  },
+  {
+    "path": "地方特产/璃月/琉璃袋",
+    "region": "liyue",
+    "name": "유리주머니",
+    "note": "제외: 원소전투 스킬로 위치가 바뀌는 캐릭터(실로닌 등)"
+  },
+  {
+    "path": "地方特产/璃月/绝云椒椒",
+    "region": "liyue",
+    "name": "절운고추"
+  },
+  {
+    "path": "地方特产/璃月/清水玉",
+    "region": "liyue",
+    "name": "청수옥",
+    "note": "광석을 캐는 캐릭터(데히야, 노엘 등) 필요"
+  },
+  {
+    "path": "地方特产/璃月/清心",
+    "region": "liyue",
+    "name": "청심"
+  },
+  {
+    "path": "地方特产/璃月/石珀",
+    "extraBundles": [
+      "石珀地下@烤鱼"
+    ],
+    "region": "liyue",
+    "name": "콜 라피스",
+    "note": "광석을 캐는 캐릭터(데히야, 노엘 등) 필요"
+  },
+  {
+    "path": "地方特产/稻妻/鬼兜虫",
+    "region": "inazuma",
+    "name": "귀신풍뎅이"
+  },
+  {
+    "path": "地方特产/稻妻/海灵芝",
+    "region": "inazuma",
+    "name": "바다 불로초"
+  },
+  {
+    "path": "地方特产/稻妻/绯樱绣球",
+    "region": "inazuma",
+    "name": "벚꽃 수구",
+    "note": "번개 캐릭터(바레사, 야에 미코 등) 필요"
+  },
+  {
+    "path": "地方特产/稻妻/珊瑚真珠",
+    "extraBundles": [
+      "渊下宫@D捣蛋"
+    ],
+    "region": "inazuma",
+    "name": "산호 진주"
+  },
+  {
+    "path": "地方特产/稻妻/晶化骨髓",
+    "region": "inazuma",
+    "name": "수정 골수"
+  },
+  {
+    "path": "地方特产/稻妻/天云草实",
+    "region": "inazuma",
+    "name": "아마쿠모초 열매",
+    "note": "나히다가 있으면 경로 증가"
+  },
+  {
+    "path": "地方特产/稻妻/鸣草",
+    "region": "inazuma",
+    "name": "울림풀"
+  },
+  {
+    "path": "地方特产/稻妻/血斛",
+    "region": "inazuma",
+    "name": "혈곡",
+    "note": "나히다가 있으면 경로 증가"
+  },
+  {
+    "path": "地方特产/稻妻/幽灯蕈",
+    "region": "inazuma",
+    "name": "형광 버섯"
+  },
+  {
+    "path": "地方特产/须弥/劫波莲",
+    "region": "sumeru",
+    "name": "겁의 연꽃"
+  },
+  {
+    "path": "地方特产/须弥/月莲",
+    "region": "sumeru",
+    "name": "달 연꽃"
+  },
+  {
+    "path": "地方特产/须弥/树王圣体菇",
+    "region": "sumeru",
+    "name": "룩카데바타 성체 버섯"
+  },
+  {
+    "path": "地方特产/须弥/万相石",
+    "region": "sumeru",
+    "name": "만상석",
+    "note": "광석을 캐는 캐릭터(데히야, 노엘 등) 필요. 전투 경로를 켜면 경로 증가"
+  },
+  {
+    "path": "地方特产/须弥/沙脂蛹",
+    "extraBundles": [
+      "地下线路@ddaodan"
+    ],
+    "region": "sumeru",
+    "name": "모래 번데기"
+  },
+  {
+    "path": "地方特产/须弥/悼灵花",
+    "extraBundles": [
+      "悼灵花补充@ddaodan"
+    ],
+    "region": "sumeru",
+    "name": "애도의 꽃"
+  },
+  {
+    "path": "地方特产/须弥/赤念果",
+    "region": "sumeru",
+    "name": "적념과"
+  },
+  {
+    "path": "地方特产/须弥/帕蒂沙兰",
+    "region": "sumeru",
+    "name": "파디사라"
+  },
+  {
+    "path": "地方特产/须弥/圣金虫",
+    "region": "sumeru",
+    "name": "황금 스카라브"
+  },
+  {
+    "path": "地方特产/枫丹/柔灯铃",
+    "region": "fontaine",
+    "name": "등방울꽃"
+  },
+  {
+    "path": "地方特产/枫丹/虹彩蔷薇",
+    "region": "fontaine",
+    "name": "무지개 장미"
+  },
+  {
+    "path": "地方特产/枫丹/海露花",
+    "region": "fontaine",
+    "name": "바다 이슬 꽃",
+    "note": "바바라 필요(4번 자리 제외). 제외: 이동속도 증가 캐릭터(데히야 등), 바람 2명, 느비예트"
+  },
+  {
+    "path": "地方特产/枫丹/子探测单元",
+    "region": "fontaine",
+    "name": "서브 탐측 유닛"
+  },
+  {
+    "path": "地方特产/枫丹/初露之源",
+    "region": "fontaine",
+    "name": "첫 이슬의 근원"
+  },
+  {
+    "path": "地方特产/枫丹/苍晶螺",
+    "region": "fontaine",
+    "name": "푸른 수정 소라"
+  },
+  {
+    "path": "地方特产/枫丹/幽光星星",
+    "region": "fontaine",
+    "name": "형광별"
+  },
+  {
+    "path": "地方特产/枫丹/湖光铃兰",
+    "region": "fontaine",
+    "name": "호숫빛 은방울꽃"
+  },
+  {
+    "path": "地方特产/纳塔/云岩裂叶",
+    "region": "natlan",
+    "name": "구름바위 꽃"
+  },
+  {
+    "path": "地方特产/纳塔/肉龙掌",
+    "region": "natlan",
+    "name": "뚱룡장"
+  },
+  {
+    "path": "地方特产/纳塔/青蜜莓",
+    "region": "natlan",
+    "name": "마몬치요"
+  },
+  {
+    "path": "地方特产/纳塔/浪沫羽鳃",
+    "region": "natlan",
+    "name": "물보라깃 산호"
+  },
+  {
+    "path": "地方特产/纳塔/琉鳞石",
+    "region": "natlan",
+    "name": "비늘 결정석",
+    "note": "전투 경로를 켜면 경로 증가"
+  },
+  {
+    "path": "地方特产/纳塔/灼灼彩菊",
+    "region": "natlan",
+    "name": "이글이글 국화"
+  },
+  {
+    "path": "地方特产/纳塔/枯叶紫英",
+    "region": "natlan",
+    "name": "잿보라꽃",
+    "note": "전투 경로를 켜면 경로 증가"
+  },
+  {
+    "path": "地方特产/纳塔/微光角菌",
+    "region": "natlan",
+    "name": "형광 뿔버섯"
+  },
+  {
+    "path": "地方特产/挪德卡莱/月落银",
+    "region": "nodkrai",
+    "name": "달빛 은"
+  },
+  {
+    "path": "地方特产/挪德卡莱/凝月泪滴",
+    "region": "nodkrai",
+    "name": "달의 눈물"
+  },
+  {
+    "path": "地方特产/挪德卡莱/霜盏花",
+    "region": "nodkrai",
+    "name": "서리촛대꽃"
+  },
+  {
+    "path": "地方特产/挪德卡莱/松珀香",
+    "region": "nodkrai",
+    "name": "송백향"
+  },
+  {
+    "path": "地方特产/挪德卡莱/冬凌草",
+    "region": "nodkrai",
+    "name": "호랑가시나무풀"
+  },
+  {
+    "path": "地方特产/挪德卡莱/便携轴承",
+    "region": "nodkrai",
+    "name": "휴대용 베어링"
+  },
+  {
+    "path": "地方特产/至冬/霜仙花",
+    "region": "snezhnaya",
+    "name": "눈서리꽃"
+  },
+  {
+    "path": "地方特产/至冬/植绒草",
+    "region": "snezhnaya",
+    "name": "복슬풀"
+  },
+  {
+    "path": "地方特产/至冬/析晶褶伞",
+    "region": "snezhnaya",
+    "name": "수정 우산 버섯"
+  },
+  {
+    "path": "地方特产/至冬/妖精绿艾",
+    "region": "snezhnaya",
+    "name": "요정쑥"
+  },
+  {
+    "path": "地方特产/至冬/金蕨",
+    "region": "snezhnaya",
+    "name": "황금 고사리"
+  }
+]

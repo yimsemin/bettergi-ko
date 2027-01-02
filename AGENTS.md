@@ -29,6 +29,7 @@
 | 처음 설치를 도와 달라는 요청 | [사용 가이드의 준비](docs/guide.md#준비-처음-한-번) | 표의 확인 칸 |
 | 스킬 연결 확인 | `uv run --no-project scripts/sync-skills.py --check` | 종료 코드 0 |
 | 스크립트 상태 점검 | `uv run --no-project scripts/ko-scripts.py status` | 종료 코드 0, 문제 0개 |
+| 특산물 자료 점검 | `uv run --no-project scripts/ko-specialty.py check` | 종료 코드 0, 문제 0개 |
 
 검사와 빌드는 바뀐 것에 필요한 것만 한 번 돌린다.
 

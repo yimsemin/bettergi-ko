@@ -24,6 +24,8 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File scripts/build.ps1
       - name: 판정 규칙과 실행 순서 검사
         run: dotnet run --project tests/korean-game
+      - name: 특산물 채집 검사
+        run: node --test tests/korean-game/specialty-gather.test.cjs
       - name: 번역 검사
         run: powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1
       - name: 스킬 연결 확인

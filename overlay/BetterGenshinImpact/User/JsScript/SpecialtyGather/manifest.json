@@ -1,0 +1,10 @@
+{
+  "manifest_version": 1,
+  "name": "특산물 채집",
+  "version": "1.0",
+  "description": "고른 재료와 캐릭터의 돌파 재료를 채집합니다. 끝낸 경로는 48시간 동안 건너뜁니다.",
+  "authors": [{ "name": "BetterGI 한국어판" }],
+  "settings_ui": "settings.json",
+  "main": "main.js",
+  "saved_files": ["cooldown.log"]
+}

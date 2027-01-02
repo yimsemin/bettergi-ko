@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File scripts/make-package.ps1
 - **갱신:** [쓰던 폴더 갱신하기](#쓰던-폴더-갱신하기)를 따른다.
 - **번역만 갱신:** `ko.extra.json` 하나를 `User\I18n\`에 덮어쓰고 BetterGI를 다시 시작한다.
 - 설정이나 트레이 메뉴에서 업데이트를 **설치하지 않는다.** 원본(중국어판)으로 덮어쓴다.
-- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 없는 것과 확인한 버전보다 낮은 것만 받는다. 작업 그룹이 하나도 없으면 [기본 그룹](guide.md#파티-만들기)을 만들고, 하나라도 있으면 그룹은 건드리지 않는다. 어떤 스크립트를 어느 버전으로 받는지는 [스크립트 관리](scripts.md)가 정한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
+- **확인한 스크립트 받기:** `스크립트_받기.cmd`를 실행한다. 없는 스크립트와 확인한 버전보다 낮은 스크립트, 빠진 특산물 경로를 받는다. 작업 그룹이 하나도 없으면 [기본 그룹](guide.md#파티-만들기)을 만든다. 받는 버전과 기존 경로를 교체하는 방법은 [스크립트 관리](scripts.md)를 참고한다. 프로그램에서 구독해 받으면 저장소의 최신본이 온다.
 - **작업 그룹 새로 만들기:** 원할 때만 `작업그룹_새로_만들기.cmd`를 실행하고 `y`를 입력한다. BetterGI를 끄고 실행한다. 기존 그룹을 **모두** 지우고(직접 만든 그룹 포함) 기본 그룹을 새로 만든다. 지운 그룹은 `User\ScriptBackup\<날짜-시각>\ScriptGroup\`에 남으며, `User\ScriptGroup\`에 다시 복사하면 되살아난다. 없거나 낮은 스크립트도 함께 받는다.
 
 ### 쓰던 폴더 갱신하기
@@ -89,9 +89,15 @@ uv run --no-project --with pillow branding/make-logo.py
 dotnet run --project tests/korean-game
 ```
 
+특산물 채집 스크립트의 경로 선택, 재생성 기록, 정지와 실패 처리는 Node로 검사한다.
+
+```powershell
+node --test tests/korean-game/specialty-gather.test.cjs
+```
+
 ## CI
 
-검증은 로컬에서 한다. `.github/workflows/ci.yml`은 수동 실행 전용이며, 위의 빌드·검사 네 가지를 깨끗한 Windows 환경에서 돌린다. 다음 경우에 실행한다.
+검증은 로컬에서 한다. `.github/workflows/ci.yml`은 수동 실행 전용이며, 위의 빌드와 검사를 깨끗한 Windows 환경에서 돌린다. 다음 경우에 실행한다.
 
 - 릴리스 직전, 태그를 붙일 커밋의 확인
 - Dependabot의 GitHub Actions 갱신 PR을 병합하기 전

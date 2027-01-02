@@ -7,9 +7,16 @@ namespace BetterGenshinImpact.Service.Ui;
 /// <param name="Remaining">스크립트가 예상한 남은 시간. 알리지 않는 스크립트면 null</param>
 public sealed partial record RunProgress(int Path, int Total, TimeSpan? Remaining)
 {
-    /// <summary>필드 토벌과 폐지런의 '当前进度' 로그를 읽는다. 다른 로그면 null</summary>
+    /// <summary>한국어판: 특산물 채집과 받은 스크립트의 경로 진행 로그를 읽는다.</summary>
     public static RunProgress? Parse(string message)
     {
+        if (message.StartsWith("특산물 채집 경로 ", StringComparison.Ordinal))
+        {
+            var specialty = SpecialtyCount().Match(message);
+            return specialty.Success && int.TryParse(specialty.Groups[1].Value, out var current)
+                && int.TryParse(specialty.Groups[2].Value, out var planned)
+                && current > 0 && current <= planned ? new RunProgress(current, planned, null) : null;
+        }
         if (!message.StartsWith("当前进度：", StringComparison.Ordinal)) return null;
         var count = Count().Match(message);
         if (!count.Success || !int.TryParse(count.Groups[1].Value, out var path)
@@ -22,6 +29,10 @@ public sealed partial record RunProgress(int Path, int Total, TimeSpan? Remainin
             : null;
         return new RunProgress(path, total, remaining);
     }
+
+    // 한국어판: User/JsScript/SpecialtyGather/main.js의 진행 로그 형식과 맞춘다.
+    [GeneratedRegex(@"^특산물 채집 경로 (\d+)/(\d+)$")]
+    private static partial Regex SpecialtyCount();
 
     /// <param name="finish">이 작업이 끝날 것으로 보는 시각</param>
     public string ToText(DateTime now, DateTime? finish, bool paused)

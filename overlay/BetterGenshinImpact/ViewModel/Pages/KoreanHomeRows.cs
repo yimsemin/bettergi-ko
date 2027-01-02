@@ -9,6 +9,7 @@ using BetterGenshinImpact.Core.Script.Group;
 using BetterGenshinImpact.GameTask.AutoFight;
 using BetterGenshinImpact.GameTask.KoreanGame;
 using BetterGenshinImpact.Service.I18n;
+using BetterGenshinImpact.Service.Ui;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Wpf.Ui.Controls;
 
@@ -83,7 +84,8 @@ public static partial class HomeText
     public static bool IsHelper(ScriptGroupProject item) => Helpers.ContainsKey(item.FolderName);
 
     /// <summary>프로그램에 함께 넣은 스크립트. 따로 받지 않아도 있다.</summary>
-    public static bool IsBuiltIn(ScriptGroupProject item) => IsHelper(item) || DailyRewardText.Folders.Contains(item.FolderName);
+    public static bool IsBuiltIn(ScriptGroupProject item) =>
+        IsHelper(item) || item.FolderName == "SpecialtyGather" || DailyRewardText.Folders.Contains(item.FolderName);
 
     public static SymbolRegular Icon(ScriptGroupProject item) => item.FolderName switch
     {
@@ -123,6 +125,7 @@ public static partial class HomeText
 
         if (item.Status != "Enabled") return "꺼짐 · 건너뜁니다";
         var parts = new List<string>();
+        if (item.FolderName == "SpecialtyGather") parts.Add(SpecialtyGatherText.Summary(item.JsScriptSettingsObject));
         if (DailyRewardText.Summary(item.FolderName, item.JsScriptSettingsObject) is { Length: > 0 } summary) parts.Add(summary);
         if (Helpers.TryGetValue(item.FolderName, out var key)
             && item.JsScriptSettingsObject is IDictionary<string, object?> settings
